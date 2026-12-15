@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://infant.org.pe
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local (modo libro, modo noche, búsqueda y pantalla completa), reproductor de audio integrado, ficha bibliográfica completa, personalización total, seguridad endurecida y reportes CSV.
- * Version:           2.3.0
+ * Version:           2.4.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            INFANT — Arquitectura Editorial WordPress
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.3.0' );
+define( 'BEP_VERSION', '2.4.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -355,7 +355,7 @@ final class BEP_Plugin {
 			'cover_borderless'    => 1,
 			'cover_card_height'   => 340,
 			'cover_card_width'    => 0,
-			'cover_single_width'  => 420,
+			'cover_single_width'  => 470,
 			'cover_single_height' => 0,
 			'cover_ratio'         => 'auto',
 			'cover_hover_3d'      => 1,

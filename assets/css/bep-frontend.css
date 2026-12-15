@@ -26,7 +26,7 @@
 	--bep-cover-ratio: auto;
 	--bep-cover-card-height: 340px;
 	--bep-cover-card-width: 100%;
-	--bep-cover-single-width: 420px;
+	--bep-cover-single-width: 470px;
 	--bep-cover-single-height: auto;
 }
 
@@ -60,7 +60,7 @@
 
 .bep-toolbar-line {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: center;
 	gap: 8px;
 }
@@ -69,8 +69,8 @@
 	position: relative;
 	display: flex;
 	align-items: center;
-	flex: 1 1 210px;
-	min-width: 180px;
+	flex: 1 1 200px;
+	min-width: 150px;
 }
 
 .bep-search-wrap .bep-icon {
@@ -101,9 +101,10 @@
 
 .bep-filters-inline {
 	display: flex;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
 	align-items: center;
 	gap: 6px;
+	flex-shrink: 0;
 }
 
 .bep-filter-select {
@@ -316,8 +317,15 @@
 }
 
 .bep-badge--new {
+	background: var(--bep-primary);
+	color: #ffffff;
+}
+
+.bep-badge--year {
 	background: var(--bep-secondary);
 	color: #111827;
+	font-weight: 800;
+	letter-spacing: 0.04em;
 }
 
 .bep-badge--free {
@@ -1446,9 +1454,17 @@
 	margin: 22px 0 8px;
 }
 
-/* Ficha Bibliográfica en banda horizontal independiente (no desplaza ni afecta el Hero) */
+/* Ficha Bibliográfica debajo de los botones de Descargar y Leer en línea */
 .bep-specs-band-wrap {
 	margin-bottom: 36px;
+}
+
+.bep-specs-band--inline {
+	margin: 22px 0 18px;
+}
+
+.bep-specs-band--inline .bep-specs-band-grid {
+	grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
 }
 
 .bep-specs-band {
@@ -1596,6 +1612,10 @@
 }
 
 @media (max-width: 768px) {
+	.bep-toolbar-line,
+	.bep-filters-inline {
+		flex-wrap: wrap;
+	}
 	.bep-view-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 16px;

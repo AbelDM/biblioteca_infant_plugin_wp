@@ -153,17 +153,6 @@ final class BEP_Shortcode {
 							<?php endif; ?>
 						</select>
 
-						<select class="bep-filter-select" data-filter="coleccion" aria-label="<?php esc_attr_e( 'Filtrar por colección', 'biblioteca-infant' ); ?>">
-							<option value=""><?php esc_html_e( 'Colección', 'biblioteca-infant' ); ?></option>
-							<?php if ( ! is_wp_error( $colecciones ) ) : ?>
-								<?php foreach ( $colecciones as $term ) : ?>
-									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $coleccion, $term->slug ); ?>>
-										<?php echo esc_html( $term->name ); ?>
-									</option>
-								<?php endforeach; ?>
-							<?php endif; ?>
-						</select>
-
 						<select class="bep-filter-select" data-filter="year" aria-label="<?php esc_attr_e( 'Filtrar por año', 'biblioteca-infant' ); ?>">
 							<option value=""><?php esc_html_e( 'Año', 'biblioteca-infant' ); ?></option>
 							<?php foreach ( $years as $y ) : ?>
@@ -276,9 +265,11 @@ final class BEP_Shortcode {
 						<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
 					<?php endif; ?>
 
-					<?php if ( 'free' === $data['modality'] ) : ?>
-						<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
-					<?php elseif ( $data['discount_percent'] > 0 ) : ?>
+					<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
+						<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
+					<?php endif; ?>
+
+					<?php if ( 'paid' === $data['modality'] && $data['discount_percent'] > 0 ) : ?>
 						<span class="bep-badge bep-badge--sale">
 							<?php echo esc_html( sprintf( __( 'Oferta -%d%%', 'biblioteca-infant' ), $data['discount_percent'] ) ); ?>
 						</span>
@@ -305,8 +296,8 @@ final class BEP_Shortcode {
 					<?php if ( '' !== $primary_type ) : ?>
 						<span class="bep-pill-type"><?php echo esc_html( $primary_type ); ?></span>
 					<?php endif; ?>
-					<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
-						<span class="bep-card-year"><?php echo esc_html( $data['year'] ); ?></span>
+					<?php if ( ! empty( $settings['show_badges'] ) && 'free' === $data['modality'] ) : ?>
+						<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
 					<?php endif; ?>
 				</div>
 
@@ -318,14 +309,15 @@ final class BEP_Shortcode {
 					<p class="bep-card-subtitle"><?php echo esc_html( $data['subtitle'] ); ?></p>
 				<?php endif; ?>
 
-				<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
-					<p class="bep-card-author">
-						<?php echo esc_html( $data['author'] . ( '' !== $data['coauthor'] ? ' · ' . $data['coauthor'] : '' ) ); ?>
-					</p>
-				<?php endif; ?>
-
 				<?php if ( ! empty( $settings['show_excerpt'] ) && '' !== $data['excerpt'] ) : ?>
 					<p class="bep-card-excerpt"><?php echo esc_html( $data['excerpt'] ); ?></p>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
+					<p class="bep-card-author">
+						<strong><?php esc_html_e( 'Autor:', 'biblioteca-infant' ); ?></strong>
+						<?php echo esc_html( $data['author'] . ( '' !== $data['coauthor'] ? ' · ' . $data['coauthor'] : '' ) ); ?>
+					</p>
 				<?php endif; ?>
 
 				<div class="bep-card-meta">

@@ -153,9 +153,8 @@ while ( have_posts() ) :
 						<p class="bep-single-subtitle"><?php echo esc_html( $data['subtitle'] ); ?></p>
 					<?php endif; ?>
 
-					<!-- Descripción -->
+					<!-- Contenido de la publicación (sin encabezado "Descripción") -->
 					<div class="bep-single-synopsis">
-						<h2><?php esc_html_e( 'Descripción', 'biblioteca-infant' ); ?></h2>
 						<div class="bep-prose">
 							<?php the_content(); ?>
 						</div>
@@ -218,6 +217,45 @@ while ( have_posts() ) :
 						<?php endif; ?>
 					</div>
 
+					<!-- Ficha Bibliográfica debajo de los botones de Descargar y Leer en línea -->
+					<?php if ( ! empty( $biblio_items ) ) : ?>
+						<details class="bep-specs-band bep-specs-band--inline" <?php echo ! empty( $settings['biblio_default_open'] ) ? 'open' : ''; ?>>
+							<summary class="bep-specs-band-summary">
+								<div class="bep-specs-band-left">
+									<span class="bep-specs-summary-title"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></span>
+									<span class="bep-specs-band-preview">
+										<?php echo esc_html( $data['author'] ); ?>
+										<?php if ( '' !== $data['year'] ) : ?>
+											· <?php echo esc_html( $data['year'] ); ?>
+										<?php endif; ?>
+										<?php if ( '' !== $data['version'] ) : ?>
+											· <?php echo esc_html( $data['version'] ); ?>
+										<?php endif; ?>
+									</span>
+								</div>
+								<span class="bep-specs-toggle-hint"><?php esc_html_e( 'Detalles', 'biblioteca-infant' ); ?></span>
+							</summary>
+							<dl class="bep-specs-band-grid">
+								<?php foreach ( $biblio_items as $label => $value ) : ?>
+									<div class="bep-specs-band-cell">
+										<dt><?php echo esc_html( $label ); ?></dt>
+										<dd><?php echo esc_html( $value ); ?></dd>
+									</div>
+								<?php endforeach; ?>
+								<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
+									<div class="bep-specs-band-cell">
+										<dt><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></dt>
+										<dd><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></dd>
+									</div>
+								<?php endif; ?>
+								<div class="bep-specs-band-cell">
+									<dt><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></dt>
+									<dd><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></dd>
+								</div>
+							</dl>
+						</details>
+					<?php endif; ?>
+
 					<!-- Reproductor de Audio HTML5 Integrado -->
 					<?php if ( $data['has_audio'] && '' !== $data['audio_url'] ) : ?>
 						<div class="bep-audio-player" data-bep-audio-player data-src="<?php echo esc_url( $data['audio_url'] ); ?>">
@@ -264,47 +302,6 @@ while ( have_posts() ) :
 					<?php endif; ?>
 				</div>
 			</section>
-
-			<!-- Ficha Bibliográfica en banda horizontal independiente (al desplegar no desplaza ni afecta el Hero) -->
-			<?php if ( ! empty( $biblio_items ) ) : ?>
-				<section class="bep-specs-band-wrap">
-					<details class="bep-specs-band" <?php echo ! empty( $settings['biblio_default_open'] ) ? 'open' : ''; ?>>
-						<summary class="bep-specs-band-summary">
-							<div class="bep-specs-band-left">
-								<span class="bep-specs-summary-title"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></span>
-								<span class="bep-specs-band-preview">
-									<?php echo esc_html( $data['author'] ); ?>
-									<?php if ( '' !== $data['year'] ) : ?>
-										· <?php echo esc_html( $data['year'] ); ?>
-									<?php endif; ?>
-									<?php if ( '' !== $data['version'] ) : ?>
-										· <?php echo esc_html( $data['version'] ); ?>
-									<?php endif; ?>
-								</span>
-							</div>
-							<span class="bep-specs-toggle-hint"><?php esc_html_e( 'Detalles', 'biblioteca-infant' ); ?></span>
-						</summary>
-						<dl class="bep-specs-band-grid">
-							<?php foreach ( $biblio_items as $label => $value ) : ?>
-								<div class="bep-specs-band-cell">
-									<dt><?php echo esc_html( $label ); ?></dt>
-									<dd><?php echo esc_html( $value ); ?></dd>
-								</div>
-							<?php endforeach; ?>
-							<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
-								<div class="bep-specs-band-cell">
-									<dt><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></dt>
-									<dd><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></dd>
-								</div>
-							<?php endif; ?>
-							<div class="bep-specs-band-cell">
-								<dt><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></dt>
-								<dd><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></dd>
-							</div>
-						</dl>
-					</details>
-				</section>
-			<?php endif; ?>
 
 			<!-- Visualización de la publicación (Galería de páginas o PDF.js Local) -->
 			<?php if ( $data['has_gallery'] ) : ?>
