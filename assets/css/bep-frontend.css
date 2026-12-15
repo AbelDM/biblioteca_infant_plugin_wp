@@ -270,6 +270,28 @@
 	transform: scale(1.04) rotateY(-5deg) rotateX(2deg);
 }
 
+.bep-catalog.bep-effect-zoom .bep-card:hover .bep-cover-img {
+	transform: scale(1.08);
+}
+
+.bep-catalog.bep-effect-float .bep-card:hover .bep-cover-img {
+	transform: translateY(-10px) scale(1.03);
+	filter: drop-shadow(0 24px 34px rgba(15, 23, 42, 0.3));
+}
+
+.bep-catalog.bep-effect-tilt .bep-card:hover .bep-cover-img {
+	transform: scale(1.05) rotate(-2.5deg);
+}
+
+.bep-catalog.bep-effect-glow .bep-card:hover .bep-cover-img {
+	transform: scale(1.03);
+	filter: brightness(1.06) contrast(1.06) drop-shadow(0 16px 28px color-mix(in srgb, var(--bep-primary) 35%, transparent));
+}
+
+.bep-catalog.bep-effect-none .bep-card:hover .bep-cover-img {
+	transform: none;
+}
+
 .bep-card--borderless-cover:hover .bep-cover-img {
 	filter: drop-shadow(0 18px 28px rgba(15, 23, 42, 0.24));
 }
@@ -351,23 +373,28 @@
 }
 
 .bep-badge--new {
-	background: var(--bep-primary);
-	color: #ffffff;
+	background: var(--bep-new-badge, var(--bep-primary));
+	color: var(--bep-new-text, #ffffff);
 }
 
 .bep-badge--year {
-	background: var(--bep-secondary);
-	color: #111827;
+	background: var(--bep-year-badge, var(--bep-secondary));
+	color: var(--bep-year-text, #111827);
+	font-size: 13.5px;
+	padding: 5px 12px;
 	font-weight: 800;
 	letter-spacing: 0.04em;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
 }
 
 .bep-badge--free {
-	background: var(--bep-free-badge);
+	background: var(--bep-free-badge, #0f766e);
+	color: var(--bep-free-text, #ffffff);
 }
 
 .bep-badge--sale {
-	background: var(--bep-sale-badge);
+	background: var(--bep-sale-badge, #dc2626);
+	color: var(--bep-sale-text, #ffffff);
 }
 
 .bep-badge-audio {
@@ -445,40 +472,39 @@
 }
 
 .bep-pill-type {
-	background: color-mix(in srgb, var(--bep-primary) 10%, transparent);
-	color: var(--bep-primary);
-	padding: 2px 8px;
+	background: var(--bep-tag-tipo-bg, #e0e7ff);
+	color: var(--bep-tag-tipo-text, #1e3a8a);
+	padding: 3px 9px;
 	border-radius: 999px;
 	font-weight: 600;
-	font-size: 11px;
+	font-size: 11.5px;
 }
 
 .bep-pill-collection {
 	background: color-mix(in srgb, var(--bep-secondary) 16%, transparent);
 	color: #78350f;
-	padding: 2px 8px;
+	padding: 3px 9px;
 	border-radius: 999px;
 	font-weight: 600;
-	font-size: 11px;
+	font-size: 11.5px;
 }
 
 .bep-pill-linea {
-	background: #ecfdf5;
-	color: #065f46;
-	border: 1px solid #a7f3d0;
-	padding: 2px 9px;
+	background: var(--bep-tag-linea-bg, #d1fae5);
+	color: var(--bep-tag-linea-text, #065f46);
+	padding: 3px 9px;
 	border-radius: 999px;
 	font-weight: 600;
-	font-size: 11px;
+	font-size: 11.5px;
 }
 
 .bep-pill-version {
-	background: #e0f2fe;
-	color: #0369a1;
-	padding: 2px 8px;
+	background: var(--bep-tag-version-bg, #e0f2fe);
+	color: var(--bep-tag-version-text, #075985);
+	padding: 3px 9px;
 	border-radius: 999px;
 	font-weight: 600;
-	font-size: 11px;
+	font-size: 11.5px;
 }
 
 .bep-card-year {
@@ -511,7 +537,7 @@
 
 .bep-catalog .bep-card-title a:hover,
 .bep-single-wrapper .bep-card-title a:hover {
-	color: var(--bep-primary) !important;
+	color: var(--bep-card-title-hover, var(--bep-primary)) !important;
 }
 
 .bep-card-subtitle {
@@ -660,9 +686,12 @@
 	line-height: 1.2;
 }
 
-.bep-btn svg {
-	width: 15px;
-	height: 15px;
+.bep-btn svg,
+.bep-btn-icon {
+	width: var(--bep-btn-icon-size, 16px) !important;
+	height: var(--bep-btn-icon-size, 16px) !important;
+	color: var(--bep-btn-icon-color, currentColor);
+	flex-shrink: 0;
 }
 
 .bep-catalog a.bep-btn--primary,
@@ -680,8 +709,9 @@
 .bep-modal a.bep-btn--primary:hover,
 .bep-modal button.bep-btn--primary:hover,
 .bep-btn--primary:hover {
-	filter: brightness(1.1);
-	color: var(--bep-btn-primary-text) !important;
+	background-color: var(--bep-btn-primary-hover-bg, var(--bep-btn-primary-bg)) !important;
+	border-color: var(--bep-btn-primary-hover-bg, var(--bep-btn-primary-bg)) !important;
+	color: var(--bep-btn-primary-hover-text, var(--bep-btn-primary-text)) !important;
 }
 
 .bep-catalog a.bep-btn--outline,
@@ -699,11 +729,12 @@
 .bep-modal a.bep-btn--outline:hover,
 .bep-modal button.bep-btn--outline:hover,
 .bep-btn--outline:hover {
-	background-color: var(--bep-btn-secondary-text) !important;
-	color: #ffffff !important;
+	background-color: var(--bep-btn-secondary-hover-bg, var(--bep-btn-secondary-text)) !important;
+	border-color: var(--bep-btn-secondary-hover-bg, var(--bep-btn-secondary-text)) !important;
+	color: var(--bep-btn-secondary-hover-text, #ffffff) !important;
 }
 
-/* Colores independientes para botones en Vista Individual */
+/* Colores independientes + Hover para botones en Vista Individual */
 .bep-single-wrapper a.bep-btn--primary,
 .bep-single-wrapper button.bep-btn--primary {
 	background-color: var(--bep-single-btn-primary-bg, var(--bep-btn-primary-bg)) !important;
@@ -713,21 +744,23 @@
 
 .bep-single-wrapper a.bep-btn--primary:hover,
 .bep-single-wrapper button.bep-btn--primary:hover {
-	filter: brightness(1.1);
-	color: var(--bep-single-btn-primary-text, var(--bep-btn-primary-text)) !important;
+	background-color: var(--bep-single-btn-primary-h-bg, var(--bep-btn-primary-hover-bg)) !important;
+	border-color: var(--bep-single-btn-primary-h-bg, var(--bep-btn-primary-hover-bg)) !important;
+	color: var(--bep-single-btn-primary-h-tx, var(--bep-single-btn-primary-text)) !important;
 }
 
 .bep-single-wrapper a.bep-btn--outline,
 .bep-single-wrapper button.bep-btn--outline {
-	background-color: var(--bep-single-btn-secondary-bg, var(--bep-btn-secondary-bg)) !important;
-	border-color: var(--bep-single-btn-secondary-text, var(--bep-btn-secondary-text)) !important;
-	color: var(--bep-single-btn-secondary-text, var(--bep-btn-secondary-text)) !important;
+	background-color: var(--bep-single-btn-sec-bg, var(--bep-btn-secondary-bg)) !important;
+	border-color: var(--bep-single-btn-sec-text, var(--bep-btn-secondary-text)) !important;
+	color: var(--bep-single-btn-sec-text, var(--bep-btn-secondary-text)) !important;
 }
 
 .bep-single-wrapper a.bep-btn--outline:hover,
 .bep-single-wrapper button.bep-btn--outline:hover {
-	background-color: var(--bep-single-btn-secondary-text, var(--bep-btn-secondary-text)) !important;
-	color: #ffffff !important;
+	background-color: var(--bep-single-btn-sec-h-bg, var(--bep-btn-secondary-hover-bg)) !important;
+	border-color: var(--bep-single-btn-sec-h-bg, var(--bep-btn-secondary-hover-bg)) !important;
+	color: var(--bep-single-btn-sec-h-tx, #ffffff) !important;
 }
 
 .bep-btn--lg {
@@ -1489,7 +1522,7 @@
 .bep-single-wrapper .bep-single-title {
 	margin: 0 0 6px;
 	font-size: clamp(24px, 3vw, var(--bep-single-title-size)) !important;
-	font-weight: var(--bep-title-weight) !important;
+	font-weight: var(--bep-single-title-weight, var(--bep-title-weight)) !important;
 	color: var(--bep-single-title-color, var(--bep-title-color)) !important;
 	line-height: 1.2;
 }
@@ -1753,34 +1786,50 @@
 	background: var(--bep-card-bg);
 }
 
-/* Botón y Pop-up de Ficha Bibliográfica */
-.bep-biblio-trigger-wrap {
-	margin: 18px 0 8px;
+/* Separador sutil entre descripción y botones alineados */
+.bep-desc-divider {
+	margin: 22px 0 12px;
+	padding-top: 20px;
+	border-top: 1px solid color-mix(in srgb, var(--bep-border) 80%, transparent);
 }
 
+.bep-single-wrapper .bep-action-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-top: 0;
+}
+
+/* Botón y Pop-up de Ficha Bibliográfica */
 .bep-biblio-trigger-btn {
 	display: inline-flex;
 	align-items: center;
-	gap: 8px;
-	padding: 9px 16px;
+	justify-content: center;
+	gap: 7px;
+	padding: 12px 20px;
 	border-radius: var(--bep-radius);
-	border: 1px solid var(--bep-border);
-	background: var(--bep-surface);
-	color: var(--bep-primary) !important;
-	font-size: 13.5px;
-	font-weight: 700;
+	border: 1px solid color-mix(in srgb, var(--bep-biblio-btn-text, var(--bep-primary)) 35%, var(--bep-border));
+	background-color: var(--bep-biblio-btn-bg, var(--bep-surface)) !important;
+	color: var(--bep-biblio-btn-text, var(--bep-primary)) !important;
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 1.2;
 	cursor: pointer;
-	transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.bep-biblio-trigger-btn svg {
-	width: 16px;
-	height: 16px;
+	transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
 
 .bep-biblio-trigger-btn:hover {
-	border-color: var(--bep-primary);
-	background: #ffffff;
+	background-color: var(--bep-biblio-btn-hover-bg, var(--bep-primary)) !important;
+	border-color: var(--bep-biblio-btn-hover-bg, var(--bep-primary)) !important;
+	color: var(--bep-biblio-btn-hover-text, #ffffff) !important;
+}
+
+/* Botón al pie para volver a la biblioteca */
+.bep-back-to-catalog {
+	display: flex;
+	justify-content: center;
+	margin: 0 0 44px;
 }
 
 .bep-modal-dialog--biblio {

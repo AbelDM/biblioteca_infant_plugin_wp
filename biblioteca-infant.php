@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.7.0
+ * Version:           2.8.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.7.0' );
+define( 'BEP_VERSION', '2.8.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -271,62 +271,113 @@ final class BEP_Plugin {
 		$cover_single_height = max( 0, min( 900, absint( $s['cover_single_height'] ) ) );
 		$single_height_css   = $cover_single_height > 0 ? $cover_single_height . 'px' : 'auto';
 
-		$card_title_size    = max( 12, min( 28, absint( $s['card_title_size'] ) ) );
+		$card_title_size    = max( 12, min( 32, absint( $s['card_title_size'] ) ) );
 		$card_subtitle_size = max( 11, min( 22, absint( $s['card_subtitle_size'] ) ) );
 		$single_title_size  = max( 22, min( 56, absint( $s['single_title_size'] ) ) );
 		$grid_gap           = max( 10, min( 48, absint( $s['grid_gap'] ) ) );
 		$card_padding       = max( 8, min( 32, absint( $s['card_padding'] ) ) );
+		$btn_icon_size      = max( 12, min( 28, absint( $s['btn_icon_size'] ) ) );
 
 		$use_theme_colors   = ! empty( $s['use_theme_colors'] );
 		$text_color         = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
 		$card_title_color   = $use_theme_colors && empty( $s['color_card_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_card_title'] ?: $s['color_title'] ) ?: 'inherit' );
+		$card_title_hover   = sanitize_hex_color( $s['color_card_title_hover'] ) ?: ( sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f' );
 		$single_title_color = $use_theme_colors && empty( $s['color_single_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_single_title'] ?: $s['color_title'] ) ?: 'inherit' );
 		$primary_hex        = sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f';
 		$btn_pri_bg         = sanitize_hex_color( $s['color_btn_primary_bg'] ) ?: $primary_hex;
 		$btn_pri_text       = sanitize_hex_color( $s['color_btn_primary_text'] ) ?: '#ffffff';
+		$btn_pri_h_bg       = sanitize_hex_color( $s['color_btn_primary_hover_bg'] ) ?: '#152a45';
+		$btn_pri_h_text     = sanitize_hex_color( $s['color_btn_primary_hover_text'] ) ?: $btn_pri_text;
 		$btn_sec_bg         = sanitize_hex_color( $s['color_btn_secondary_bg'] ) ?: 'transparent';
 		$btn_sec_text       = sanitize_hex_color( $s['color_btn_secondary_text'] ) ?: $primary_hex;
+		$btn_sec_h_bg       = sanitize_hex_color( $s['color_btn_secondary_hover_bg'] ) ?: $btn_sec_text;
+		$btn_sec_h_text     = sanitize_hex_color( $s['color_btn_secondary_hover_text'] ) ?: '#ffffff';
+
 		$s_btn_pri_bg       = sanitize_hex_color( $s['single_btn_primary_bg'] ) ?: $btn_pri_bg;
 		$s_btn_pri_text     = sanitize_hex_color( $s['single_btn_primary_text'] ) ?: $btn_pri_text;
+		$s_btn_pri_h_bg     = sanitize_hex_color( $s['single_btn_primary_hover_bg'] ) ?: $btn_pri_h_bg;
+		$s_btn_pri_h_text   = sanitize_hex_color( $s['single_btn_primary_hover_text'] ) ?: $s_btn_pri_text;
 		$s_btn_sec_bg       = sanitize_hex_color( $s['single_btn_secondary_bg'] ) ?: $btn_sec_bg;
 		$s_btn_sec_text     = sanitize_hex_color( $s['single_btn_secondary_text'] ) ?: $btn_sec_text;
+		$s_btn_sec_h_bg     = sanitize_hex_color( $s['single_btn_secondary_hover_bg'] ) ?: $s_btn_sec_text;
+		$s_btn_sec_h_text   = sanitize_hex_color( $s['single_btn_secondary_hover_text'] ) ?: '#ffffff';
 
-		$css = sprintf(
-			':root{--bep-primary:%1$s;--bep-secondary:%2$s;--bep-card-bg:%3$s;--bep-surface:%4$s;--bep-sale-badge:%5$s;--bep-free-badge:%6$s;--bep-text:%7$s;--bep-muted:%8$s;--bep-title-color:%9$s;--bep-card-title-color:%9$s;--bep-single-title-color:%10$s;--bep-font:%11$s;--bep-card-title-size:%12$dpx;--bep-card-subtitle-size:%13$dpx;--bep-single-title-size:%14$dpx;--bep-title-weight:%15$s;--bep-title-align:%16$s;--bep-radius:%17$s;--bep-shadow:%18$s;--bep-grid-gap:%19$dpx;--bep-card-padding:%20$dpx;--bep-cover-ratio:%21$s;--bep-cover-card-height:%22$dpx;--bep-cover-card-width:%23$s;--bep-cover-single-width:%24$dpx;--bep-cover-single-height:%25$s;--bep-btn-primary-bg:%26$s;--bep-btn-primary-text:%27$s;--bep-btn-secondary-bg:%28$s;--bep-btn-secondary-text:%29$s;--bep-single-btn-primary-bg:%30$s;--bep-single-btn-primary-text:%31$s;--bep-single-btn-secondary-bg:%32$s;--bep-single-btn-secondary-text:%33$s;}',
-			$primary_hex,
-			sanitize_hex_color( $s['color_secondary'] ) ?: '#c89b3c',
-			sanitize_hex_color( $s['color_card_bg'] ) ?: '#ffffff',
-			sanitize_hex_color( $s['color_surface_bg'] ) ?: '#f8fafc',
-			sanitize_hex_color( $s['color_sale_badge'] ) ?: '#dc2626',
-			sanitize_hex_color( $s['color_free_badge'] ) ?: '#0f766e',
-			$text_color,
-			sanitize_hex_color( $s['color_muted'] ) ?: '#64748b',
-			$card_title_color,
-			$single_title_color,
-			$font_stack,
-			$card_title_size,
-			$card_subtitle_size,
-			$single_title_size,
-			esc_attr( (string) $s['title_weight'] ),
-			esc_attr( (string) $s['title_align'] ),
-			esc_attr( (string) $s['card_radius'] ),
-			$shadow_value,
-			$grid_gap,
-			$card_padding,
-			$cover_ratio,
-			$cover_card_height,
-			esc_attr( $cover_card_w_css ),
-			$cover_single_width,
-			esc_attr( $single_height_css ),
-			$btn_pri_bg,
-			$btn_pri_text,
-			$btn_sec_bg,
-			$btn_sec_text,
-			$s_btn_pri_bg,
-			$s_btn_pri_text,
-			$s_btn_sec_bg,
-			$s_btn_sec_text
+		$biblio_bg          = sanitize_hex_color( $s['biblio_btn_bg'] ) ?: '#f8fafc';
+		$biblio_text        = sanitize_hex_color( $s['biblio_btn_text'] ) ?: $primary_hex;
+		$biblio_h_bg        = sanitize_hex_color( $s['biblio_btn_hover_bg'] ) ?: $primary_hex;
+		$biblio_h_text      = sanitize_hex_color( $s['biblio_btn_hover_text'] ) ?: '#ffffff';
+		$btn_icon_color     = sanitize_hex_color( $s['btn_icon_color'] ) ?: 'currentColor';
+
+		$vars = array(
+			'--bep-primary'                  => $primary_hex,
+			'--bep-secondary'                => sanitize_hex_color( $s['color_secondary'] ) ?: '#c89b3c',
+			'--bep-card-bg'                  => sanitize_hex_color( $s['color_card_bg'] ) ?: '#ffffff',
+			'--bep-surface'                  => sanitize_hex_color( $s['color_surface_bg'] ) ?: '#f8fafc',
+			'--bep-sale-badge'               => sanitize_hex_color( $s['color_sale_badge'] ) ?: '#dc2626',
+			'--bep-sale-text'                => sanitize_hex_color( $s['badge_sale_text'] ) ?: '#ffffff',
+			'--bep-free-badge'               => sanitize_hex_color( $s['color_free_badge'] ) ?: '#0f766e',
+			'--bep-free-text'                => sanitize_hex_color( $s['badge_free_text'] ) ?: '#ffffff',
+			'--bep-new-badge'                => sanitize_hex_color( $s['badge_new_bg'] ) ?: '#1e3a5f',
+			'--bep-new-text'                 => sanitize_hex_color( $s['badge_new_text'] ) ?: '#ffffff',
+			'--bep-year-badge'               => sanitize_hex_color( $s['badge_year_bg'] ) ?: '#c89b3c',
+			'--bep-year-text'                => sanitize_hex_color( $s['badge_year_text'] ) ?: '#111827',
+			'--bep-tag-tipo-bg'              => sanitize_hex_color( $s['tag_tipo_bg'] ) ?: '#e0e7ff',
+			'--bep-tag-tipo-text'            => sanitize_hex_color( $s['tag_tipo_text'] ) ?: '#1e3a8a',
+			'--bep-tag-linea-bg'             => sanitize_hex_color( $s['tag_linea_bg'] ) ?: '#d1fae5',
+			'--bep-tag-linea-text'           => sanitize_hex_color( $s['tag_linea_text'] ) ?: '#065f46',
+			'--bep-tag-version-bg'           => sanitize_hex_color( $s['tag_version_bg'] ) ?: '#e0f2fe',
+			'--bep-tag-version-text'         => sanitize_hex_color( $s['tag_version_text'] ) ?: '#075985',
+			'--bep-text'                     => $text_color,
+			'--bep-muted'                    => sanitize_hex_color( $s['color_muted'] ) ?: '#64748b',
+			'--bep-title-color'              => $card_title_color,
+			'--bep-card-title-color'         => $card_title_color,
+			'--bep-card-title-hover'         => $card_title_hover,
+			'--bep-single-title-color'       => $single_title_color,
+			'--bep-font'                     => $font_stack,
+			'--bep-card-title-size'          => $card_title_size . 'px',
+			'--bep-card-subtitle-size'       => $card_subtitle_size . 'px',
+			'--bep-single-title-size'        => $single_title_size . 'px',
+			'--bep-title-weight'             => esc_attr( (string) $s['title_weight'] ),
+			'--bep-single-title-weight'      => esc_attr( (string) $s['single_title_weight'] ),
+			'--bep-title-align'              => esc_attr( (string) $s['title_align'] ),
+			'--bep-radius'                   => esc_attr( (string) $s['card_radius'] ),
+			'--bep-shadow'                   => $shadow_value,
+			'--bep-grid-gap'                 => $grid_gap . 'px',
+			'--bep-card-padding'             => $card_padding . 'px',
+			'--bep-cover-ratio'              => $cover_ratio,
+			'--bep-cover-card-height'        => $cover_card_height . 'px',
+			'--bep-cover-card-width'         => esc_attr( $cover_card_w_css ),
+			'--bep-cover-single-width'       => $cover_single_width . 'px',
+			'--bep-cover-single-height'      => esc_attr( $single_height_css ),
+			'--bep-btn-primary-bg'           => $btn_pri_bg,
+			'--bep-btn-primary-text'         => $btn_pri_text,
+			'--bep-btn-primary-hover-bg'     => $btn_pri_h_bg,
+			'--bep-btn-primary-hover-text'   => $btn_pri_h_text,
+			'--bep-btn-secondary-bg'         => $btn_sec_bg,
+			'--bep-btn-secondary-text'       => $btn_sec_text,
+			'--bep-btn-secondary-hover-bg'   => $btn_sec_h_bg,
+			'--bep-btn-secondary-hover-text' => $btn_sec_h_text,
+			'--bep-single-btn-primary-bg'    => $s_btn_pri_bg,
+			'--bep-single-btn-primary-text'  => $s_btn_pri_text,
+			'--bep-single-btn-primary-h-bg'  => $s_btn_pri_h_bg,
+			'--bep-single-btn-primary-h-tx'  => $s_btn_pri_h_text,
+			'--bep-single-btn-sec-bg'        => $s_btn_sec_bg,
+			'--bep-single-btn-sec-text'      => $s_btn_sec_text,
+			'--bep-single-btn-sec-h-bg'      => $s_btn_sec_h_bg,
+			'--bep-single-btn-sec-h-tx'      => $s_btn_sec_h_text,
+			'--bep-biblio-btn-bg'            => $biblio_bg,
+			'--bep-biblio-btn-text'          => $biblio_text,
+			'--bep-biblio-btn-hover-bg'      => $biblio_h_bg,
+			'--bep-biblio-btn-hover-text'    => $biblio_h_text,
+			'--bep-btn-icon-size'            => $btn_icon_size . 'px',
+			'--bep-btn-icon-color'           => $btn_icon_color,
 		);
+
+		$declarations = array();
+		foreach ( $vars as $prop => $val ) {
+			$declarations[] = $prop . ':' . $val;
+		}
+		$css = ':root{' . implode( ';', $declarations ) . ';}';
 
 		if ( empty( $s['cover_hover_3d'] ) ) {
 			$css .= '.bep-card:hover .bep-cover-img{transform:scale(1.02);}';
@@ -371,45 +422,80 @@ final class BEP_Plugin {
 	 */
 	public static function get_default_settings(): array {
 		return array(
-			// Colores.
-			'use_theme_colors'         => 1,
-			'color_primary'            => '#1e3a5f',
-			'color_secondary'          => '#c89b3c',
-			'color_card_bg'            => '#ffffff',
-			'color_surface_bg'         => '#f8fafc',
-			'color_sale_badge'         => '#dc2626',
-			'color_free_badge'         => '#0f766e',
-			'color_text'               => '#1f2937',
-			'color_muted'              => '#64748b',
-			'color_title'               => '#111827',
-			'color_card_title'          => '',
-			'color_single_title'        => '',
-			'color_btn_primary_bg'      => '#1e3a5f',
-			'color_btn_primary_text'    => '#ffffff',
-			'color_btn_secondary_bg'    => '',
-			'color_btn_secondary_text'  => '#1e3a5f',
-			'single_btn_primary_bg'     => '#1e3a5f',
-			'single_btn_primary_text'   => '#ffffff',
-			'single_btn_secondary_bg'   => '',
-			'single_btn_secondary_text' => '#1e3a5f',
+			// Colores globales y etiquetas.
+			'use_theme_colors'                => 1,
+			'color_primary'                   => '#1e3a5f',
+			'color_secondary'                 => '#c89b3c',
+			'color_card_bg'                   => '#ffffff',
+			'color_surface_bg'                => '#f8fafc',
+			'color_sale_badge'                => '#dc2626',
+			'badge_sale_text'                 => '#ffffff',
+			'color_free_badge'                => '#0f766e',
+			'badge_free_text'                 => '#ffffff',
+			'badge_new_bg'                    => '#1e3a5f',
+			'badge_new_text'                  => '#ffffff',
+			'badge_year_bg'                   => '#c89b3c',
+			'badge_year_text'                 => '#111827',
+			'tag_tipo_bg'                     => '#e0e7ff',
+			'tag_tipo_text'                   => '#1e3a8a',
+			'tag_linea_bg'                    => '#d1fae5',
+			'tag_linea_text'                  => '#065f46',
+			'tag_version_bg'                  => '#e0f2fe',
+			'tag_version_text'                => '#075985',
+			'color_text'                      => '#1f2937',
+			'color_muted'                     => '#64748b',
+			'color_title'                     => '#111827',
+			'color_card_title'                => '',
+			'color_card_title_hover'          => '#1e3a5f',
+			'color_single_title'              => '',
+			// Botones Principal (Lista) + Hover.
+			'color_btn_primary_bg'            => '#1e3a5f',
+			'color_btn_primary_text'          => '#ffffff',
+			'color_btn_primary_hover_bg'      => '#152a45',
+			'color_btn_primary_hover_text'    => '#ffffff',
+			'color_btn_secondary_bg'          => '',
+			'color_btn_secondary_text'        => '#1e3a5f',
+			'color_btn_secondary_hover_bg'    => '#1e3a5f',
+			'color_btn_secondary_hover_text'  => '#ffffff',
+			// Botones Vista Individual + Hover + Ficha Bibliográfica + Íconos.
+			'single_btn_primary_bg'           => '#1e3a5f',
+			'single_btn_primary_text'         => '#ffffff',
+			'single_btn_primary_hover_bg'     => '#152a45',
+			'single_btn_primary_hover_text'   => '#ffffff',
+			'single_btn_secondary_bg'         => '',
+			'single_btn_secondary_text'       => '#1e3a5f',
+			'single_btn_secondary_hover_bg'   => '#1e3a5f',
+			'single_btn_secondary_hover_text' => '#ffffff',
+			'biblio_btn_bg'                   => '#f8fafc',
+			'biblio_btn_text'                 => '#1e3a5f',
+			'biblio_btn_hover_bg'             => '#1e3a5f',
+			'biblio_btn_hover_text'           => '#ffffff',
+			'show_btn_icons'                  => 1,
+			'btn_icon_size'                   => 16,
+			'btn_icon_color'                  => '',
+			// Volver al catálogo.
+			'catalog_url'                     => '',
+			'back_btn_text'                   => 'Volver a la biblioteca',
 			// Orden de la Ficha Bibliográfica.
-			'biblio_order'              => 'author,coauthor,tipo,publisher,year,pages_duration,country,language,dimensions,weight,edition,design,illustration,version,printing,isbn',
+			'biblio_order'                    => 'author,coauthor,tipo,publisher,year,pages_duration,country,language,dimensions,weight,edition,design,illustration,version,printing,isbn',
 			// Tipografía y títulos.
-			'font_family'              => 'inherit',
-			'card_title_size'          => 18,
-			'card_subtitle_size'       => 14,
-			'single_title_size'        => 40,
-			'title_weight'             => '600',
-			'title_align'              => 'left',
-			'title_lines'              => 0,
-			// Portadas PNG.
-			'cover_borderless'         => 1,
-			'cover_card_height'        => 400,
-			'cover_card_width'         => 0,
-			'cover_single_width'       => 520,
-			'cover_single_height'      => 0,
-			'cover_ratio'              => 'auto',
-			'cover_hover_3d'           => 1,
+			'font_family'                     => 'inherit',
+			'card_title_size'                 => 18,
+			'card_subtitle_size'              => 14,
+			'single_title_size'               => 40,
+			'title_weight'                    => '600',
+			'single_title_weight'             => '700',
+			'title_align'                     => 'left',
+			'title_lines'                     => 0,
+			// Portadas PNG y efectos.
+			'cover_borderless'                => 1,
+			'cover_card_height'               => 400,
+			'cover_card_width'                => 0,
+			'cover_single_width'              => 520,
+			'cover_single_height'             => 0,
+			'cover_ratio'                     => 'auto',
+			'cover_hover_3d'                  => 1,
+			'cover_hover_effect'              => '3d',
 			// Vista de publicaciones y catálogo.
 			'default_view'             => 'grid',
 			'default_columns'          => 4,

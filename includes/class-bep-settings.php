@@ -110,6 +110,7 @@ final class BEP_Settings {
 		$allowed_aligns  = array( 'left', 'center' );
 		$allowed_views   = array( 'grid', 'list' );
 		$allowed_pdf     = array( 'pdfjs', 'iframe' );
+		$allowed_effects = array( '3d', 'zoom', 'float', 'tilt', 'glow', 'none' );
 
 		$pick = static fn( string $key, array $allowed ): string =>
 			isset( $input[ $key ] ) && in_array( (string) $input[ $key ], $allowed, true )
@@ -134,45 +135,77 @@ final class BEP_Settings {
 		}
 
 		return array(
-			// Colores globales.
-			'use_theme_colors'          => $bool( 'use_theme_colors' ),
-			'color_primary'             => sanitize_hex_color( $input['color_primary'] ?? '' ) ?: $d['color_primary'],
-			'color_secondary'           => sanitize_hex_color( $input['color_secondary'] ?? '' ) ?: $d['color_secondary'],
-			'color_card_bg'             => sanitize_hex_color( $input['color_card_bg'] ?? '' ) ?: $d['color_card_bg'],
-			'color_surface_bg'          => sanitize_hex_color( $input['color_surface_bg'] ?? '' ) ?: $d['color_surface_bg'],
-			'color_sale_badge'          => sanitize_hex_color( $input['color_sale_badge'] ?? '' ) ?: $d['color_sale_badge'],
-			'color_free_badge'          => sanitize_hex_color( $input['color_free_badge'] ?? '' ) ?: $d['color_free_badge'],
-			'color_text'                => sanitize_hex_color( $input['color_text'] ?? '' ) ?: $d['color_text'],
-			'color_muted'               => sanitize_hex_color( $input['color_muted'] ?? '' ) ?: $d['color_muted'],
-			'color_title'               => sanitize_hex_color( $input['color_title'] ?? '' ) ?: $d['color_title'],
-			'color_card_title'          => sanitize_hex_color( $input['color_card_title'] ?? '' ) ?: '',
-			'color_single_title'        => sanitize_hex_color( $input['color_single_title'] ?? '' ) ?: '',
-			// Botones Principal (Lista).
-			'color_btn_primary_bg'      => sanitize_hex_color( $input['color_btn_primary_bg'] ?? '' ) ?: $d['color_btn_primary_bg'],
-			'color_btn_primary_text'    => sanitize_hex_color( $input['color_btn_primary_text'] ?? '' ) ?: $d['color_btn_primary_text'],
-			'color_btn_secondary_bg'    => sanitize_hex_color( $input['color_btn_secondary_bg'] ?? '' ) ?: '',
-			'color_btn_secondary_text'  => sanitize_hex_color( $input['color_btn_secondary_text'] ?? '' ) ?: $d['color_btn_secondary_text'],
-			// Botones Vista Individual.
-			'single_btn_primary_bg'     => sanitize_hex_color( $input['single_btn_primary_bg'] ?? '' ) ?: $d['single_btn_primary_bg'],
-			'single_btn_primary_text'   => sanitize_hex_color( $input['single_btn_primary_text'] ?? '' ) ?: $d['single_btn_primary_text'],
-			'single_btn_secondary_bg'   => sanitize_hex_color( $input['single_btn_secondary_bg'] ?? '' ) ?: '',
-			'single_btn_secondary_text' => sanitize_hex_color( $input['single_btn_secondary_text'] ?? '' ) ?: $d['single_btn_secondary_text'],
+			// Colores globales y etiquetas.
+			'use_theme_colors'                => $bool( 'use_theme_colors' ),
+			'color_primary'                   => sanitize_hex_color( $input['color_primary'] ?? '' ) ?: $d['color_primary'],
+			'color_secondary'                 => sanitize_hex_color( $input['color_secondary'] ?? '' ) ?: $d['color_secondary'],
+			'color_card_bg'                   => sanitize_hex_color( $input['color_card_bg'] ?? '' ) ?: $d['color_card_bg'],
+			'color_surface_bg'                => sanitize_hex_color( $input['color_surface_bg'] ?? '' ) ?: $d['color_surface_bg'],
+			'color_sale_badge'                => sanitize_hex_color( $input['color_sale_badge'] ?? '' ) ?: $d['color_sale_badge'],
+			'badge_sale_text'                 => sanitize_hex_color( $input['badge_sale_text'] ?? '' ) ?: $d['badge_sale_text'],
+			'color_free_badge'                => sanitize_hex_color( $input['color_free_badge'] ?? '' ) ?: $d['color_free_badge'],
+			'badge_free_text'                 => sanitize_hex_color( $input['badge_free_text'] ?? '' ) ?: $d['badge_free_text'],
+			'badge_new_bg'                    => sanitize_hex_color( $input['badge_new_bg'] ?? '' ) ?: $d['badge_new_bg'],
+			'badge_new_text'                  => sanitize_hex_color( $input['badge_new_text'] ?? '' ) ?: $d['badge_new_text'],
+			'badge_year_bg'                   => sanitize_hex_color( $input['badge_year_bg'] ?? '' ) ?: $d['badge_year_bg'],
+			'badge_year_text'                 => sanitize_hex_color( $input['badge_year_text'] ?? '' ) ?: $d['badge_year_text'],
+			'tag_tipo_bg'                     => sanitize_hex_color( $input['tag_tipo_bg'] ?? '' ) ?: $d['tag_tipo_bg'],
+			'tag_tipo_text'                   => sanitize_hex_color( $input['tag_tipo_text'] ?? '' ) ?: $d['tag_tipo_text'],
+			'tag_linea_bg'                    => sanitize_hex_color( $input['tag_linea_bg'] ?? '' ) ?: $d['tag_linea_bg'],
+			'tag_linea_text'                  => sanitize_hex_color( $input['tag_linea_text'] ?? '' ) ?: $d['tag_linea_text'],
+			'tag_version_bg'                  => sanitize_hex_color( $input['tag_version_bg'] ?? '' ) ?: $d['tag_version_bg'],
+			'tag_version_text'                => sanitize_hex_color( $input['tag_version_text'] ?? '' ) ?: $d['tag_version_text'],
+			'color_text'                      => sanitize_hex_color( $input['color_text'] ?? '' ) ?: $d['color_text'],
+			'color_muted'                     => sanitize_hex_color( $input['color_muted'] ?? '' ) ?: $d['color_muted'],
+			'color_title'                     => sanitize_hex_color( $input['color_title'] ?? '' ) ?: $d['color_title'],
+			'color_card_title'                => sanitize_hex_color( $input['color_card_title'] ?? '' ) ?: '',
+			'color_card_title_hover'          => sanitize_hex_color( $input['color_card_title_hover'] ?? '' ) ?: $d['color_card_title_hover'],
+			'color_single_title'              => sanitize_hex_color( $input['color_single_title'] ?? '' ) ?: '',
+			// Botones Principal (Lista) + Hover.
+			'color_btn_primary_bg'            => sanitize_hex_color( $input['color_btn_primary_bg'] ?? '' ) ?: $d['color_btn_primary_bg'],
+			'color_btn_primary_text'          => sanitize_hex_color( $input['color_btn_primary_text'] ?? '' ) ?: $d['color_btn_primary_text'],
+			'color_btn_primary_hover_bg'      => sanitize_hex_color( $input['color_btn_primary_hover_bg'] ?? '' ) ?: $d['color_btn_primary_hover_bg'],
+			'color_btn_primary_hover_text'    => sanitize_hex_color( $input['color_btn_primary_hover_text'] ?? '' ) ?: $d['color_btn_primary_hover_text'],
+			'color_btn_secondary_bg'          => sanitize_hex_color( $input['color_btn_secondary_bg'] ?? '' ) ?: '',
+			'color_btn_secondary_text'        => sanitize_hex_color( $input['color_btn_secondary_text'] ?? '' ) ?: $d['color_btn_secondary_text'],
+			'color_btn_secondary_hover_bg'    => sanitize_hex_color( $input['color_btn_secondary_hover_bg'] ?? '' ) ?: $d['color_btn_secondary_hover_bg'],
+			'color_btn_secondary_hover_text'  => sanitize_hex_color( $input['color_btn_secondary_hover_text'] ?? '' ) ?: $d['color_btn_secondary_hover_text'],
+			// Botones Vista Individual + Hover + Ficha Bibliográfica + Íconos.
+			'single_btn_primary_bg'           => sanitize_hex_color( $input['single_btn_primary_bg'] ?? '' ) ?: $d['single_btn_primary_bg'],
+			'single_btn_primary_text'         => sanitize_hex_color( $input['single_btn_primary_text'] ?? '' ) ?: $d['single_btn_primary_text'],
+			'single_btn_primary_hover_bg'     => sanitize_hex_color( $input['single_btn_primary_hover_bg'] ?? '' ) ?: $d['single_btn_primary_hover_bg'],
+			'single_btn_primary_hover_text'   => sanitize_hex_color( $input['single_btn_primary_hover_text'] ?? '' ) ?: $d['single_btn_primary_hover_text'],
+			'single_btn_secondary_bg'         => sanitize_hex_color( $input['single_btn_secondary_bg'] ?? '' ) ?: '',
+			'single_btn_secondary_text'       => sanitize_hex_color( $input['single_btn_secondary_text'] ?? '' ) ?: $d['single_btn_secondary_text'],
+			'single_btn_secondary_hover_bg'   => sanitize_hex_color( $input['single_btn_secondary_hover_bg'] ?? '' ) ?: $d['single_btn_secondary_hover_bg'],
+			'single_btn_secondary_hover_text' => sanitize_hex_color( $input['single_btn_secondary_hover_text'] ?? '' ) ?: $d['single_btn_secondary_hover_text'],
+			'biblio_btn_bg'                   => sanitize_hex_color( $input['biblio_btn_bg'] ?? '' ) ?: $d['biblio_btn_bg'],
+			'biblio_btn_text'                 => sanitize_hex_color( $input['biblio_btn_text'] ?? '' ) ?: $d['biblio_btn_text'],
+			'biblio_btn_hover_bg'             => sanitize_hex_color( $input['biblio_btn_hover_bg'] ?? '' ) ?: $d['biblio_btn_hover_bg'],
+			'biblio_btn_hover_text'           => sanitize_hex_color( $input['biblio_btn_hover_text'] ?? '' ) ?: $d['biblio_btn_hover_text'],
+			'show_btn_icons'                  => $bool( 'show_btn_icons' ),
+			'btn_icon_size'                   => $int_range( 'btn_icon_size', 12, 28 ),
+			'btn_icon_color'                  => sanitize_hex_color( $input['btn_icon_color'] ?? '' ) ?: '',
+			'catalog_url'                     => esc_url_raw( (string) ( $input['catalog_url'] ?? '' ), array( 'http', 'https' ) ),
+			'back_btn_text'                   => sanitize_text_field( (string) ( $input['back_btn_text'] ?? '' ) ) ?: $d['back_btn_text'],
 			// Tipografía y títulos.
-			'font_family'               => $pick( 'font_family', $allowed_fonts ),
-			'card_title_size'           => $int_range( 'card_title_size', 12, 32 ),
-			'card_subtitle_size'        => $int_range( 'card_subtitle_size', 11, 22 ),
-			'single_title_size'         => $int_range( 'single_title_size', 22, 56 ),
-			'title_weight'              => $pick( 'title_weight', $allowed_weights ),
-			'title_align'               => $pick( 'title_align', $allowed_aligns ),
-			'title_lines'               => $int_range( 'title_lines', 0, 4 ),
-			// Portadas.
-			'cover_borderless'          => $bool( 'cover_borderless' ),
-			'cover_card_height'         => $int_range( 'cover_card_height', 160, 700 ),
-			'cover_card_width'          => $int_range( 'cover_card_width', 0, 600 ),
-			'cover_single_width'        => $int_range( 'cover_single_width', 220, 680 ),
-			'cover_single_height'       => $int_range( 'cover_single_height', 0, 900 ),
-			'cover_ratio'               => $pick( 'cover_ratio', $allowed_ratios ),
-			'cover_hover_3d'            => $bool( 'cover_hover_3d' ),
+			'font_family'                     => $pick( 'font_family', $allowed_fonts ),
+			'card_title_size'                 => $int_range( 'card_title_size', 12, 32 ),
+			'card_subtitle_size'              => $int_range( 'card_subtitle_size', 11, 22 ),
+			'single_title_size'               => $int_range( 'single_title_size', 22, 56 ),
+			'title_weight'                    => $pick( 'title_weight', $allowed_weights ),
+			'single_title_weight'             => $pick( 'single_title_weight', $allowed_weights ),
+			'title_align'                     => $pick( 'title_align', $allowed_aligns ),
+			'title_lines'                     => $int_range( 'title_lines', 0, 4 ),
+			// Portadas y efectos.
+			'cover_borderless'                => $bool( 'cover_borderless' ),
+			'cover_card_height'               => $int_range( 'cover_card_height', 160, 700 ),
+			'cover_card_width'                => $int_range( 'cover_card_width', 0, 600 ),
+			'cover_single_width'              => $int_range( 'cover_single_width', 220, 680 ),
+			'cover_single_height'             => $int_range( 'cover_single_height', 0, 900 ),
+			'cover_ratio'                     => $pick( 'cover_ratio', $allowed_ratios ),
+			'cover_hover_3d'                  => '3d' === $pick( 'cover_hover_effect', $allowed_effects ) ? 1 : 0,
+			'cover_hover_effect'              => $pick( 'cover_hover_effect', $allowed_effects ),
 			// Vista de publicaciones y catálogo.
 			'default_view'              => $pick( 'default_view', $allowed_views ),
 			'default_columns'           => $int_range( 'default_columns', 2, 6 ),
@@ -278,10 +311,11 @@ final class BEP_Settings {
 											<td><input type="number" id="bep_card_title_size" name="bep_settings[card_title_size]" min="12" max="32" value="<?php echo esc_attr( (string) $s['card_title_size'] ); ?>" class="small-text"> px</td>
 										</tr>
 										<tr>
-											<th><label for="bep_color_card_title"><?php esc_html_e( 'Color del título en tarjetas', 'biblioteca-infant' ); ?></label></th>
+											<th><label for="bep_color_card_title"><?php esc_html_e( 'Color título / Hover', 'biblioteca-infant' ); ?></label></th>
 											<td>
 												<input type="text" id="bep_color_card_title" name="bep_settings[color_card_title]" value="<?php echo esc_attr( $s['color_card_title'] ); ?>" class="bep-color-picker" data-default-color="">
-												<p class="description"><?php esc_html_e( 'Vacío hereda el color del tema o el color global.', 'biblioteca-infant' ); ?></p>
+												<input type="text" id="bep_color_card_title_hover" name="bep_settings[color_card_title_hover]" value="<?php echo esc_attr( $s['color_card_title_hover'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<p class="description"><?php esc_html_e( 'Izquierda: normal (vacío hereda del tema). Derecha: color hover.', 'biblioteca-infant' ); ?></p>
 											</td>
 										</tr>
 										<tr>
@@ -338,12 +372,16 @@ final class BEP_Settings {
 											<td><input type="number" id="bep_cover_card_width" name="bep_settings[cover_card_width]" min="0" max="600" value="<?php echo esc_attr( (string) $s['cover_card_width'] ); ?>" class="small-text"> px <span class="description">(0 = 100%)</span></td>
 										</tr>
 										<tr>
-											<th><?php esc_html_e( 'Efecto 3D en portada', 'biblioteca-infant' ); ?></th>
+											<th><label for="bep_cover_hover_effect"><?php esc_html_e( 'Efecto de imagen en portada', 'biblioteca-infant' ); ?></label></th>
 											<td>
-												<label>
-													<input type="checkbox" name="bep_settings[cover_hover_3d]" value="1" <?php checked( $s['cover_hover_3d'], 1 ); ?>>
-													<?php esc_html_e( 'Activar inclinación 3D sutil al pasar el cursor', 'biblioteca-infant' ); ?>
-												</label>
+												<select id="bep_cover_hover_effect" name="bep_settings[cover_hover_effect]">
+													<option value="3d" <?php selected( $s['cover_hover_effect'], '3d' ); ?>><?php esc_html_e( 'Inclinación 3D editorial', 'biblioteca-infant' ); ?></option>
+													<option value="zoom" <?php selected( $s['cover_hover_effect'], 'zoom' ); ?>><?php esc_html_e( 'Zoom suave progresivo', 'biblioteca-infant' ); ?></option>
+													<option value="float" <?php selected( $s['cover_hover_effect'], 'float' ); ?>><?php esc_html_e( 'Elevación flotante con sombra profunda', 'biblioteca-infant' ); ?></option>
+													<option value="tilt" <?php selected( $s['cover_hover_effect'], 'tilt' ); ?>><?php esc_html_e( 'Giro dinámico sutil', 'biblioteca-infant' ); ?></option>
+													<option value="glow" <?php selected( $s['cover_hover_effect'], 'glow' ); ?>><?php esc_html_e( 'Brillo y realce editorial', 'biblioteca-infant' ); ?></option>
+													<option value="none" <?php selected( $s['cover_hover_effect'], 'none' ); ?>><?php esc_html_e( 'Sin efecto', 'biblioteca-infant' ); ?></option>
+												</select>
 											</td>
 										</tr>
 									</table>
@@ -392,20 +430,32 @@ final class BEP_Settings {
 											<td><input type="text" id="bep_card_view_btn_text" name="bep_settings[card_view_btn_text]" value="<?php echo esc_attr( $s['card_view_btn_text'] ); ?>" class="regular-text" placeholder="VER MÁS"></td>
 										</tr>
 										<tr>
-											<th><label for="bep_color_btn_primary_bg"><?php esc_html_e( 'Botón principal lista (fondo)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_color_btn_primary_bg" name="bep_settings[color_btn_primary_bg]" value="<?php echo esc_attr( $s['color_btn_primary_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>
+											<th><label for="bep_color_btn_primary_bg"><?php esc_html_e( 'Botón principal (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_color_btn_primary_bg" name="bep_settings[color_btn_primary_bg]" value="<?php echo esc_attr( $s['color_btn_primary_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<input type="text" name="bep_settings[color_btn_primary_text]" value="<?php echo esc_attr( $s['color_btn_primary_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_color_btn_primary_text"><?php esc_html_e( 'Botón principal lista (texto)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_color_btn_primary_text" name="bep_settings[color_btn_primary_text]" value="<?php echo esc_attr( $s['color_btn_primary_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff"></td>
+											<th><label><?php esc_html_e( 'Botón principal HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[color_btn_primary_hover_bg]" value="<?php echo esc_attr( $s['color_btn_primary_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#152a45">
+												<input type="text" name="bep_settings[color_btn_primary_hover_text]" value="<?php echo esc_attr( $s['color_btn_primary_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_color_btn_secondary_bg"><?php esc_html_e( 'Botón secundario lista (fondo)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_color_btn_secondary_bg" name="bep_settings[color_btn_secondary_bg]" value="<?php echo esc_attr( $s['color_btn_secondary_bg'] ); ?>" class="bep-color-picker" data-default-color=""></td>
+											<th><label for="bep_color_btn_secondary_bg"><?php esc_html_e( 'Botón secundario (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_color_btn_secondary_bg" name="bep_settings[color_btn_secondary_bg]" value="<?php echo esc_attr( $s['color_btn_secondary_bg'] ); ?>" class="bep-color-picker" data-default-color="">
+												<input type="text" name="bep_settings[color_btn_secondary_text]" value="<?php echo esc_attr( $s['color_btn_secondary_text'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_color_btn_secondary_text"><?php esc_html_e( 'Botón secundario lista (texto/borde)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_color_btn_secondary_text" name="bep_settings[color_btn_secondary_text]" value="<?php echo esc_attr( $s['color_btn_secondary_text'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>
+											<th><label><?php esc_html_e( 'Botón secundario HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[color_btn_secondary_hover_bg]" value="<?php echo esc_attr( $s['color_btn_secondary_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<input type="text" name="bep_settings[color_btn_secondary_hover_text]" value="<?php echo esc_attr( $s['color_btn_secondary_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
 										</tr>
 									</table>
 
@@ -446,6 +496,19 @@ final class BEP_Settings {
 											</td>
 										</tr>
 										<tr>
+											<th><label for="bep_single_title_weight"><?php esc_html_e( 'Grosor del título individual', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_single_title_weight" name="bep_settings[single_title_weight]">
+													<option value="300" <?php selected( $s['single_title_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['single_title_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['single_title_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['single_title_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['single_title_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+													<option value="800" <?php selected( $s['single_title_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
 											<th><label for="bep_cover_single_width"><?php esc_html_e( 'Ancho portada individual (px)', 'biblioteca-infant' ); ?></label></th>
 											<td><input type="number" id="bep_cover_single_width" name="bep_settings[cover_single_width]" min="220" max="680" value="<?php echo esc_attr( (string) $s['cover_single_width'] ); ?>" class="small-text"> px</td>
 										</tr>
@@ -454,20 +517,66 @@ final class BEP_Settings {
 											<td><input type="number" id="bep_cover_single_height" name="bep_settings[cover_single_height]" min="0" max="900" value="<?php echo esc_attr( (string) $s['cover_single_height'] ); ?>" class="small-text"> px <span class="description">(0 = automático)</span></td>
 										</tr>
 										<tr>
-											<th><label for="bep_single_btn_primary_bg"><?php esc_html_e( 'Botón principal individual (fondo)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_single_btn_primary_bg" name="bep_settings[single_btn_primary_bg]" value="<?php echo esc_attr( $s['single_btn_primary_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>
+											<th><label><?php esc_html_e( 'Botón principal (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[single_btn_primary_bg]" value="<?php echo esc_attr( $s['single_btn_primary_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<input type="text" name="bep_settings[single_btn_primary_text]" value="<?php echo esc_attr( $s['single_btn_primary_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_single_btn_primary_text"><?php esc_html_e( 'Botón principal individual (texto)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_single_btn_primary_text" name="bep_settings[single_btn_primary_text]" value="<?php echo esc_attr( $s['single_btn_primary_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff"></td>
+											<th><label><?php esc_html_e( 'Botón principal HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[single_btn_primary_hover_bg]" value="<?php echo esc_attr( $s['single_btn_primary_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#152a45">
+												<input type="text" name="bep_settings[single_btn_primary_hover_text]" value="<?php echo esc_attr( $s['single_btn_primary_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_single_btn_secondary_bg"><?php esc_html_e( 'Botón secundario individual (fondo)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_single_btn_secondary_bg" name="bep_settings[single_btn_secondary_bg]" value="<?php echo esc_attr( $s['single_btn_secondary_bg'] ); ?>" class="bep-color-picker" data-default-color=""></td>
+											<th><label><?php esc_html_e( 'Botón secundario (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[single_btn_secondary_bg]" value="<?php echo esc_attr( $s['single_btn_secondary_bg'] ); ?>" class="bep-color-picker" data-default-color="">
+												<input type="text" name="bep_settings[single_btn_secondary_text]" value="<?php echo esc_attr( $s['single_btn_secondary_text'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_single_btn_secondary_text"><?php esc_html_e( 'Botón secundario individual (texto/borde)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_single_btn_secondary_text" name="bep_settings[single_btn_secondary_text]" value="<?php echo esc_attr( $s['single_btn_secondary_text'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>
+											<th><label><?php esc_html_e( 'Botón secundario HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[single_btn_secondary_hover_bg]" value="<?php echo esc_attr( $s['single_btn_secondary_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<input type="text" name="bep_settings[single_btn_secondary_hover_text]" value="<?php echo esc_attr( $s['single_btn_secondary_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Botón Ficha Bibliográfica (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[biblio_btn_bg]" value="<?php echo esc_attr( $s['biblio_btn_bg'] ); ?>" class="bep-color-picker" data-default-color="#f8fafc">
+												<input type="text" name="bep_settings[biblio_btn_text]" value="<?php echo esc_attr( $s['biblio_btn_text'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Botón Ficha HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[biblio_btn_hover_bg]" value="<?php echo esc_attr( $s['biblio_btn_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<input type="text" name="bep_settings[biblio_btn_hover_text]" value="<?php echo esc_attr( $s['biblio_btn_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Íconos en botones', 'biblioteca-infant' ); ?></th>
+											<td>
+												<label style="display:block;margin-bottom:6px;">
+													<input type="checkbox" name="bep_settings[show_btn_icons]" value="1" <?php checked( $s['show_btn_icons'], 1 ); ?>>
+													<?php esc_html_e( 'Mostrar íconos en los botones (Descargar, Leer, Ficha, Volver)', 'biblioteca-infant' ); ?>
+												</label>
+												<input type="number" name="bep_settings[btn_icon_size]" min="12" max="28" value="<?php echo esc_attr( (string) $s['btn_icon_size'] ); ?>" class="small-text"> px &nbsp;
+												<input type="text" name="bep_settings[btn_icon_color]" value="<?php echo esc_attr( $s['btn_icon_color'] ); ?>" class="bep-color-picker" data-default-color="">
+												<p class="description"><?php esc_html_e( 'Color vacío = hereda automáticamente el color del texto del botón.', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_catalog_url"><?php esc_html_e( 'Botón "Volver a la biblioteca"', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="url" id="bep_catalog_url" name="bep_settings[catalog_url]" value="<?php echo esc_url( $s['catalog_url'] ); ?>" class="regular-text" placeholder="https://tusitio.org/biblioteca/">
+												<input type="text" name="bep_settings[back_btn_text]" value="<?php echo esc_attr( $s['back_btn_text'] ); ?>" class="regular-text" style="margin-top:6px;" placeholder="Volver a la biblioteca">
+												<p class="description"><?php esc_html_e( 'URL de la página donde colocaste [biblioteca_infant] (si se deja vacía usa el archivo del catálogo).', 'biblioteca-infant' ); ?></p>
+											</td>
 										</tr>
 										<tr>
 											<th><?php esc_html_e( 'Secciones de vista individual', 'biblioteca-infant' ); ?></th>
@@ -575,12 +684,53 @@ final class BEP_Settings {
 											<td><input type="text" id="bep_color_muted" name="bep_settings[color_muted]" value="<?php echo esc_attr( $s['color_muted'] ); ?>" class="bep-color-picker" data-default-color="#64748b"></td>
 										</tr>
 										<tr>
-											<th><label for="bep_color_sale_badge"><?php esc_html_e( 'Insignia de oferta', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_color_sale_badge" name="bep_settings[color_sale_badge]" value="<?php echo esc_attr( $s['color_sale_badge'] ); ?>" class="bep-color-picker" data-default-color="#dc2626"></td>
+											<th><label><?php esc_html_e( 'Etiqueta Año (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[badge_year_bg]" value="<?php echo esc_attr( $s['badge_year_bg'] ); ?>" class="bep-color-picker" data-default-color="#c89b3c">
+												<input type="text" name="bep_settings[badge_year_text]" value="<?php echo esc_attr( $s['badge_year_text'] ); ?>" class="bep-color-picker" data-default-color="#111827">
+											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_color_free_badge"><?php esc_html_e( 'Insignia de gratis', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_color_free_badge" name="bep_settings[color_free_badge]" value="<?php echo esc_attr( $s['color_free_badge'] ); ?>" class="bep-color-picker" data-default-color="#0f766e"></td>
+											<th><label><?php esc_html_e( 'Etiqueta Tipo (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[tag_tipo_bg]" value="<?php echo esc_attr( $s['tag_tipo_bg'] ); ?>" class="bep-color-picker" data-default-color="#e0e7ff">
+												<input type="text" name="bep_settings[tag_tipo_text]" value="<?php echo esc_attr( $s['tag_tipo_text'] ); ?>" class="bep-color-picker" data-default-color="#1e3a8a">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Etiqueta Línea de Acción (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[tag_linea_bg]" value="<?php echo esc_attr( $s['tag_linea_bg'] ); ?>" class="bep-color-picker" data-default-color="#d1fae5">
+												<input type="text" name="bep_settings[tag_linea_text]" value="<?php echo esc_attr( $s['tag_linea_text'] ); ?>" class="bep-color-picker" data-default-color="#065f46">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Etiqueta Versión (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[tag_version_bg]" value="<?php echo esc_attr( $s['tag_version_bg'] ); ?>" class="bep-color-picker" data-default-color="#e0f2fe">
+												<input type="text" name="bep_settings[tag_version_text]" value="<?php echo esc_attr( $s['tag_version_text'] ); ?>" class="bep-color-picker" data-default-color="#075985">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Insignia Nuevo (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[badge_new_bg]" value="<?php echo esc_attr( $s['badge_new_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<input type="text" name="bep_settings[badge_new_text]" value="<?php echo esc_attr( $s['badge_new_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Insignia Gratis (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[color_free_badge]" value="<?php echo esc_attr( $s['color_free_badge'] ); ?>" class="bep-color-picker" data-default-color="#0f766e">
+												<input type="text" name="bep_settings[badge_free_text]" value="<?php echo esc_attr( $s['badge_free_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Insignia Oferta (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[color_sale_badge]" value="<?php echo esc_attr( $s['color_sale_badge'] ); ?>" class="bep-color-picker" data-default-color="#dc2626">
+												<input type="text" name="bep_settings[badge_sale_text]" value="<?php echo esc_attr( $s['badge_sale_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
 										</tr>
 									</table>
 								</div>

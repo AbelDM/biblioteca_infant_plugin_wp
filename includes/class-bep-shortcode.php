@@ -55,6 +55,7 @@ final class BEP_Shortcode {
 
 		$borderless   = ! empty( $settings['cover_borderless'] );
 		$default_view = ( 'list' === (string) $settings['default_view'] ) ? 'list' : 'grid';
+		$cover_effect = sanitize_key( (string) ( $settings['cover_hover_effect'] ?? '3d' ) );
 
 		$tipo      = sanitize_title( (string) $atts['tipo'] );
 		$coleccion = sanitize_title( (string) $atts['coleccion'] );
@@ -129,7 +130,7 @@ final class BEP_Shortcode {
 
 		ob_start();
 		?>
-		<div class="bep-catalog <?php echo $borderless ? 'bep-is-borderless' : ''; ?>"
+		<div class="bep-catalog <?php echo $borderless ? 'bep-is-borderless' : ''; ?> bep-effect-<?php echo esc_attr( $cover_effect ); ?>"
 			data-columns="<?php echo esc_attr( (string) $columnas ); ?>"
 			data-limit="<?php echo esc_attr( (string) $limite ); ?>"
 			data-view="<?php echo esc_attr( $default_view ); ?>"
