@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.8.0
+ * Version:           2.9.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.8.0' );
+define( 'BEP_VERSION', '2.9.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -154,6 +154,7 @@ final class BEP_Plugin {
 				'nonce'        => wp_create_nonce( 'bep_frontend_nonce' ),
 				'pdfWorkerUrl' => BEP_PLUGIN_URL . 'assets/vendor/pdfjs/pdf.worker.min.js',
 				'settings'     => self::get_settings(),
+				'icons'        => self::get_frontend_selected_icons(),
 				'i18n'         => array(
 					'loading'          => __( 'Cargando publicaciones...', 'biblioteca-infant' ),
 					'noResults'        => __( 'No se encontraron publicaciones con los filtros seleccionados.', 'biblioteca-infant' ),
@@ -283,10 +284,10 @@ final class BEP_Plugin {
 		$card_title_color   = $use_theme_colors && empty( $s['color_card_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_card_title'] ?: $s['color_title'] ) ?: 'inherit' );
 		$card_title_hover   = sanitize_hex_color( $s['color_card_title_hover'] ) ?: ( sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f' );
 		$single_title_color = $use_theme_colors && empty( $s['color_single_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_single_title'] ?: $s['color_title'] ) ?: 'inherit' );
-		$primary_hex        = sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f';
+		$primary_hex        = sanitize_hex_color( $s['color_primary'] ) ?: '#4559b3';
 		$btn_pri_bg         = sanitize_hex_color( $s['color_btn_primary_bg'] ) ?: $primary_hex;
 		$btn_pri_text       = sanitize_hex_color( $s['color_btn_primary_text'] ) ?: '#ffffff';
-		$btn_pri_h_bg       = sanitize_hex_color( $s['color_btn_primary_hover_bg'] ) ?: '#152a45';
+		$btn_pri_h_bg       = sanitize_hex_color( $s['color_btn_primary_hover_bg'] ) ?: '#354694';
 		$btn_pri_h_text     = sanitize_hex_color( $s['color_btn_primary_hover_text'] ) ?: $btn_pri_text;
 		$btn_sec_bg         = sanitize_hex_color( $s['color_btn_secondary_bg'] ) ?: 'transparent';
 		$btn_sec_text       = sanitize_hex_color( $s['color_btn_secondary_text'] ) ?: $primary_hex;
@@ -424,7 +425,7 @@ final class BEP_Plugin {
 		return array(
 			// Colores globales y etiquetas.
 			'use_theme_colors'                => 1,
-			'color_primary'                   => '#1e3a5f',
+			'color_primary'                   => '#4559b3',
 			'color_secondary'                 => '#c89b3c',
 			'color_card_bg'                   => '#ffffff',
 			'color_surface_bg'                => '#f8fafc',
@@ -432,7 +433,7 @@ final class BEP_Plugin {
 			'badge_sale_text'                 => '#ffffff',
 			'color_free_badge'                => '#0f766e',
 			'badge_free_text'                 => '#ffffff',
-			'badge_new_bg'                    => '#1e3a5f',
+			'badge_new_bg'                    => '#4559b3',
 			'badge_new_text'                  => '#ffffff',
 			'badge_year_bg'                   => '#c89b3c',
 			'badge_year_text'                 => '#111827',
@@ -446,36 +447,42 @@ final class BEP_Plugin {
 			'color_muted'                     => '#64748b',
 			'color_title'                     => '#111827',
 			'color_card_title'                => '',
-			'color_card_title_hover'          => '#1e3a5f',
+			'color_card_title_hover'          => '#4559b3',
 			'color_single_title'              => '',
 			// Botones Principal (Lista) + Hover.
-			'color_btn_primary_bg'            => '#1e3a5f',
+			'color_btn_primary_bg'            => '#4559b3',
 			'color_btn_primary_text'          => '#ffffff',
-			'color_btn_primary_hover_bg'      => '#152a45',
+			'color_btn_primary_hover_bg'      => '#354694',
 			'color_btn_primary_hover_text'    => '#ffffff',
 			'color_btn_secondary_bg'          => '',
-			'color_btn_secondary_text'        => '#1e3a5f',
-			'color_btn_secondary_hover_bg'    => '#1e3a5f',
+			'color_btn_secondary_text'        => '#4559b3',
+			'color_btn_secondary_hover_bg'    => '#4559b3',
 			'color_btn_secondary_hover_text'  => '#ffffff',
-			// Botones Vista Individual + Hover + Ficha Bibliográfica + Íconos.
-			'single_btn_primary_bg'           => '#1e3a5f',
+			// Botones Vista Individual + Hover + Ficha Bibliográfica + Íconos Lucide.
+			'single_btn_primary_bg'           => '#4559b3',
 			'single_btn_primary_text'         => '#ffffff',
-			'single_btn_primary_hover_bg'     => '#152a45',
+			'single_btn_primary_hover_bg'     => '#354694',
 			'single_btn_primary_hover_text'   => '#ffffff',
 			'single_btn_secondary_bg'         => '',
-			'single_btn_secondary_text'       => '#1e3a5f',
-			'single_btn_secondary_hover_bg'   => '#1e3a5f',
+			'single_btn_secondary_text'       => '#4559b3',
+			'single_btn_secondary_hover_bg'   => '#4559b3',
 			'single_btn_secondary_hover_text' => '#ffffff',
 			'biblio_btn_bg'                   => '#f8fafc',
-			'biblio_btn_text'                 => '#1e3a5f',
-			'biblio_btn_hover_bg'             => '#1e3a5f',
+			'biblio_btn_text'                 => '#4559b3',
+			'biblio_btn_hover_bg'             => '#4559b3',
 			'biblio_btn_hover_text'           => '#ffffff',
 			'show_btn_icons'                  => 1,
 			'btn_icon_size'                   => 16,
 			'btn_icon_color'                  => '',
+			'icon_download'                   => 'download',
+			'icon_read'                       => 'book-open',
+			'icon_buy'                        => 'shopping-cart',
+			'icon_biblio'                     => 'book-marked',
+			'icon_view'                       => 'arrow-right',
+			'icon_back'                       => 'arrow-left',
 			// Volver al catálogo.
 			'catalog_url'                     => '',
-			'back_btn_text'                   => 'Volver a la biblioteca',
+			'back_btn_text'                   => 'Volver a las publicaciones',
 			// Orden de la Ficha Bibliográfica.
 			'biblio_order'                    => 'author,coauthor,tipo,publisher,year,pages_duration,country,language,dimensions,weight,edition,design,illustration,version,printing,isbn',
 			// Tipografía y títulos.
@@ -534,6 +541,128 @@ final class BEP_Plugin {
 			'whatsapp_number'          => '',
 			'whatsapp_message'         => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
 			'nonprofit_notice_text'    => 'La venta de nuestras publicaciones tiene como único fin recaudar fondos para sostener nuestras acciones a favor de la niñez y adolescencia. Somos una organización sin fines de lucro; cada ejemplar adquirido impulsa directamente nuestros programas.',
+		);
+	}
+
+	/**
+	 * Biblioteca local open-source de íconos Lucide (MIT) para botones sin dependencias externas.
+	 *
+	 * @return array<string, array{label:string, svg:string}>
+	 */
+	public static function get_icon_library(): array {
+		return array(
+			'download'           => array(
+				'label' => 'Descargar (flecha)',
+				'svg'   => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+			),
+			'file-down'          => array(
+				'label' => 'Archivo descargar',
+				'svg'   => '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/>',
+			),
+			'cloud-download'     => array(
+				'label' => 'Nube descargar',
+				'svg'   => '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m8 17 4 4 4-4"/>',
+			),
+			'book-open'          => array(
+				'label' => 'Libro abierto',
+				'svg'   => '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+			),
+			'book-marked'        => array(
+				'label' => 'Libro con marcador',
+				'svg'   => '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><polyline points="10 2 10 10 13 7 16 10 16 2"/>',
+			),
+			'eye'                => array(
+				'label' => 'Ojo (Ver)',
+				'svg'   => '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+			),
+			'file-text'          => array(
+				'label' => 'Documento',
+				'svg'   => '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+			),
+			'shopping-cart'      => array(
+				'label' => 'Carrito de compra',
+				'svg'   => '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+			),
+			'shopping-bag'       => array(
+				'label' => 'Bolsa de compra',
+				'svg'   => '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+			),
+			'heart-handshake'    => array(
+				'label' => 'Apoyo solidario',
+				'svg'   => '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+			),
+			'message-circle'     => array(
+				'label' => 'Mensaje / WhatsApp',
+				'svg'   => '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+			),
+			'info'               => array(
+				'label' => 'Información',
+				'svg'   => '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+			),
+			'list-checks'        => array(
+				'label' => 'Lista de ficha',
+				'svg'   => '<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+			),
+			'library'            => array(
+				'label' => 'Biblioteca',
+				'svg'   => '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+			),
+			'arrow-right'        => array(
+				'label' => 'Flecha derecha',
+				'svg'   => '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+			),
+			'arrow-left'         => array(
+				'label' => 'Flecha izquierda',
+				'svg'   => '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+			),
+			'layout-grid'        => array(
+				'label' => 'Cuadrícula catálogo',
+				'svg'   => '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+			),
+			'external-link'      => array(
+				'label' => 'Abrir enlace',
+				'svg'   => '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+			),
+			'quote'              => array(
+				'label' => 'Cita bibliográfica',
+				'svg'   => '<path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/>',
+			),
+			'lock'               => array(
+				'label' => 'Candado',
+				'svg'   => '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+			),
+		);
+	}
+
+	/**
+	 * Renderiza un ícono SVG Lucide inline según el nombre configurado.
+	 */
+	public static function render_icon( string $name, string $class = 'bep-btn-icon' ): string {
+		$settings = self::get_settings();
+		if ( empty( $settings['show_btn_icons'] ) && 'bep-btn-icon' === $class ) {
+			return '';
+		}
+		$lib = self::get_icon_library();
+		if ( ! isset( $lib[ $name ] ) ) {
+			return '';
+		}
+		return '<svg class="' . esc_attr( $class ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $lib[ $name ]['svg'] . '</svg>';
+	}
+
+	/**
+	 * Devuelve los SVGs seleccionados para usarlos también en el modal JS del frontend.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function get_frontend_selected_icons(): array {
+		$s = self::get_settings();
+		return array(
+			'download' => self::render_icon( (string) $s['icon_download'] ),
+			'read'     => self::render_icon( (string) $s['icon_read'] ),
+			'buy'      => self::render_icon( (string) $s['icon_buy'] ),
+			'view'     => self::render_icon( (string) $s['icon_view'] ),
+			'biblio'   => self::render_icon( (string) $s['icon_biblio'] ),
+			'back'     => self::render_icon( (string) $s['icon_back'] ),
 		);
 	}
 

@@ -322,7 +322,9 @@ final class BEP_Shortcode {
 						<span class="bep-pill-type"><?php echo esc_html( $primary_type ); ?></span>
 					<?php endif; ?>
 					<?php if ( ! empty( $data['lineas_accion'] ) ) : ?>
-						<span class="bep-pill-linea"><?php echo esc_html( $data['lineas_accion'][0]->name ); ?></span>
+						<?php foreach ( $data['lineas_accion'] as $linea_term ) : ?>
+							<span class="bep-pill-linea"><?php echo esc_html( $linea_term->name ); ?></span>
+						<?php endforeach; ?>
 					<?php endif; ?>
 				</div>
 
@@ -351,8 +353,17 @@ final class BEP_Shortcode {
 							<?php echo esc_html( trim( $data['file_ext'] . ' · ' . $data['file_size'], ' ·' ) ); ?>
 						</span>
 					<?php endif; ?>
-					<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
-						<span class="bep-meta-chip">
+					<span class="bep-meta-chip" title="<?php esc_attr_e( 'Vistas', 'biblioteca-infant' ); ?>">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+						<?php echo esc_html( number_format_i18n( $data['views'] ) ); ?>
+					</span>
+					<?php if ( 'paid' === $data['modality'] ) : ?>
+						<span class="bep-meta-chip" title="<?php esc_attr_e( 'Solicitudes / Compras', 'biblioteca-infant' ); ?>">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+							<?php echo esc_html( number_format_i18n( $data['buy_clicks'] ) ); ?>
+						</span>
+					<?php elseif ( ! empty( $settings['show_downloads'] ) ) : ?>
+						<span class="bep-meta-chip" title="<?php esc_attr_e( 'Descargas', 'biblioteca-infant' ); ?>">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 							<?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?>
 						</span>
@@ -368,34 +379,37 @@ final class BEP_Shortcode {
 							<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
 						</div>
 						<div class="bep-card-actions">
+							<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--outline">
+								<?php echo BEP_Plugin::render_icon( (string) $settings['icon_view'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php echo esc_html( (string) ( $settings['card_view_btn_text'] ?: 'VER MÁS' ) ); ?>
+							</a>
 							<?php if ( '' !== $data['buy_url'] ) : ?>
 								<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
 									target="_blank"
 									rel="noopener noreferrer"
 									class="bep-btn bep-btn--primary bep-track-buy"
 									data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
+									<?php echo BEP_Plugin::render_icon( (string) $settings['icon_buy'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									<?php echo esc_html( $data['buy_text'] ); ?>
-								</a>
-							<?php else : ?>
-								<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--primary">
-									<?php esc_html_e( 'Ver detalles', 'biblioteca-infant' ); ?>
 								</a>
 							<?php endif; ?>
 						</div>
 					<?php else : ?>
 						<div class="bep-card-actions bep-card-actions--full">
 							<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--outline">
+								<?php echo BEP_Plugin::render_icon( (string) $settings['icon_view'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								<?php echo esc_html( (string) ( $settings['card_view_btn_text'] ?: 'VER MÁS' ) ); ?>
 							</a>
 
 							<?php if ( $data['has_file'] ) : ?>
 								<?php if ( $data['password_protected'] ) : ?>
 									<button type="button" class="bep-btn bep-btn--primary bep-quickview-trigger" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>" data-focus-password="1">
-										<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+										<?php echo BEP_Plugin::render_icon( 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
 									</button>
 								<?php else : ?>
 									<a href="<?php echo esc_url( $data['download_url'] ); ?>" class="bep-btn bep-btn--primary">
+										<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
 									</a>
 								<?php endif; ?>

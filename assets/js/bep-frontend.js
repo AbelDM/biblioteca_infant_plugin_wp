@@ -8,7 +8,7 @@
 		return;
 	}
 
-	const { ajaxUrl, nonce, pdfWorkerUrl, settings, i18n } = window.bepData;
+	const { ajaxUrl, nonce, pdfWorkerUrl, settings, icons = {}, i18n } = window.bepData;
 
 	const escapeHtml = (str) => {
 		const div = document.createElement('div');
@@ -703,11 +703,15 @@
 	};
 
 	const renderModalContent = (d, focusPassword = false) => {
+		const viewIcon = icons.view || '';
+		const dlIcon = icons.download || '';
+		const buyIcon = icons.buy || '';
+
 		let actionBlock = '';
 		if (d.modality === 'paid') {
 			const oldPrice = d.discount_percent > 0 ? `<span class="bep-price-old">${escapeHtml(d.price_regular_fmt)}</span>` : '';
 			const buyBtn = d.buy_url
-				? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--outline bep-track-buy" data-post-id="${d.id}">${escapeHtml(d.buy_text)}</a>`
+				? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--outline bep-track-buy" data-post-id="${d.id}">${buyIcon}${escapeHtml(d.buy_text)}</a>`
 				: '';
 			actionBlock = `
 				<div class="bep-price-block bep-price-block--lg" style="margin:14px 0 12px;">
@@ -715,7 +719,7 @@
 					<span class="bep-price-current">${escapeHtml(d.effective_price_fmt || 'Consultar')}</span>
 				</div>
 				<div class="bep-action-row">
-					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">Ver publicación completa &rarr;</a>
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">${viewIcon}Ver publicación completa</a>
 					${buyBtn}
 				</div>
 			`;
@@ -731,23 +735,26 @@
 					<div class="bep-unlocked-actions" style="display:none;"></div>
 				</div>
 				<div class="bep-action-row">
-					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline">Ver publicación completa &rarr;</a>
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline">${viewIcon}Ver publicación completa</a>
 				</div>
 			`;
 		} else {
 			const dlBtn = d.download_url
-				? `<a href="${escapeHtml(d.download_url)}" class="bep-btn bep-btn--outline">${escapeHtml(i18n.downloadNow)}</a>`
+				? `<a href="${escapeHtml(d.download_url)}" class="bep-btn bep-btn--outline">${dlIcon}${escapeHtml(i18n.downloadNow)}</a>`
 				: '';
 			actionBlock = `
 				<div class="bep-action-row" style="margin-top:18px;">
-					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">Ver publicación completa &rarr;</a>
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">${viewIcon}Ver publicación completa</a>
 					${dlBtn}
 				</div>
 			`;
 		}
 
-		const quickMeta = [
-			d.year ? `<span class="bep-card-year">${escapeHtml(d.year)}</span>` : '',
+		// Año en primer orden, seguido de Tipo, Líneas de Acción, Versión y Páginas.
+		const yearFirst = d.year ? `<span class="bep-badge bep-badge--year">${escapeHtml(d.year)}</span>` : '';
+		const tiposHtml = (d.tipos || []).map((t) => `<span class="bep-pill-type">${escapeHtml(t)}</span>`).join('');
+		const lineasHtml = (d.lineas_accion || []).map((l) => `<span class="bep-pill-linea">${escapeHtml(l.name || l)}</span>`).join('');
+		const extraMeta = [
 			d.version ? `<span class="bep-pill-version">${escapeHtml(d.version)}</span>` : '',
 			d.pages_duration ? `<span class="bep-meta-chip">${escapeHtml(d.pages_duration)}</span>` : '',
 		].filter(Boolean).join('');
@@ -758,9 +765,11 @@
 					${d.cover_url ? `<img src="${escapeHtml(d.cover_url)}" alt="${escapeHtml(d.title)}">` : `<div class="bep-cover-placeholder"><span>${escapeHtml(d.title)}</span></div>`}
 				</div>
 				<div class="bep-modal-info">
-					<div class="bep-single-tags">
-						${(d.tipos || []).map((t) => `<span class="bep-pill-type">${escapeHtml(t)}</span>`).join('')}
-						${quickMeta}
+					<div class="bep-single-tags" style="align-items:center;">
+						${yearFirst}
+						${tiposHtml}
+						${lineasHtml}
+						${extraMeta}
 					</div>
 					<h2 id="bep-modal-title" class="bep-modal-title">${escapeHtml(d.title)}</h2>
 					${d.subtitle ? `<p class="bep-modal-subtitle">${escapeHtml(d.subtitle)}</p>` : ''}

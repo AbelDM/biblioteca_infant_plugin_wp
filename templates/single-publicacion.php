@@ -27,7 +27,7 @@ while ( have_posts() ) :
 		$archive_link = get_post_type_archive_link( 'bep_publicacion' );
 		$catalog_url  = is_string( $archive_link ) && '' !== $archive_link ? $archive_link : home_url( '/' );
 	}
-	$back_btn_text = (string) ( $settings['back_btn_text'] ?: __( 'Volver a la biblioteca', 'biblioteca-infant' ) );
+	$back_btn_text = (string) ( $settings['back_btn_text'] ?: __( 'Volver a las publicaciones', 'biblioteca-infant' ) );
 
 	$share_url   = rawurlencode( (string) $data['permalink'] );
 	$share_title = rawurlencode( (string) $data['title'] );
@@ -131,7 +131,7 @@ while ( have_posts() ) :
 			<nav class="bep-breadcrumbs" aria-label="<?php esc_attr_e( 'Ruta de navegación', 'biblioteca-infant' ); ?>">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Inicio', 'biblioteca-infant' ); ?></a>
 				<span>/</span>
-				<a href="<?php echo esc_url( $catalog_url ); ?>"><?php esc_html_e( 'Biblioteca', 'biblioteca-infant' ); ?></a>
+				<a href="<?php echo esc_url( $catalog_url ); ?>"><?php esc_html_e( 'Publicaciones', 'biblioteca-infant' ); ?></a>
 				<span>/</span>
 				<?php if ( ! empty( $data['tipos'] ) ) : ?>
 					<a href="<?php echo esc_url( get_term_link( $data['tipos'][0] ) ); ?>"><?php echo esc_html( $data['tipos'][0]->name ); ?></a>
@@ -157,23 +157,35 @@ while ( have_posts() ) :
 						<?php endif; ?>
 
 						<?php if ( ! empty( $settings['show_badges'] ) ) : ?>
-						<div class="bep-badges-top">
-							<?php if ( $data['is_new'] ) : ?>
-								<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
-							<?php endif; ?>
 							<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
-								<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
+								<div class="bep-badges-left">
+									<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
+								</div>
 							<?php endif; ?>
-							<?php if ( 'free' === $data['modality'] ) : ?>
-								<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
-							<?php elseif ( $data['discount_percent'] > 0 ) : ?>
-								<span class="bep-badge bep-badge--sale">
-									<?php echo esc_html( sprintf( __( 'Oferta -%d%%', 'biblioteca-infant' ), $data['discount_percent'] ) ); ?>
-								</span>
-							<?php endif; ?>
-						</div>
+							<div class="bep-badges-bottom-right">
+								<?php if ( $data['is_new'] ) : ?>
+									<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
+								<?php endif; ?>
+								<?php if ( 'free' === $data['modality'] ) : ?>
+									<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
+								<?php elseif ( $data['discount_percent'] > 0 ) : ?>
+									<span class="bep-badge bep-badge--sale">
+										<?php echo esc_html( sprintf( __( 'Oferta -%d%%', 'biblioteca-infant' ), $data['discount_percent'] ) ); ?>
+									</span>
+								<?php endif; ?>
+							</div>
 						<?php endif; ?>
 					</div>
+
+					<!-- Ubicación estratégica de Ficha Bibliográfica: centrada debajo de la portada -->
+					<?php if ( ! empty( $biblio_items ) ) : ?>
+						<div class="bep-cover-biblio-slot">
+							<button type="button" class="bep-biblio-trigger-btn" data-bep-open-biblio>
+								<?php echo BEP_Plugin::render_icon( (string) $settings['icon_biblio'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
+							</button>
+						</div>
+					<?php endif; ?>
 				</div>
 
 				<div class="bep-single-info-col">
@@ -222,29 +234,16 @@ while ( have_posts() ) :
 										rel="noopener noreferrer"
 										class="bep-btn bep-btn--primary bep-btn--lg bep-track-buy"
 										data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
-										<?php if ( $show_icons ) : ?>
-											<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="21" r="1" fill="currentColor"/><circle cx="20" cy="21" r="1" fill="currentColor"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-										<?php endif; ?>
+										<?php echo BEP_Plugin::render_icon( (string) $settings['icon_buy'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										<?php echo esc_html( $data['buy_text'] ); ?>
 									</a>
 								<?php endif; ?>
 
 								<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] ) : ?>
 									<a href="#bep-single-reader" class="bep-btn bep-btn--outline bep-btn--lg">
-										<?php if ( $show_icons ) : ?>
-											<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-										<?php endif; ?>
+										<?php echo BEP_Plugin::render_icon( (string) $settings['icon_read'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										<?php esc_html_e( 'Ver muestra (3 págs.)', 'biblioteca-infant' ); ?>
 									</a>
-								<?php endif; ?>
-
-								<?php if ( ! empty( $biblio_items ) ) : ?>
-									<button type="button" class="bep-biblio-trigger-btn bep-btn--lg" data-bep-open-biblio>
-										<?php if ( $show_icons ) : ?>
-											<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-										<?php endif; ?>
-										<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
-									</button>
 								<?php endif; ?>
 							</div>
 
@@ -258,33 +257,24 @@ while ( have_posts() ) :
 							<?php if ( $data['password_protected'] ) : ?>
 								<div class="bep-password-box" data-bep-password-box data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 									<p class="bep-password-notice">
-										<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+										<?php echo BEP_Plugin::render_icon( 'lock', 'bep-inline-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										<?php esc_html_e( 'Esta publicación gratuita está protegida con contraseña. Ingrésala para desbloquear la descarga y el audio.', 'biblioteca-infant' ); ?>
 									</p>
 									<form class="bep-password-form" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 										<input type="password" name="password" class="bep-input" placeholder="<?php esc_attr_e( 'Ingresa la contraseña...', 'biblioteca-infant' ); ?>" required>
-										<button type="submit" class="bep-btn bep-btn--primary"><?php esc_html_e( 'Desbloquear', 'biblioteca-infant' ); ?></button>
+										<button type="submit" class="bep-btn bep-btn--primary">
+											<?php echo BEP_Plugin::render_icon( 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+											<?php esc_html_e( 'Desbloquear', 'biblioteca-infant' ); ?>
+										</button>
 									</form>
 									<div class="bep-password-feedback" aria-live="polite"></div>
 									<div class="bep-unlocked-actions" style="display:none;"></div>
 								</div>
-								<?php if ( ! empty( $biblio_items ) ) : ?>
-									<div class="bep-action-row" style="margin-top:12px;">
-										<button type="button" class="bep-biblio-trigger-btn bep-btn--lg" data-bep-open-biblio>
-											<?php if ( $show_icons ) : ?>
-												<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-											<?php endif; ?>
-											<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
-										</button>
-									</div>
-								<?php endif; ?>
 							<?php else : ?>
 								<div class="bep-action-row">
 									<?php if ( $data['has_file'] && '' !== $data['download_url'] ) : ?>
 										<a href="<?php echo esc_url( $data['download_url'] ); ?>" class="bep-btn bep-btn--primary bep-btn--lg">
-											<?php if ( $show_icons ) : ?>
-												<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-											<?php endif; ?>
+											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 											<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
 											<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
 												<small>(<?php echo esc_html( trim( $data['file_ext'] . ' ' . $data['file_size'] ) ); ?>)</small>
@@ -294,35 +284,28 @@ while ( have_posts() ) :
 
 									<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] ) : ?>
 										<a href="#bep-single-reader" class="bep-btn bep-btn--outline bep-btn--lg">
-											<?php if ( $show_icons ) : ?>
-												<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-											<?php endif; ?>
+											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_read'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 											<?php esc_html_e( 'Leer en línea', 'biblioteca-infant' ); ?>
 										</a>
-									<?php endif; ?>
-
-									<?php if ( ! empty( $biblio_items ) ) : ?>
-										<button type="button" class="bep-biblio-trigger-btn bep-btn--lg" data-bep-open-biblio>
-											<?php if ( $show_icons ) : ?>
-												<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-											<?php endif; ?>
-											<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
-										</button>
 									<?php endif; ?>
 								</div>
 							<?php endif; ?>
 						<?php endif; ?>
 					</div>
 
-					<!-- Modal Pop-up de Ficha Bibliográfica -->
+					<!-- Modal Pop-up de Ficha Bibliográfica (se divide en 2 columnas si tiene más de 7 datos) -->
 					<?php if ( ! empty( $biblio_items ) ) : ?>
+						<?php
+						$total_biblio_rows = count( $biblio_items ) + 1 + ( ! empty( $settings['show_downloads'] ) ? 1 : 0 );
+						$is_two_cols       = $total_biblio_rows > 7;
+						?>
 						<div id="bep-biblio-modal" class="bep-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bep-biblio-modal-title">
 							<div class="bep-modal-backdrop" data-bep-biblio-close></div>
-							<div class="bep-modal-dialog bep-modal-dialog--biblio">
+							<div class="bep-modal-dialog <?php echo $is_two_cols ? 'bep-modal-dialog--biblio-wide' : 'bep-modal-dialog--biblio'; ?>">
 								<button type="button" class="bep-modal-close" data-bep-biblio-close aria-label="<?php esc_attr_e( 'Cerrar ficha bibliográfica', 'biblioteca-infant' ); ?>">&times;</button>
 								<div class="bep-modal-body">
 									<h2 id="bep-biblio-modal-title" class="bep-biblio-modal-heading"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></h2>
-									<ul class="bep-biblio-list">
+									<ul class="bep-biblio-list <?php echo $is_two_cols ? 'bep-biblio-list--two-cols' : ''; ?>">
 										<?php foreach ( $biblio_items as $label => $value ) : ?>
 											<li class="bep-biblio-list-item">
 												<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>
@@ -483,6 +466,7 @@ while ( have_posts() ) :
 				<?php if ( ! empty( $settings['show_apa_citation'] ) ) : ?>
 					<div class="bep-cite-wrapper">
 						<button type="button" class="bep-btn bep-btn--outline bep-toggle-cite">
+							<?php echo BEP_Plugin::render_icon( 'quote' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							<?php esc_html_e( 'Citar esta publicación (APA)', 'biblioteca-infant' ); ?>
 						</button>
 						<div class="bep-cite-box" style="display:none;">
@@ -504,12 +488,10 @@ while ( have_posts() ) :
 				</div>
 			</section>
 
-			<!-- Botón al pie para volver a la lista de publicaciones -->
+			<!-- Botón llamativo y grande al pie para volver a las publicaciones -->
 			<div class="bep-back-to-catalog">
-				<a href="<?php echo esc_url( $catalog_url ); ?>" class="bep-btn bep-btn--outline bep-btn--lg">
-					<?php if ( $show_icons ) : ?>
-						<svg class="bep-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-					<?php endif; ?>
+				<a href="<?php echo esc_url( $catalog_url ); ?>" class="bep-btn bep-btn--primary bep-btn--back-cta">
+					<?php echo BEP_Plugin::render_icon( (string) $settings['icon_back'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php echo esc_html( $back_btn_text ); ?>
 				</a>
 			</div>

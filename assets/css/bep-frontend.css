@@ -3,7 +3,7 @@
    ========================================================================== */
 
 :root {
-	--bep-primary: #1e3a5f;
+	--bep-primary: #4559b3;
 	--bep-secondary: #c89b3c;
 	--bep-card-bg: #ffffff;
 	--bep-sale-badge: #dc2626;
@@ -15,7 +15,7 @@
 	--bep-card-title-size: 18px;
 	--bep-card-subtitle-size: 14px;
 	--bep-single-title-size: 40px;
-	--bep-title-weight: 700;
+	--bep-title-weight: 600;
 	--bep-title-align: left;
 	--bep-border: #e2e8f0;
 	--bep-surface: #f8fafc;
@@ -28,10 +28,10 @@
 	--bep-cover-card-width: 100%;
 	--bep-cover-single-width: 520px;
 	--bep-cover-single-height: auto;
-	--bep-btn-primary-bg: #1e3a5f;
+	--bep-btn-primary-bg: #4559b3;
 	--bep-btn-primary-text: #ffffff;
 	--bep-btn-secondary-bg: transparent;
-	--bep-btn-secondary-text: #1e3a5f;
+	--bep-btn-secondary-text: #4559b3;
 }
 
 .bep-catalog,
@@ -342,6 +342,18 @@
 	z-index: 2;
 }
 
+.bep-badges-bottom-right {
+	position: absolute;
+	bottom: 12px;
+	right: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	z-index: 2;
+}
+
 .bep-badge-audio-inline {
 	width: 28px;
 	height: 28px;
@@ -465,9 +477,9 @@
 
 .bep-card-tax {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
+	gap: 6px;
 	font-size: 12px;
 }
 
@@ -520,19 +532,24 @@
 	box-shadow: 0 2px 6px color-mix(in srgb, var(--bep-secondary) 35%, transparent);
 }
 
+.bep-catalog h3.bep-card-title,
+.bep-single-wrapper h3.bep-card-title,
 .bep-card-title {
-	margin: 0;
+	margin: 0 !important;
 	font-size: var(--bep-card-title-size) !important;
 	font-weight: var(--bep-title-weight) !important;
-	line-height: 1.3;
+	line-height: 1.3 !important;
 }
 
+.bep-catalog h3.bep-card-title a,
+.bep-single-wrapper h3.bep-card-title a,
 .bep-catalog .bep-card-title a,
 .bep-single-wrapper .bep-card-title a {
 	color: var(--bep-card-title-color, var(--bep-title-color)) !important;
 	text-decoration: none !important;
-	font-size: inherit !important;
-	font-weight: inherit !important;
+	font-size: var(--bep-card-title-size) !important;
+	font-weight: var(--bep-title-weight) !important;
+	line-height: 1.3 !important;
 }
 
 .bep-catalog .bep-card-title a:hover,
@@ -884,13 +901,6 @@
 	align-items: center;
 }
 
-.bep-modal-excerpt {
-	margin: 10px 0 0;
-	font-size: 14.5px;
-	color: var(--bep-muted);
-	line-height: 1.6;
-}
-
 .bep-modal-cover img {
 	width: 100%;
 	height: auto;
@@ -901,16 +911,27 @@
 }
 
 .bep-modal-title {
-	margin: 8px 0 4px;
-	font-size: 24px;
-	line-height: 1.25;
+	margin: 10px 0 4px !important;
+	font-size: 26px !important;
+	font-weight: 700 !important;
+	line-height: 1.2 !important;
+	color: var(--bep-title-color);
 }
 
 .bep-modal-subtitle {
-	margin: 0 0 8px;
-	font-size: 15px;
+	margin: 0 0 10px !important;
+	font-size: 15.5px !important;
 	color: var(--bep-primary);
-	font-weight: 500;
+	font-weight: 600 !important;
+	line-height: 1.35 !important;
+}
+
+.bep-modal-excerpt {
+	margin: 0 !important;
+	font-size: 13.5px !important;
+	font-weight: 400 !important;
+	color: var(--bep-muted);
+	line-height: 1.55 !important;
 }
 
 .bep-modal-tabs {
@@ -1825,15 +1846,49 @@
 	color: var(--bep-biblio-btn-hover-text, #ffffff) !important;
 }
 
-/* Botón al pie para volver a la biblioteca */
-.bep-back-to-catalog {
+/* Ubicación estratégica del botón Ficha Bibliográfica bajo la portada */
+.bep-cover-biblio-slot {
 	display: flex;
 	justify-content: center;
-	margin: 0 0 44px;
+	margin-top: 4px;
 }
 
 .bep-modal-dialog--biblio {
 	max-width: 580px;
+}
+
+.bep-modal-dialog--biblio-wide {
+	max-width: 860px;
+}
+
+.bep-biblio-list--two-cols {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 28px;
+}
+
+.bep-biblio-list--two-cols .bep-biblio-list-item:last-child {
+	border-bottom: 1px solid color-mix(in srgb, var(--bep-border) 75%, transparent);
+}
+
+/* Botón grande y llamativo al pie para volver a las publicaciones */
+.bep-back-to-catalog {
+	display: flex;
+	justify-content: center;
+	margin: 8px 0 48px;
+}
+
+.bep-single-wrapper a.bep-btn--back-cta {
+	padding: 15px 34px !important;
+	font-size: 16px !important;
+	font-weight: 700 !important;
+	border-radius: 999px !important;
+	box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--bep-single-btn-primary-bg, var(--bep-primary)) 55%, transparent);
+	letter-spacing: 0.01em;
+}
+
+.bep-single-wrapper a.bep-btn--back-cta:hover {
+	transform: translateY(-2px);
 }
 
 .bep-biblio-modal-heading {
@@ -2072,6 +2127,9 @@
 	}
 	.bep-pdfjs-search-input {
 		width: 130px;
+	}
+	.bep-biblio-list--two-cols {
+		grid-template-columns: 1fr;
 	}
 	.bep-biblio-list-item {
 		flex-direction: column;

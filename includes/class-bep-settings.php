@@ -111,6 +111,7 @@ final class BEP_Settings {
 		$allowed_views   = array( 'grid', 'list' );
 		$allowed_pdf     = array( 'pdfjs', 'iframe' );
 		$allowed_effects = array( '3d', 'zoom', 'float', 'tilt', 'glow', 'none' );
+		$allowed_icons   = array_keys( BEP_Plugin::get_icon_library() );
 
 		$pick = static fn( string $key, array $allowed ): string =>
 			isset( $input[ $key ] ) && in_array( (string) $input[ $key ], $allowed, true )
@@ -186,6 +187,12 @@ final class BEP_Settings {
 			'show_btn_icons'                  => $bool( 'show_btn_icons' ),
 			'btn_icon_size'                   => $int_range( 'btn_icon_size', 12, 28 ),
 			'btn_icon_color'                  => sanitize_hex_color( $input['btn_icon_color'] ?? '' ) ?: '',
+			'icon_download'                   => $pick( 'icon_download', $allowed_icons ),
+			'icon_read'                       => $pick( 'icon_read', $allowed_icons ),
+			'icon_buy'                        => $pick( 'icon_buy', $allowed_icons ),
+			'icon_biblio'                     => $pick( 'icon_biblio', $allowed_icons ),
+			'icon_view'                       => $pick( 'icon_view', $allowed_icons ),
+			'icon_back'                       => $pick( 'icon_back', $allowed_icons ),
 			'catalog_url'                     => esc_url_raw( (string) ( $input['catalog_url'] ?? '' ), array( 'http', 'https' ) ),
 			'back_btn_text'                   => sanitize_text_field( (string) ( $input['back_btn_text'] ?? '' ) ) ?: $d['back_btn_text'],
 			// Tipografía y títulos.
@@ -559,23 +566,50 @@ final class BEP_Settings {
 											</td>
 										</tr>
 										<tr>
-											<th><?php esc_html_e( 'Íconos en botones', 'biblioteca-infant' ); ?></th>
+											<th><?php esc_html_e( 'Íconos Lucide en botones', 'biblioteca-infant' ); ?></th>
 											<td>
-												<label style="display:block;margin-bottom:6px;">
+												<label style="display:block;margin-bottom:8px;">
 													<input type="checkbox" name="bep_settings[show_btn_icons]" value="1" <?php checked( $s['show_btn_icons'], 1 ); ?>>
-													<?php esc_html_e( 'Mostrar íconos en los botones (Descargar, Leer, Ficha, Volver)', 'biblioteca-infant' ); ?>
+													<?php esc_html_e( 'Mostrar íconos en todos los botones', 'biblioteca-infant' ); ?>
 												</label>
-												<input type="number" name="bep_settings[btn_icon_size]" min="12" max="28" value="<?php echo esc_attr( (string) $s['btn_icon_size'] ); ?>" class="small-text"> px &nbsp;
-												<input type="text" name="bep_settings[btn_icon_color]" value="<?php echo esc_attr( $s['btn_icon_color'] ); ?>" class="bep-color-picker" data-default-color="">
-												<p class="description"><?php esc_html_e( 'Color vacío = hereda automáticamente el color del texto del botón.', 'biblioteca-infant' ); ?></p>
+												<div style="margin-bottom:10px;">
+													<input type="number" name="bep_settings[btn_icon_size]" min="12" max="28" value="<?php echo esc_attr( (string) $s['btn_icon_size'] ); ?>" class="small-text"> px &nbsp;
+													<input type="text" name="bep_settings[btn_icon_color]" value="<?php echo esc_attr( $s['btn_icon_color'] ); ?>" class="bep-color-picker" data-default-color="">
+												</div>
+												<?php
+												$icon_lib    = BEP_Plugin::get_icon_library();
+												$icon_fields = array(
+													'icon_view'     => __( 'Botón VER MÁS', 'biblioteca-infant' ),
+													'icon_download' => __( 'Botón Descargar', 'biblioteca-infant' ),
+													'icon_read'     => __( 'Botón Leer en línea', 'biblioteca-infant' ),
+													'icon_buy'      => __( 'Botón Comprar / Adquirir', 'biblioteca-infant' ),
+													'icon_biblio'   => __( 'Botón Ficha Bibliográfica', 'biblioteca-infant' ),
+													'icon_back'     => __( 'Botón Volver a publicaciones', 'biblioteca-infant' ),
+												);
+												?>
+												<div class="bep-grid-2" style="gap:8px;margin-top:8px;">
+													<?php foreach ( $icon_fields as $icon_key => $icon_label ) : ?>
+														<div>
+															<label style="display:block;font-size:12px;font-weight:600;margin-bottom:3px;"><?php echo esc_html( $icon_label ); ?></label>
+															<select name="bep_settings[<?php echo esc_attr( $icon_key ); ?>]" class="widefat">
+																<?php foreach ( $icon_lib as $slug => $meta ) : ?>
+																	<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $s[ $icon_key ], $slug ); ?>>
+																		<?php echo esc_html( $meta['label'] ); ?>
+																	</option>
+																<?php endforeach; ?>
+															</select>
+														</div>
+													<?php endforeach; ?>
+												</div>
+												<p class="description"><?php esc_html_e( 'Íconos open-source de Lucide (MIT) integrados localmente. Color vacío hereda el color del botón.', 'biblioteca-infant' ); ?></p>
 											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_catalog_url"><?php esc_html_e( 'Botón "Volver a la biblioteca"', 'biblioteca-infant' ); ?></label></th>
+											<th><label for="bep_catalog_url"><?php esc_html_e( 'Botón "Volver a las publicaciones"', 'biblioteca-infant' ); ?></label></th>
 											<td>
-												<input type="url" id="bep_catalog_url" name="bep_settings[catalog_url]" value="<?php echo esc_url( $s['catalog_url'] ); ?>" class="regular-text" placeholder="https://tusitio.org/biblioteca/">
-												<input type="text" name="bep_settings[back_btn_text]" value="<?php echo esc_attr( $s['back_btn_text'] ); ?>" class="regular-text" style="margin-top:6px;" placeholder="Volver a la biblioteca">
-												<p class="description"><?php esc_html_e( 'URL de la página donde colocaste [biblioteca_infant] (si se deja vacía usa el archivo del catálogo).', 'biblioteca-infant' ); ?></p>
+												<input type="url" id="bep_catalog_url" name="bep_settings[catalog_url]" value="<?php echo esc_url( $s['catalog_url'] ); ?>" class="regular-text" placeholder="https://tusitio.org/publicaciones/">
+												<input type="text" name="bep_settings[back_btn_text]" value="<?php echo esc_attr( $s['back_btn_text'] ); ?>" class="regular-text" style="margin-top:6px;" placeholder="Volver a las publicaciones">
+												<p class="description"><?php esc_html_e( 'URL de la página donde colocaste [biblioteca_infant].', 'biblioteca-infant' ); ?></p>
 											</td>
 										</tr>
 										<tr>
