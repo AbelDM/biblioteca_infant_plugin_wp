@@ -22,6 +22,7 @@ final class BEP_Post_Types {
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_post_type' ), 5 );
 		add_action( 'init', array( $this, 'register_taxonomies' ), 6 );
+		add_action( 'init', array( $this, 'maybe_seed_lineas_accion' ), 20 );
 
 		add_filter( 'manage_bep_publicacion_posts_columns', array( $this, 'add_admin_columns' ) );
 		add_action( 'manage_bep_publicacion_posts_custom_column', array( $this, 'render_admin_columns' ), 10, 2 );
@@ -162,10 +163,36 @@ final class BEP_Post_Types {
 				'rewrite'           => array( 'slug' => 'etiqueta-editorial' ),
 			)
 		);
+		// 4. Líneas de Acción de INFANT (jerárquica, extensible desde el admin).
+		register_taxonomy(
+			'bep_linea_accion',
+			array( 'bep_publicacion' ),
+			array(
+				'hierarchical'      => true,
+				'labels'            => array(
+					'name'              => _x( 'Líneas de Acción', 'taxonomy general name', 'biblioteca-infant' ),
+					'singular_name'     => _x( 'Línea de Acción', 'taxonomy singular name', 'biblioteca-infant' ),
+					'search_items'      => __( 'Buscar líneas de acción', 'biblioteca-infant' ),
+					'all_items'         => __( 'Todas las líneas de acción', 'biblioteca-infant' ),
+					'parent_item'       => __( 'Línea superior', 'biblioteca-infant' ),
+					'parent_item_colon' => __( 'Línea superior:', 'biblioteca-infant' ),
+					'edit_item'         => __( 'Editar línea de acción', 'biblioteca-infant' ),
+					'update_item'       => __( 'Actualizar línea de acción', 'biblioteca-infant' ),
+					'add_new_item'      => __( 'Añadir nueva línea de acción', 'biblioteca-infant' ),
+					'new_item_name'     => __( 'Nombre de la línea de acción', 'biblioteca-infant' ),
+					'menu_name'         => __( 'Líneas de Acción', 'biblioteca-infant' ),
+				),
+				'show_ui'           => true,
+				'show_admin_column' => true,
+				'query_var'         => true,
+				'show_in_rest'      => true,
+				'rewrite'           => array( 'slug' => 'linea-de-accion' ),
+			)
+		);
 	}
 
 	/**
-	 * Inserta términos por defecto en Tipo de Material al activar el plugin.
+	 * Inserta términos por defecto en Tipo de Material y Líneas de Acción al activar el plugin.
 	 */
 	public function seed_default_terms(): void {
 		$defaults = array(
@@ -182,6 +209,37 @@ final class BEP_Post_Types {
 		foreach ( $defaults as $term_name ) {
 			if ( ! term_exists( $term_name, 'bep_tipo' ) ) {
 				wp_insert_term( $term_name, 'bep_tipo' );
+			}
+		}
+
+		$this->seed_lineas_accion();
+	}
+
+	/**
+	 * Garantiza que las 4 Líneas de Acción iniciales de INFANT existan tras actualizar el plugin.
+	 */
+	public function maybe_seed_lineas_accion(): void {
+		if ( get_option( 'bep_lineas_seeded_v1' ) ) {
+			return;
+		}
+		$this->seed_lineas_accion();
+		update_option( 'bep_lineas_seeded_v1', '1', true );
+	}
+
+	/**
+	 * Crea las 4 Líneas de Acción principales de INFANT.
+	 */
+	private function seed_lineas_accion(): void {
+		$lineas = array(
+			'Educación',
+			'Naturaleza',
+			'Infancia sin violencia',
+			'Movilización e incidencia',
+		);
+
+		foreach ( $lineas as $linea ) {
+			if ( ! term_exists( $linea, 'bep_linea_accion' ) ) {
+				wp_insert_term( $linea, 'bep_linea_accion' );
 			}
 		}
 	}

@@ -40,6 +40,7 @@ final class BEP_Shortcode {
 			array(
 				'tipo'      => '',
 				'coleccion' => '',
+				'linea'     => '',
 				'modalidad' => '',
 				'columnas'  => (string) $settings['default_columns'],
 				'limite'    => (string) $settings['default_limit'],
@@ -57,6 +58,7 @@ final class BEP_Shortcode {
 
 		$tipo      = sanitize_title( (string) $atts['tipo'] );
 		$coleccion = sanitize_title( (string) $atts['coleccion'] );
+		$linea     = sanitize_title( (string) $atts['linea'] );
 		$modalidad = sanitize_key( (string) $atts['modalidad'] );
 		$columnas  = max( 1, min( 6, absint( $atts['columnas'] ) ?: 4 ) );
 		$limite    = max( 1, min( 48, absint( $atts['limite'] ) ?: 12 ) );
@@ -67,9 +69,9 @@ final class BEP_Shortcode {
 				'hide_empty' => false,
 			)
 		);
-		$colecciones = get_terms(
+		$lineas      = get_terms(
 			array(
-				'taxonomy'   => 'bep_coleccion',
+				'taxonomy'   => 'bep_linea_accion',
 				'hide_empty' => false,
 			)
 		);
@@ -97,6 +99,13 @@ final class BEP_Shortcode {
 				'taxonomy' => 'bep_coleccion',
 				'field'    => 'slug',
 				'terms'    => $coleccion,
+			);
+		}
+		if ( '' !== $linea ) {
+			$tax_query[] = array(
+				'taxonomy' => 'bep_linea_accion',
+				'field'    => 'slug',
+				'terms'    => $linea,
 			);
 		}
 		if ( ! empty( $tax_query ) ) {
@@ -147,6 +156,17 @@ final class BEP_Shortcode {
 							<?php if ( ! is_wp_error( $tipos ) ) : ?>
 								<?php foreach ( $tipos as $term ) : ?>
 									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $tipo, $term->slug ); ?>>
+										<?php echo esc_html( $term->name ); ?>
+									</option>
+								<?php endforeach; ?>
+							<?php endif; ?>
+						</select>
+
+						<select class="bep-filter-select" data-filter="linea" aria-label="<?php esc_attr_e( 'Filtrar por línea de acción', 'biblioteca-infant' ); ?>">
+							<option value=""><?php esc_html_e( 'Línea de acción', 'biblioteca-infant' ); ?></option>
+							<?php if ( ! is_wp_error( $lineas ) ) : ?>
+								<?php foreach ( $lineas as $term ) : ?>
+									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $linea, $term->slug ); ?>>
 										<?php echo esc_html( $term->name ); ?>
 									</option>
 								<?php endforeach; ?>
@@ -271,7 +291,9 @@ final class BEP_Shortcode {
 						<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
 					<?php endif; ?>
 
-					<?php if ( 'paid' === $data['modality'] && $data['discount_percent'] > 0 ) : ?>
+					<?php if ( 'free' === $data['modality'] ) : ?>
+						<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
+					<?php elseif ( $data['discount_percent'] > 0 ) : ?>
 						<span class="bep-badge bep-badge--sale">
 							<?php echo esc_html( sprintf( __( 'Oferta -%d%%', 'biblioteca-infant' ), $data['discount_percent'] ) ); ?>
 						</span>
@@ -298,8 +320,8 @@ final class BEP_Shortcode {
 					<?php if ( '' !== $primary_type ) : ?>
 						<span class="bep-pill-type"><?php echo esc_html( $primary_type ); ?></span>
 					<?php endif; ?>
-					<?php if ( ! empty( $settings['show_badges'] ) && 'free' === $data['modality'] ) : ?>
-						<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
+					<?php if ( ! empty( $data['lineas_accion'] ) ) : ?>
+						<span class="bep-pill-linea"><?php echo esc_html( $data['lineas_accion'][0]->name ); ?></span>
 					<?php endif; ?>
 				</div>
 
@@ -362,7 +384,7 @@ final class BEP_Shortcode {
 					<?php else : ?>
 						<div class="bep-card-actions bep-card-actions--full">
 							<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--outline">
-								<?php esc_html_e( 'VER', 'biblioteca-infant' ); ?>
+								<?php echo esc_html( (string) ( $settings['card_view_btn_text'] ?: 'VER MÁS' ) ); ?>
 							</a>
 
 							<?php if ( $data['has_file'] ) : ?>
@@ -434,6 +456,11 @@ final class BEP_Shortcode {
 					<div class="bep-loader"><span></span></div>
 				</div>
 			</div>
+		</div>
+		<div id="bep-lightbox" class="bep-lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Vista ampliada de portada', 'biblioteca-infant' ); ?>">
+			<div class="bep-lightbox-backdrop" data-bep-lightbox-close></div>
+			<button type="button" class="bep-lightbox-close" data-bep-lightbox-close aria-label="<?php esc_attr_e( 'Cerrar vista ampliada', 'biblioteca-infant' ); ?>">&times;</button>
+			<img src="" alt="" class="bep-lightbox-img" id="bep-lightbox-img">
 		</div>
 		<?php
 	}

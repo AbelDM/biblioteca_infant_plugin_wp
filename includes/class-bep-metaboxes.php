@@ -76,8 +76,11 @@ final class BEP_Metaboxes {
 		$printing        = (string) get_post_meta( $post->ID, '_bep_printing', true );
 		$isbn            = (string) get_post_meta( $post->ID, '_bep_isbn', true );
 
-		// Pestaña 3: Información Adicional.
-		$additional_info = (string) get_post_meta( $post->ID, '_bep_additional_info', true );
+		// Campos personalizados extra de la Ficha Bibliográfica.
+		$custom_biblio = get_post_meta( $post->ID, '_bep_custom_biblio_fields', true );
+		if ( ! is_array( $custom_biblio ) ) {
+			$custom_biblio = array();
+		}
 
 		// Pestaña 4: Modalidad de Acceso y Precio.
 		$modality           = (string) get_post_meta( $post->ID, '_bep_modality', true ) ?: 'free';
@@ -118,10 +121,6 @@ final class BEP_Metaboxes {
 				<button type="button" class="bep-tab-btn" data-tab="bep-tab-biblio" role="tab" aria-selected="false">
 					<span class="dashicons dashicons-book"></span>
 					<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
-				</button>
-				<button type="button" class="bep-tab-btn" data-tab="bep-tab-additional" role="tab" aria-selected="false">
-					<span class="dashicons dashicons-info-outline"></span>
-					<?php esc_html_e( 'Información Adicional', 'biblioteca-infant' ); ?>
 				</button>
 				<button type="button" class="bep-tab-btn" data-tab="bep-tab-access" role="tab" aria-selected="false">
 					<span class="dashicons dashicons-cart"></span>
@@ -320,30 +319,34 @@ final class BEP_Metaboxes {
 							<input type="text" id="bep_isbn" name="bep_isbn" class="widefat" value="<?php echo esc_attr( $isbn ); ?>" placeholder="<?php esc_attr_e( 'Ej. ISBN 978-612-0000-00-0', 'biblioteca-infant' ); ?>">
 						</div>
 					</div>
-				</div>
 
-				<!-- PESTAÑA 3: INFORMACIÓN ADICIONAL -->
-				<div id="bep-tab-additional" class="bep-tab-panel" role="tabpanel">
+					<hr class="bep-divider">
+
 					<div class="bep-field-group">
-						<label class="bep-label" for="bep_additional_info"><?php esc_html_e( 'Información adicional', 'biblioteca-infant' ); ?></label>
-						<?php
-						wp_editor(
-							$additional_info,
-							'bep_additional_info',
-							array(
-								'textarea_name' => 'bep_additional_info',
-								'textarea_rows' => 7,
-								'media_buttons' => false,
-								'teeny'         => true,
-								'quicktags'     => true,
-							)
-						);
-						?>
-						<p class="description"><?php esc_html_e( 'Agrega notas legales, depósito legal, agradecimientos, auspiciadores, distribución o enlaces complementarios (sanitizado automáticamente con wp_kses_post).', 'biblioteca-infant' ); ?></p>
+						<label class="bep-label"><?php esc_html_e( 'Campos adicionales personalizados de la Ficha Bibliográfica', 'biblioteca-infant' ); ?></label>
+						<p class="description" style="margin-top:0;margin-bottom:10px;">
+							<?php esc_html_e( 'Agrega cualquier dato extra que necesites mostrar en la ficha desplegable (ej. Depósito Legal, Tiraje, Auspiciador, Coordinación, etc.).', 'biblioteca-infant' ); ?>
+						</p>
+						<div id="bep_custom_biblio_rows" class="bep-custom-biblio-rows">
+							<?php foreach ( $custom_biblio as $row ) : ?>
+								<?php
+								$r_label = isset( $row['label'] ) ? (string) $row['label'] : '';
+								$r_value = isset( $row['value'] ) ? (string) $row['value'] : '';
+								?>
+								<div class="bep-custom-biblio-row">
+									<input type="text" name="bep_custom_biblio_label[]" value="<?php echo esc_attr( $r_label ); ?>" placeholder="<?php esc_attr_e( 'Nombre del campo (ej. Depósito legal)', 'biblioteca-infant' ); ?>" class="regular-text">
+									<input type="text" name="bep_custom_biblio_value[]" value="<?php echo esc_attr( $r_value ); ?>" placeholder="<?php esc_attr_e( 'Valor (ej. 2026-00123)', 'biblioteca-infant' ); ?>" class="regular-text">
+									<button type="button" class="button bep-remove-biblio-row" title="<?php esc_attr_e( 'Eliminar campo', 'biblioteca-infant' ); ?>">&times;</button>
+								</div>
+							<?php endforeach; ?>
+						</div>
+						<button type="button" class="button button-secondary" id="bep_add_biblio_row" style="margin-top:8px;">
+							+ <?php esc_html_e( 'Añadir campo personalizado', 'biblioteca-infant' ); ?>
+						</button>
 					</div>
 				</div>
 
-				<!-- PESTAÑA 4: MODALIDAD DE ACCESO Y PRECIO -->
+				<!-- PESTAÑA 3: MODALIDAD DE ACCESO Y PRECIO -->
 				<div id="bep-tab-access" class="bep-tab-panel" role="tabpanel">
 					<div class="bep-field-group">
 						<label class="bep-label"><?php esc_html_e( 'Modalidad de Acceso', 'biblioteca-infant' ); ?></label>
@@ -614,9 +617,24 @@ final class BEP_Metaboxes {
 		}
 		update_post_meta( $post_id, '_bep_version', $version );
 
-		// 6. Información adicional sanitizada con wp_kses_post (previene XSS).
-		$additional_info = isset( $_POST['bep_additional_info'] ) ? wp_kses_post( wp_unslash( $_POST['bep_additional_info'] ) ) : '';
-		update_post_meta( $post_id, '_bep_additional_info', $additional_info );
+		// 6. Campos personalizados adicionales de la Ficha Bibliográfica.
+		$custom_fields = array();
+		if ( isset( $_POST['bep_custom_biblio_label'], $_POST['bep_custom_biblio_value'] ) && is_array( $_POST['bep_custom_biblio_label'] ) && is_array( $_POST['bep_custom_biblio_value'] ) ) {
+			$labels = wp_unslash( $_POST['bep_custom_biblio_label'] );
+			$values = wp_unslash( $_POST['bep_custom_biblio_value'] );
+			$count  = min( count( $labels ), count( $values ), 30 );
+			for ( $i = 0; $i < $count; $i++ ) {
+				$lbl = sanitize_text_field( (string) $labels[ $i ] );
+				$val = sanitize_text_field( (string) $values[ $i ] );
+				if ( '' !== $lbl && '' !== $val ) {
+					$custom_fields[] = array(
+						'label' => $lbl,
+						'value' => $val,
+					);
+				}
+			}
+		}
+		update_post_meta( $post_id, '_bep_custom_biblio_fields', $custom_fields );
 
 		// 7. Modalidad y contraseña cifrada con wp_hash_password().
 		$modality = isset( $_POST['bep_modality'] ) ? sanitize_key( wp_unslash( $_POST['bep_modality'] ) ) : 'free';

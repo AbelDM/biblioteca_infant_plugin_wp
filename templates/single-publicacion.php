@@ -62,7 +62,16 @@ while ( have_posts() ) :
 		static fn( string $val ): bool => '' !== trim( $val )
 	);
 
-	$has_additional_info = '' !== trim( wp_strip_all_tags( (string) $data['additional_info'] ) );
+	// Añade campos personalizados extra definidos por el editor en la Ficha Bibliográfica.
+	if ( ! empty( $data['custom_biblio'] ) && is_array( $data['custom_biblio'] ) ) {
+		foreach ( $data['custom_biblio'] as $custom_row ) {
+			$c_label = trim( (string) ( $custom_row['label'] ?? '' ) );
+			$c_val   = trim( (string) ( $custom_row['value'] ?? '' ) );
+			if ( '' !== $c_label && '' !== $c_val ) {
+				$biblio_items[ $c_label ] = $c_val;
+			}
+		}
+	}
 
 	// Consulta de publicaciones relacionadas.
 	$related_tax_query = array( 'relation' => 'OR' );
@@ -113,7 +122,11 @@ while ( have_posts() ) :
 				<div class="bep-single-cover-col">
 					<div class="bep-single-cover-frame <?php echo $borderless ? 'bep-single-cover-frame--borderless' : ''; ?>">
 						<?php if ( '' !== $data['cover_url'] ) : ?>
-							<img src="<?php echo esc_url( $data['cover_url'] ); ?>" alt="<?php echo esc_attr( $data['title'] ); ?>" class="bep-single-cover-img">
+							<img src="<?php echo esc_url( $data['cover_url'] ); ?>"
+								alt="<?php echo esc_attr( $data['title'] ); ?>"
+								class="bep-single-cover-img bep-lightbox-trigger"
+								data-bep-lightbox="<?php echo esc_url( $data['cover_url'] ); ?>"
+								title="<?php esc_attr_e( 'Clic para ampliar portada', 'biblioteca-infant' ); ?>">
 						<?php else : ?>
 							<div class="bep-cover-placeholder bep-cover-placeholder--lg">
 								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -144,6 +157,9 @@ while ( have_posts() ) :
 					<div class="bep-single-tags">
 						<?php foreach ( $data['tipos'] as $t ) : ?>
 							<span class="bep-pill-type"><?php echo esc_html( $t->name ); ?></span>
+						<?php endforeach; ?>
+						<?php foreach ( $data['lineas_accion'] as $la ) : ?>
+							<span class="bep-pill-linea"><?php echo esc_html( $la->name ); ?></span>
 						<?php endforeach; ?>
 						<?php foreach ( $data['colecciones'] as $c ) : ?>
 							<span class="bep-pill-collection"><?php echo esc_html( $c->name ); ?></span>
@@ -193,6 +209,13 @@ while ( have_posts() ) :
 									</a>
 								<?php endif; ?>
 							</div>
+
+							<?php if ( '' !== trim( (string) $settings['nonprofit_notice_text'] ) ) : ?>
+								<div class="bep-nonprofit-notice">
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+									<p><?php echo esc_html( (string) $settings['nonprofit_notice_text'] ); ?></p>
+								</div>
+							<?php endif; ?>
 						<?php else : ?>
 							<?php if ( $data['password_protected'] ) : ?>
 								<div class="bep-password-box" data-bep-password-box data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
@@ -229,53 +252,45 @@ while ( have_posts() ) :
 						<?php endif; ?>
 					</div>
 
-					<!-- Pestañas: Ficha Bibliográfica e Información Adicional (solo muestra tab adicional si tiene contenido) -->
-					<?php if ( ! empty( $biblio_items ) || $has_additional_info ) : ?>
-						<div class="bep-info-tabs" data-bep-info-tabs>
-							<div class="bep-info-tabs-nav" role="tablist">
-								<?php if ( ! empty( $biblio_items ) ) : ?>
-									<button type="button" class="bep-info-tab-btn is-active" data-info-tab="biblio" role="tab" aria-selected="true">
-										<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
-									</button>
-								<?php endif; ?>
-								<?php if ( $has_additional_info ) : ?>
-									<button type="button" class="bep-info-tab-btn <?php echo empty( $biblio_items ) ? 'is-active' : ''; ?>" data-info-tab="additional" role="tab" aria-selected="<?php echo empty( $biblio_items ) ? 'true' : 'false'; ?>">
-										<?php esc_html_e( 'Información adicional', 'biblioteca-infant' ); ?>
-									</button>
-								<?php endif; ?>
-							</div>
-
-							<?php if ( ! empty( $biblio_items ) ) : ?>
-								<div class="bep-info-tab-panel is-active" data-info-panel="biblio" role="tabpanel">
-									<ul class="bep-biblio-list">
-										<?php foreach ( $biblio_items as $label => $value ) : ?>
-											<li class="bep-biblio-list-item">
-												<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>
-												<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
-											</li>
-										<?php endforeach; ?>
-										<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
-											<li class="bep-biblio-list-item">
-												<span class="bep-biblio-key"><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></span>
-												<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></span>
-											</li>
+					<!-- Ficha Bibliográfica desplegable en formato lista debajo de los botones -->
+					<?php if ( ! empty( $biblio_items ) ) : ?>
+						<details class="bep-specs-band bep-specs-band--inline" <?php echo ! empty( $settings['biblio_default_open'] ) ? 'open' : ''; ?>>
+							<summary class="bep-specs-band-summary">
+								<div class="bep-specs-band-left">
+									<span class="bep-specs-summary-title"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></span>
+									<span class="bep-specs-band-preview">
+										<?php echo esc_html( $data['author'] ); ?>
+										<?php if ( '' !== $data['year'] ) : ?>
+											· <?php echo esc_html( $data['year'] ); ?>
 										<?php endif; ?>
+										<?php if ( '' !== $data['version'] ) : ?>
+											· <?php echo esc_html( $data['version'] ); ?>
+										<?php endif; ?>
+									</span>
+								</div>
+								<span class="bep-specs-toggle-hint"><?php esc_html_e( 'Detalles', 'biblioteca-infant' ); ?></span>
+							</summary>
+							<div class="bep-specs-list-body">
+								<ul class="bep-biblio-list">
+									<?php foreach ( $biblio_items as $label => $value ) : ?>
 										<li class="bep-biblio-list-item">
-											<span class="bep-biblio-key"><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></span>
-											<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></span>
+											<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>
+											<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
 										</li>
-									</ul>
-								</div>
-							<?php endif; ?>
-
-							<?php if ( $has_additional_info ) : ?>
-								<div class="bep-info-tab-panel <?php echo empty( $biblio_items ) ? 'is-active' : ''; ?>" data-info-panel="additional" role="tabpanel">
-									<div class="bep-prose">
-										<?php echo wp_kses_post( $data['additional_info'] ); ?>
-									</div>
-								</div>
-							<?php endif; ?>
-						</div>
+									<?php endforeach; ?>
+									<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
+										<li class="bep-biblio-list-item">
+											<span class="bep-biblio-key"><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></span>
+											<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></span>
+										</li>
+									<?php endif; ?>
+									<li class="bep-biblio-list-item">
+										<span class="bep-biblio-key"><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></span>
+										<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></span>
+									</li>
+								</ul>
+							</div>
+						</details>
 					<?php endif; ?>
 
 					<!-- Reproductor de Audio HTML5 Integrado -->
@@ -349,10 +364,10 @@ while ( have_posts() ) :
 							<iframe src="<?php echo esc_url( $data['pdf_view_url'] . '#toolbar=1&navpanes=0' ); ?>" title="<?php echo esc_attr( $data['title'] ); ?>" loading="lazy"></iframe>
 						</div>
 					<?php else : ?>
-						<div class="bep-pdfjs-reader <?php echo ! empty( $settings['pdf_night_default'] ) ? 'is-night' : ''; ?>"
+						<div class="bep-pdfjs-reader <?php echo ( ! empty( $settings['pdf_enable_night'] ) && ! empty( $settings['pdf_night_default'] ) ) ? 'is-night' : ''; ?>"
 							data-bep-pdfjs
 							data-pdf-url="<?php echo esc_url( $data['pdf_view_url'] ); ?>"
-							data-spread="<?php echo ! empty( $settings['pdf_spread_default'] ) ? '1' : '0'; ?>"
+							data-spread="<?php echo ( ! empty( $settings['pdf_enable_spread'] ) && ! empty( $settings['pdf_spread_default'] ) ) ? '1' : '0'; ?>"
 							data-max-pages="<?php echo esc_attr( (string) $data['preview_max_pages'] ); ?>"
 							data-buy-url="<?php echo esc_url( $data['buy_url'] ); ?>"
 							data-buy-text="<?php echo esc_attr( $data['buy_text'] ); ?>">
@@ -376,19 +391,29 @@ while ( have_posts() ) :
 									<button type="button" class="bep-pdfjs-btn" data-pdf-next title="<?php esc_attr_e( 'Página siguiente', 'biblioteca-infant' ); ?>">&raquo;</button>
 								</div>
 
+								<?php if ( ! empty( $settings['pdf_enable_search'] ) ) : ?>
 								<div class="bep-pdfjs-group bep-pdfjs-search-group">
 									<input type="search" class="bep-pdfjs-search-input" data-pdf-search-input placeholder="<?php esc_attr_e( 'Buscar en el PDF...', 'biblioteca-infant' ); ?>">
 									<button type="button" class="bep-pdfjs-btn" data-pdf-search-btn><?php esc_html_e( 'Buscar', 'biblioteca-infant' ); ?></button>
 									<span class="bep-pdfjs-search-status" data-pdf-search-status></span>
 								</div>
+								<?php endif; ?>
 
 								<div class="bep-pdfjs-group">
-									<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-out title="<?php esc_attr_e( 'Reducir zoom', 'biblioteca-infant' ); ?>">-</button>
-									<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-reset title="<?php esc_attr_e( 'Restablecer zoom', 'biblioteca-infant' ); ?>">100%</button>
-									<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-in title="<?php esc_attr_e( 'Aumentar zoom', 'biblioteca-infant' ); ?>">+</button>
-									<button type="button" class="bep-pdfjs-btn <?php echo ! empty( $settings['pdf_spread_default'] ) ? 'is-active' : ''; ?>" data-pdf-spread title="<?php esc_attr_e( 'Modo libro (doble página)', 'biblioteca-infant' ); ?>"><?php esc_html_e( 'Libro', 'biblioteca-infant' ); ?></button>
-									<button type="button" class="bep-pdfjs-btn <?php echo ! empty( $settings['pdf_night_default'] ) ? 'is-active' : ''; ?>" data-pdf-night title="<?php esc_attr_e( 'Modo noche', 'biblioteca-infant' ); ?>"><?php esc_html_e( 'Noche', 'biblioteca-infant' ); ?></button>
-									<button type="button" class="bep-pdfjs-btn" data-pdf-fullscreen title="<?php esc_attr_e( 'Pantalla completa', 'biblioteca-infant' ); ?>">&#x26F6;</button>
+									<?php if ( ! empty( $settings['pdf_enable_zoom'] ) ) : ?>
+										<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-out title="<?php esc_attr_e( 'Reducir zoom', 'biblioteca-infant' ); ?>">-</button>
+										<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-reset title="<?php esc_attr_e( 'Restablecer zoom', 'biblioteca-infant' ); ?>">100%</button>
+										<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-in title="<?php esc_attr_e( 'Aumentar zoom', 'biblioteca-infant' ); ?>">+</button>
+									<?php endif; ?>
+									<?php if ( ! empty( $settings['pdf_enable_spread'] ) ) : ?>
+										<button type="button" class="bep-pdfjs-btn <?php echo ! empty( $settings['pdf_spread_default'] ) ? 'is-active' : ''; ?>" data-pdf-spread title="<?php esc_attr_e( 'Modo libro (doble página)', 'biblioteca-infant' ); ?>"><?php esc_html_e( 'Libro', 'biblioteca-infant' ); ?></button>
+									<?php endif; ?>
+									<?php if ( ! empty( $settings['pdf_enable_night'] ) ) : ?>
+										<button type="button" class="bep-pdfjs-btn <?php echo ! empty( $settings['pdf_night_default'] ) ? 'is-active' : ''; ?>" data-pdf-night title="<?php esc_attr_e( 'Modo noche', 'biblioteca-infant' ); ?>"><?php esc_html_e( 'Noche', 'biblioteca-infant' ); ?></button>
+									<?php endif; ?>
+									<?php if ( ! empty( $settings['pdf_enable_fullscreen'] ) ) : ?>
+										<button type="button" class="bep-pdfjs-btn" data-pdf-fullscreen title="<?php esc_attr_e( 'Pantalla completa', 'biblioteca-infant' ); ?>">&#x26F6;</button>
+									<?php endif; ?>
 								</div>
 							</div>
 

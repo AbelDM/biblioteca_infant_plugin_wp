@@ -79,7 +79,7 @@ final class BEP_Settings {
 		$allowed_ratios  = array( 'auto', '2/3', '3/4' );
 		$allowed_pos     = array( 'before', 'after' );
 		$allowed_fonts   = array( 'inherit', 'sans', 'serif', 'geometric' );
-		$allowed_weights = array( '600', '700', '800' );
+		$allowed_weights = array( '300', '400', '500', '600', '700', '800' );
 		$allowed_aligns  = array( 'left', 'center' );
 		$allowed_views   = array( 'grid', 'list' );
 		$allowed_pdf     = array( 'pdfjs', 'iframe' );
@@ -106,8 +106,12 @@ final class BEP_Settings {
 			'color_sale_badge'    => sanitize_hex_color( $input['color_sale_badge'] ?? '' ) ?: $d['color_sale_badge'],
 			'color_free_badge'    => sanitize_hex_color( $input['color_free_badge'] ?? '' ) ?: $d['color_free_badge'],
 			'color_text'          => sanitize_hex_color( $input['color_text'] ?? '' ) ?: $d['color_text'],
-			'color_muted'         => sanitize_hex_color( $input['color_muted'] ?? '' ) ?: $d['color_muted'],
-			'color_title'         => sanitize_hex_color( $input['color_title'] ?? '' ) ?: $d['color_title'],
+			'color_muted'              => sanitize_hex_color( $input['color_muted'] ?? '' ) ?: $d['color_muted'],
+			'color_title'              => sanitize_hex_color( $input['color_title'] ?? '' ) ?: $d['color_title'],
+			'color_btn_primary_bg'     => sanitize_hex_color( $input['color_btn_primary_bg'] ?? '' ) ?: $d['color_btn_primary_bg'],
+			'color_btn_primary_text'   => sanitize_hex_color( $input['color_btn_primary_text'] ?? '' ) ?: $d['color_btn_primary_text'],
+			'color_btn_secondary_bg'   => sanitize_hex_color( $input['color_btn_secondary_bg'] ?? '' ) ?: '',
+			'color_btn_secondary_text' => sanitize_hex_color( $input['color_btn_secondary_text'] ?? '' ) ?: $d['color_btn_secondary_text'],
 			// Tipografía y títulos.
 			'font_family'         => $pick( 'font_family', $allowed_fonts ),
 			'card_title_size'     => $int_range( 'card_title_size', 12, 28 ),
@@ -131,8 +135,9 @@ final class BEP_Settings {
 			'grid_gap'            => $int_range( 'grid_gap', 10, 48 ),
 			'card_radius'         => $pick( 'card_radius', $allowed_radii ),
 			'card_padding'        => $int_range( 'card_padding', 8, 32 ),
-			'card_shadow'         => $bool( 'card_shadow' ),
-			'show_search_bar'     => $bool( 'show_search_bar' ),
+			'card_shadow'              => $bool( 'card_shadow' ),
+			'card_view_btn_text'       => sanitize_text_field( (string) ( $input['card_view_btn_text'] ?? '' ) ) ?: $d['card_view_btn_text'],
+			'show_search_bar'          => $bool( 'show_search_bar' ),
 			'show_filters'        => $bool( 'show_filters' ),
 			'show_view_switcher'  => $bool( 'show_view_switcher' ),
 			'show_subtitle'       => $bool( 'show_subtitle' ),
@@ -147,14 +152,20 @@ final class BEP_Settings {
 			'show_related'        => $bool( 'show_related' ),
 			'biblio_default_open' => $bool( 'biblio_default_open' ),
 			// Lector PDF.js.
-			'pdf_reader_mode'     => $pick( 'pdf_reader_mode', $allowed_pdf ),
-			'pdf_night_default'   => $bool( 'pdf_night_default' ),
-			'pdf_spread_default'  => $bool( 'pdf_spread_default' ),
-			// Moneda y WhatsApp.
-			'currency_symbol'     => sanitize_text_field( (string) ( $input['currency_symbol'] ?? $d['currency_symbol'] ) ),
-			'currency_position'   => $pick( 'currency_position', $allowed_pos ),
-			'whatsapp_number'     => preg_replace( '/[^0-9]/', '', (string) ( $input['whatsapp_number'] ?? '' ) ),
-			'whatsapp_message'    => sanitize_text_field( (string) ( $input['whatsapp_message'] ?? $d['whatsapp_message'] ) ),
+			'pdf_reader_mode'          => $pick( 'pdf_reader_mode', $allowed_pdf ),
+			'pdf_enable_night'         => $bool( 'pdf_enable_night' ),
+			'pdf_night_default'        => $bool( 'pdf_night_default' ),
+			'pdf_enable_spread'        => $bool( 'pdf_enable_spread' ),
+			'pdf_spread_default'       => $bool( 'pdf_spread_default' ),
+			'pdf_enable_search'        => $bool( 'pdf_enable_search' ),
+			'pdf_enable_zoom'          => $bool( 'pdf_enable_zoom' ),
+			'pdf_enable_fullscreen'    => $bool( 'pdf_enable_fullscreen' ),
+			// Moneda, WhatsApp y aviso solidario.
+			'currency_symbol'          => sanitize_text_field( (string) ( $input['currency_symbol'] ?? $d['currency_symbol'] ) ),
+			'currency_position'        => $pick( 'currency_position', $allowed_pos ),
+			'whatsapp_number'          => preg_replace( '/[^0-9]/', '', (string) ( $input['whatsapp_number'] ?? '' ) ),
+			'whatsapp_message'         => sanitize_text_field( (string) ( $input['whatsapp_message'] ?? $d['whatsapp_message'] ) ),
+			'nonprofit_notice_text'    => sanitize_textarea_field( (string) ( $input['nonprofit_notice_text'] ?? $d['nonprofit_notice_text'] ) ),
 		);
 	}
 
@@ -258,6 +269,22 @@ final class BEP_Settings {
 											<th><label for="bep_color_free_badge"><?php esc_html_e( 'Insignia de gratis', 'biblioteca-infant' ); ?></label></th>
 											<td><input type="text" id="bep_color_free_badge" name="bep_settings[color_free_badge]" value="<?php echo esc_attr( $s['color_free_badge'] ); ?>" class="bep-color-picker" data-default-color="#0f766e"></td>
 										</tr>
+										<tr>
+											<th><label for="bep_color_btn_primary_bg"><?php esc_html_e( 'Botón principal (fondo)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_btn_primary_bg" name="bep_settings[color_btn_primary_bg]" value="<?php echo esc_attr( $s['color_btn_primary_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_btn_primary_text"><?php esc_html_e( 'Botón principal (texto)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_btn_primary_text" name="bep_settings[color_btn_primary_text]" value="<?php echo esc_attr( $s['color_btn_primary_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_btn_secondary_bg"><?php esc_html_e( 'Botón secundario (fondo, opcional)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_btn_secondary_bg" name="bep_settings[color_btn_secondary_bg]" value="<?php echo esc_attr( $s['color_btn_secondary_bg'] ); ?>" class="bep-color-picker" data-default-color=""></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_btn_secondary_text"><?php esc_html_e( 'Botón secundario (texto y borde)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_btn_secondary_text" name="bep_settings[color_btn_secondary_text]" value="<?php echo esc_attr( $s['color_btn_secondary_text'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>
+										</tr>
 									</table>
 								</div>
 
@@ -291,6 +318,9 @@ final class BEP_Settings {
 											<th><label for="bep_title_weight"><?php esc_html_e( 'Grosor de títulos', 'biblioteca-infant' ); ?></label></th>
 											<td>
 												<select id="bep_title_weight" name="bep_settings[title_weight]">
+													<option value="300" <?php selected( $s['title_weight'], '300' ); ?>><?php esc_html_e( 'Delgado / Ligero (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['title_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['title_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
 													<option value="600" <?php selected( $s['title_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
 													<option value="700" <?php selected( $s['title_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
 													<option value="800" <?php selected( $s['title_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
@@ -447,6 +477,13 @@ final class BEP_Settings {
 												</label>
 											</td>
 										</tr>
+										<tr>
+											<th><label for="bep_card_view_btn_text"><?php esc_html_e( 'Texto del botón ver publicación', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_card_view_btn_text" name="bep_settings[card_view_btn_text]" value="<?php echo esc_attr( $s['card_view_btn_text'] ); ?>" class="regular-text" placeholder="VER MÁS">
+												<p class="description"><?php esc_html_e( 'Texto del botón en las tarjetas del listado (por defecto: VER MÁS).', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
 									</table>
 								</div>
 
@@ -490,16 +527,36 @@ final class BEP_Settings {
 											</td>
 										</tr>
 										<tr>
-											<th><?php esc_html_e( 'Opciones iniciales del lector', 'biblioteca-infant' ); ?></th>
+											<th><?php esc_html_e( 'Atributos del lector PDF.js', 'biblioteca-infant' ); ?></th>
 											<td>
 												<fieldset class="bep-checkbox-stack">
 													<label>
-														<input type="checkbox" name="bep_settings[pdf_night_default]" value="1" <?php checked( $s['pdf_night_default'], 1 ); ?>>
-														<?php esc_html_e( 'Iniciar en Modo Noche (lectura oscura descansada)', 'biblioteca-infant' ); ?>
+														<input type="checkbox" name="bep_settings[pdf_enable_zoom]" value="1" <?php checked( $s['pdf_enable_zoom'], 1 ); ?>>
+														<?php esc_html_e( 'Mostrar controles de Zoom (- / 100% / +)', 'biblioteca-infant' ); ?>
+													</label>
+													<label>
+														<input type="checkbox" name="bep_settings[pdf_enable_search]" value="1" <?php checked( $s['pdf_enable_search'], 1 ); ?>>
+														<?php esc_html_e( 'Mostrar buscador dentro del PDF', 'biblioteca-infant' ); ?>
+													</label>
+													<label>
+														<input type="checkbox" name="bep_settings[pdf_enable_spread]" value="1" <?php checked( $s['pdf_enable_spread'], 1 ); ?>>
+														<?php esc_html_e( 'Mostrar botón Modo Libro (doble página)', 'biblioteca-infant' ); ?>
 													</label>
 													<label>
 														<input type="checkbox" name="bep_settings[pdf_spread_default]" value="1" <?php checked( $s['pdf_spread_default'], 1 ); ?>>
-														<?php esc_html_e( 'Iniciar en Vista Doble Página (tipo libro abierto / flipbook en escritorio)', 'biblioteca-infant' ); ?>
+														<?php esc_html_e( 'Iniciar en Vista Doble Página por defecto', 'biblioteca-infant' ); ?>
+													</label>
+													<label>
+														<input type="checkbox" name="bep_settings[pdf_enable_fullscreen]" value="1" <?php checked( $s['pdf_enable_fullscreen'], 1 ); ?>>
+														<?php esc_html_e( 'Mostrar botón Pantalla completa', 'biblioteca-infant' ); ?>
+													</label>
+													<label>
+														<input type="checkbox" name="bep_settings[pdf_enable_night]" value="1" <?php checked( $s['pdf_enable_night'], 1 ); ?>>
+														<?php esc_html_e( 'Habilitar botón Modo Noche (desactivado por defecto)', 'biblioteca-infant' ); ?>
+													</label>
+													<label>
+														<input type="checkbox" name="bep_settings[pdf_night_default]" value="1" <?php checked( $s['pdf_night_default'], 1 ); ?>>
+														<?php esc_html_e( 'Iniciar en Modo Noche por defecto', 'biblioteca-infant' ); ?>
 													</label>
 												</fieldset>
 											</td>
@@ -508,7 +565,7 @@ final class BEP_Settings {
 								</div>
 
 								<div class="bep-settings-card">
-									<h2><span class="dashicons dashicons-money-alt"></span> <?php esc_html_e( 'Moneda y Compras Rápidas', 'biblioteca-infant' ); ?></h2>
+									<h2><span class="dashicons dashicons-money-alt"></span> <?php esc_html_e( 'Moneda, Compras y Aviso Sin Fines de Lucro', 'biblioteca-infant' ); ?></h2>
 									<table class="form-table">
 										<tr>
 											<th><label for="bep_currency_symbol"><?php esc_html_e( 'Símbolo de moneda', 'biblioteca-infant' ); ?></label></th>
@@ -538,6 +595,13 @@ final class BEP_Settings {
 											<td>
 												<input type="text" id="bep_whatsapp_message" name="bep_settings[whatsapp_message]" value="<?php echo esc_attr( $s['whatsapp_message'] ); ?>" class="large-text">
 												<p class="description"><?php esc_html_e( 'Usa {titulo} para insertar automáticamente el nombre de la publicación.', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_nonprofit_notice_text"><?php esc_html_e( 'Mensaje solidario (publicaciones de pago)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<textarea id="bep_nonprofit_notice_text" name="bep_settings[nonprofit_notice_text]" rows="3" class="large-text"><?php echo esc_textarea( $s['nonprofit_notice_text'] ); ?></textarea>
+												<p class="description"><?php esc_html_e( 'Se muestra en las publicaciones de pago para informar que los fondos sostienen las acciones de INFANT sin fines de lucro.', 'biblioteca-infant' ); ?></p>
 											</td>
 										</tr>
 									</table>

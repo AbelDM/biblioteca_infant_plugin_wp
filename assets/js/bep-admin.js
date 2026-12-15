@@ -206,5 +206,21 @@
 
 		$('#bep_price_regular, #bep_price_sale').on('input change', updateDiscountBadge);
 		updateDiscountBadge();
+
+		// 8. Campos adicionales personalizables de la Ficha Bibliográfica.
+		$('#bep_add_biblio_row').on('click', function () {
+			const row = $(
+				'<div class="bep-custom-biblio-row">' +
+				'<input type="text" name="bep_custom_biblio_label[]" value="" placeholder="Nombre del campo (ej. Depósito legal)" class="regular-text">' +
+				'<input type="text" name="bep_custom_biblio_value[]" value="" placeholder="Valor" class="regular-text">' +
+				'<button type="button" class="button bep-remove-biblio-row" title="Eliminar campo">&times;</button>' +
+				'</div>'
+			);
+			$('#bep_custom_biblio_rows').append(row);
+		});
+
+		$('#bep_custom_biblio_rows').on('click', '.bep-remove-biblio-row', function () {
+			$(this).closest('.bep-custom-biblio-row').remove();
+		});
 	});
 })(jQuery);

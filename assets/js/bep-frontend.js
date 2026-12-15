@@ -62,6 +62,7 @@
 					search: searchInput ? searchInput.value.trim() : '',
 					tipo: '',
 					coleccion: '',
+					linea: '',
 					year: '',
 					modalidad: '',
 					orderby: 'recent',
@@ -79,7 +80,7 @@
 			const toggleResetButton = (state) => {
 				if (!resetBtn) return;
 				const hasFilters = Boolean(
-					state.search || state.tipo || state.coleccion || state.year || state.modalidad || state.orderby !== 'recent'
+					state.search || state.tipo || state.coleccion || state.linea || state.year || state.modalidad || state.orderby !== 'recent'
 				);
 				resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
 			};
@@ -797,9 +798,36 @@
 	};
 
 	/* ======================================================================
-	   6. Eventos globales (Modal, Copiar APA, Compartir, Tracking)
+	   6. Eventos globales (Modal, Lightbox de portada, Copiar APA, Tracking)
 	   ====================================================================== */
+	const lightbox = document.getElementById('bep-lightbox');
+	const lightboxImg = document.getElementById('bep-lightbox-img');
+
+	const closeLightbox = () => {
+		if (!lightbox) return;
+		lightbox.classList.remove('is-open');
+		lightbox.setAttribute('aria-hidden', 'true');
+		if (lightboxImg) lightboxImg.src = '';
+		document.body.style.overflow = '';
+	};
+
 	document.addEventListener('click', (event) => {
+		const lbTrigger = event.target.closest('[data-bep-lightbox]');
+		if (lbTrigger && lightbox && lightboxImg) {
+			event.preventDefault();
+			lightboxImg.src = lbTrigger.dataset.bepLightbox || lbTrigger.getAttribute('src') || '';
+			lightboxImg.alt = lbTrigger.getAttribute('alt') || '';
+			lightbox.classList.add('is-open');
+			lightbox.setAttribute('aria-hidden', 'false');
+			document.body.style.overflow = 'hidden';
+			return;
+		}
+
+		if (event.target.closest('[data-bep-lightbox-close]')) {
+			closeLightbox();
+			return;
+		}
+
 		const quickTrigger = event.target.closest('.bep-quickview-trigger');
 		if (quickTrigger) {
 			event.preventDefault();
@@ -854,8 +882,12 @@
 	});
 
 	document.addEventListener('keydown', (event) => {
-		if (event.key === 'Escape' && modal && modal.classList.contains('is-open')) {
-			closeModal();
+		if (event.key === 'Escape') {
+			if (lightbox && lightbox.classList.contains('is-open')) {
+				closeLightbox();
+			} else if (modal && modal.classList.contains('is-open')) {
+				closeModal();
+			}
 		}
 	});
 

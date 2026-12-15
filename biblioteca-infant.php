@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.5.0
+ * Version:           2.6.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.5.0' );
+define( 'BEP_VERSION', '2.6.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -280,10 +280,15 @@ final class BEP_Plugin {
 		$use_theme_colors = ! empty( $s['use_theme_colors'] );
 		$text_color       = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
 		$title_color      = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_title'] ) ?: 'inherit' );
+		$primary_hex      = sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f';
+		$btn_pri_bg       = sanitize_hex_color( $s['color_btn_primary_bg'] ) ?: $primary_hex;
+		$btn_pri_text     = sanitize_hex_color( $s['color_btn_primary_text'] ) ?: '#ffffff';
+		$btn_sec_bg       = sanitize_hex_color( $s['color_btn_secondary_bg'] ) ?: 'transparent';
+		$btn_sec_text     = sanitize_hex_color( $s['color_btn_secondary_text'] ) ?: $primary_hex;
 
 		$css = sprintf(
-			':root{--bep-primary:%1$s;--bep-secondary:%2$s;--bep-card-bg:%3$s;--bep-surface:%4$s;--bep-sale-badge:%5$s;--bep-free-badge:%6$s;--bep-text:%7$s;--bep-muted:%8$s;--bep-title-color:%9$s;--bep-font:%10$s;--bep-card-title-size:%11$dpx;--bep-card-subtitle-size:%12$dpx;--bep-single-title-size:%13$dpx;--bep-title-weight:%14$s;--bep-title-align:%15$s;--bep-radius:%16$s;--bep-shadow:%17$s;--bep-grid-gap:%18$dpx;--bep-card-padding:%19$dpx;--bep-cover-ratio:%20$s;--bep-cover-card-height:%21$dpx;--bep-cover-card-width:%22$s;--bep-cover-single-width:%23$dpx;--bep-cover-single-height:%24$s;}',
-			sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f',
+			':root{--bep-primary:%1$s;--bep-secondary:%2$s;--bep-card-bg:%3$s;--bep-surface:%4$s;--bep-sale-badge:%5$s;--bep-free-badge:%6$s;--bep-text:%7$s;--bep-muted:%8$s;--bep-title-color:%9$s;--bep-font:%10$s;--bep-card-title-size:%11$dpx;--bep-card-subtitle-size:%12$dpx;--bep-single-title-size:%13$dpx;--bep-title-weight:%14$s;--bep-title-align:%15$s;--bep-radius:%16$s;--bep-shadow:%17$s;--bep-grid-gap:%18$dpx;--bep-card-padding:%19$dpx;--bep-cover-ratio:%20$s;--bep-cover-card-height:%21$dpx;--bep-cover-card-width:%22$s;--bep-cover-single-width:%23$dpx;--bep-cover-single-height:%24$s;--bep-btn-primary-bg:%25$s;--bep-btn-primary-text:%26$s;--bep-btn-secondary-bg:%27$s;--bep-btn-secondary-text:%28$s;}',
+			$primary_hex,
 			sanitize_hex_color( $s['color_secondary'] ) ?: '#c89b3c',
 			sanitize_hex_color( $s['color_card_bg'] ) ?: '#ffffff',
 			sanitize_hex_color( $s['color_surface_bg'] ) ?: '#f8fafc',
@@ -306,7 +311,11 @@ final class BEP_Plugin {
 			$cover_card_height,
 			esc_attr( $cover_card_w_css ),
 			$cover_single_width,
-			esc_attr( $single_height_css )
+			esc_attr( $single_height_css ),
+			$btn_pri_bg,
+			$btn_pri_text,
+			$btn_sec_bg,
+			$btn_sec_text
 		);
 
 		if ( empty( $s['cover_hover_3d'] ) ) {
@@ -353,63 +362,74 @@ final class BEP_Plugin {
 	public static function get_default_settings(): array {
 		return array(
 			// Colores.
-			'use_theme_colors'    => 1,
-			'color_primary'       => '#1e3a5f',
-			'color_secondary'     => '#c89b3c',
-			'color_card_bg'       => '#ffffff',
-			'color_surface_bg'    => '#f8fafc',
-			'color_sale_badge'    => '#dc2626',
-			'color_free_badge'    => '#0f766e',
-			'color_text'          => '#1f2937',
-			'color_muted'         => '#64748b',
-			'color_title'         => '#111827',
+			'use_theme_colors'         => 1,
+			'color_primary'            => '#1e3a5f',
+			'color_secondary'          => '#c89b3c',
+			'color_card_bg'            => '#ffffff',
+			'color_surface_bg'         => '#f8fafc',
+			'color_sale_badge'         => '#dc2626',
+			'color_free_badge'         => '#0f766e',
+			'color_text'               => '#1f2937',
+			'color_muted'              => '#64748b',
+			'color_title'              => '#111827',
+			'color_btn_primary_bg'     => '#1e3a5f',
+			'color_btn_primary_text'   => '#ffffff',
+			'color_btn_secondary_bg'   => '',
+			'color_btn_secondary_text' => '#1e3a5f',
 			// Tipografía y títulos.
-			'font_family'         => 'inherit',
-			'card_title_size'     => 18,
-			'card_subtitle_size'  => 14,
-			'single_title_size'   => 40,
-			'title_weight'        => '700',
-			'title_align'         => 'left',
-			'title_lines'         => 0,
+			'font_family'              => 'inherit',
+			'card_title_size'          => 18,
+			'card_subtitle_size'       => 14,
+			'single_title_size'        => 40,
+			'title_weight'             => '600',
+			'title_align'              => 'left',
+			'title_lines'              => 0,
 			// Portadas PNG.
-			'cover_borderless'    => 1,
-			'cover_card_height'   => 400,
-			'cover_card_width'    => 0,
-			'cover_single_width'  => 520,
-			'cover_single_height' => 0,
-			'cover_ratio'         => 'auto',
-			'cover_hover_3d'      => 1,
+			'cover_borderless'         => 1,
+			'cover_card_height'        => 400,
+			'cover_card_width'         => 0,
+			'cover_single_width'       => 520,
+			'cover_single_height'      => 0,
+			'cover_ratio'              => 'auto',
+			'cover_hover_3d'           => 1,
 			// Vista de publicaciones y catálogo.
-			'default_view'        => 'grid',
-			'default_columns'     => 4,
-			'default_limit'       => 12,
-			'grid_gap'            => 24,
-			'card_radius'         => '8px',
-			'card_padding'        => 16,
-			'card_shadow'         => 1,
-			'show_search_bar'     => 1,
-			'show_filters'        => 1,
-			'show_view_switcher'  => 1,
-			'show_subtitle'       => 1,
-			'show_author'         => 1,
-			'show_excerpt'        => 1,
-			'show_badges'         => 1,
-			'show_quickview'      => 1,
-			'show_downloads'      => 1,
-			'show_file_size'      => 1,
-			'show_year'           => 1,
-			'show_apa_citation'   => 1,
-			'show_related'        => 1,
-			'biblio_default_open' => 0,
+			'default_view'             => 'grid',
+			'default_columns'          => 4,
+			'default_limit'            => 12,
+			'grid_gap'                 => 24,
+			'card_radius'              => '8px',
+			'card_padding'             => 16,
+			'card_shadow'              => 1,
+			'card_view_btn_text'       => 'VER MÁS',
+			'show_search_bar'          => 1,
+			'show_filters'             => 1,
+			'show_view_switcher'       => 1,
+			'show_subtitle'            => 1,
+			'show_author'              => 1,
+			'show_excerpt'             => 1,
+			'show_badges'              => 1,
+			'show_quickview'           => 1,
+			'show_downloads'           => 1,
+			'show_file_size'           => 1,
+			'show_year'                => 1,
+			'show_apa_citation'        => 1,
+			'show_related'             => 1,
+			'biblio_default_open'      => 0,
 			// Lector PDF.js local.
-			'pdf_reader_mode'     => 'pdfjs',
-			'pdf_night_default'   => 0,
-			'pdf_spread_default'  => 0,
-			// Moneda y WhatsApp.
-			'currency_symbol'     => 'S/',
-			'currency_position'   => 'before',
-			'whatsapp_number'     => '',
-			'whatsapp_message'    => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
+			'pdf_reader_mode'          => 'pdfjs',
+			'pdf_enable_night'         => 0,
+			'pdf_night_default'        => 0,
+			'pdf_enable_spread'        => 1,
+			'pdf_spread_default'       => 0,
+			'pdf_enable_search'        => 1,
+			'pdf_enable_zoom'          => 1,
+			'pdf_enable_fullscreen'    => 1,
+			// Moneda, WhatsApp y aviso solidario.
+			'currency_symbol'          => 'S/',
+			'currency_position'        => 'before',
+			'whatsapp_number'          => '',
+			'whatsapp_message'         => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
+			'nonprofit_notice_text'    => 'La venta de nuestras publicaciones tiene como único fin recaudar fondos para sostener nuestras acciones a favor de la niñez y adolescencia. Somos una organización sin fines de lucro; cada ejemplar adquirido impulsa directamente nuestros programas.',
 		);
 	}
 
@@ -560,9 +580,14 @@ final class BEP_Plugin {
 		$published_ts = (int) get_post_time( 'U', true, $post_id );
 		$is_new       = ( time() - $published_ts ) <= ( 30 * DAY_IN_SECONDS );
 
-		$tipos       = wp_get_post_terms( $post_id, 'bep_tipo', array( 'fields' => 'all' ) );
-		$colecciones = wp_get_post_terms( $post_id, 'bep_coleccion', array( 'fields' => 'all' ) );
-		$etiquetas   = wp_get_post_terms( $post_id, 'bep_etiqueta', array( 'fields' => 'all' ) );
+		$tipos         = wp_get_post_terms( $post_id, 'bep_tipo', array( 'fields' => 'all' ) );
+		$colecciones   = wp_get_post_terms( $post_id, 'bep_coleccion', array( 'fields' => 'all' ) );
+		$etiquetas     = wp_get_post_terms( $post_id, 'bep_etiqueta', array( 'fields' => 'all' ) );
+		$lineas_accion = wp_get_post_terms( $post_id, 'bep_linea_accion', array( 'fields' => 'all' ) );
+		$custom_biblio = get_post_meta( $post_id, '_bep_custom_biblio_fields', true );
+		if ( ! is_array( $custom_biblio ) ) {
+			$custom_biblio = array();
+		}
 
 		$cover_url = get_the_post_thumbnail_url( $post_id, 'full' );
 		if ( ! $cover_url ) {
@@ -707,6 +732,8 @@ final class BEP_Plugin {
 			'tipos'               => is_wp_error( $tipos ) ? array() : $tipos,
 			'colecciones'         => is_wp_error( $colecciones ) ? array() : $colecciones,
 			'etiquetas'           => is_wp_error( $etiquetas ) ? array() : $etiquetas,
+			'lineas_accion'       => is_wp_error( $lineas_accion ) ? array() : $lineas_accion,
+			'custom_biblio'       => $custom_biblio,
 			'apa_citation'        => self::build_apa_citation( $post_id, $full_author, $year, $publisher ),
 		);
 	}

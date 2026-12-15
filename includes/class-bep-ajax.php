@@ -53,6 +53,7 @@ final class BEP_Ajax {
 		$search    = isset( $_POST['search'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['search'] ) ), 0, 120 ) : '';
 		$tipo      = isset( $_POST['tipo'] ) ? sanitize_title( wp_unslash( $_POST['tipo'] ) ) : '';
 		$coleccion = isset( $_POST['coleccion'] ) ? sanitize_title( wp_unslash( $_POST['coleccion'] ) ) : '';
+		$linea     = isset( $_POST['linea'] ) ? sanitize_title( wp_unslash( $_POST['linea'] ) ) : '';
 		$year      = isset( $_POST['year'] ) ? substr( preg_replace( '/[^0-9]/', '', sanitize_text_field( wp_unslash( $_POST['year'] ) ) ), 0, 4 ) : '';
 		$modalidad = isset( $_POST['modalidad'] ) ? sanitize_key( wp_unslash( $_POST['modalidad'] ) ) : '';
 		$orderby   = isset( $_POST['orderby'] ) ? sanitize_key( wp_unslash( $_POST['orderby'] ) ) : 'recent';
@@ -80,6 +81,13 @@ final class BEP_Ajax {
 				'taxonomy' => 'bep_coleccion',
 				'field'    => 'slug',
 				'terms'    => $coleccion,
+			);
+		}
+		if ( '' !== $linea ) {
+			$tax_query[] = array(
+				'taxonomy' => 'bep_linea_accion',
+				'field'    => 'slug',
+				'terms'    => $linea,
 			);
 		}
 		if ( ! empty( $tax_query ) ) {

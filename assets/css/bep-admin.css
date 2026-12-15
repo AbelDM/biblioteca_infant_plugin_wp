@@ -353,6 +353,24 @@
 	line-height: 1.1;
 }
 
+/* Campos repetibles de Ficha Bibliográfica */
+.bep-custom-biblio-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.bep-custom-biblio-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+}
+
+.bep-custom-biblio-row input {
+	flex: 1 1 200px;
+}
+
 @media (max-width: 960px) {
 	.bep-settings-grid,
 	.bep-grid-2,
