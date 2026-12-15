@@ -33,6 +33,11 @@ while ( have_posts() ) :
 		$single_h > 0 ? $single_h . 'px' : 'auto'
 	);
 
+	// Peso vinculado automáticamente al tamaño del PDF si existe PDF, si no usa el valor manual.
+	$resolved_weight = ( $data['is_pdf'] && '' !== $data['file_size'] )
+		? $data['file_size']
+		: $data['physical_weight'];
+
 	// Ficha bibliográfica completa en el orden solicitado.
 	$tipos_str    = implode( ', ', wp_list_pluck( $data['tipos'], 'name' ) );
 	$biblio_items = array_filter(
@@ -46,17 +51,18 @@ while ( have_posts() ) :
 			__( 'País', 'biblioteca-infant' )                 => $data['country'],
 			__( 'Idioma', 'biblioteca-infant' )               => $data['language'],
 			__( 'Tamaño', 'biblioteca-infant' )               => $data['dimensions'],
-			__( 'Peso', 'biblioteca-infant' )                 => $data['physical_weight'] ?: ( ! empty( $settings['show_file_size'] ) ? $data['file_size'] : '' ),
+			__( 'Peso', 'biblioteca-infant' )                 => $resolved_weight,
 			__( 'Edición', 'biblioteca-infant' )              => $data['edition'],
 			__( 'Diseño', 'biblioteca-infant' )               => $data['design'],
 			__( 'Ilustración', 'biblioteca-infant' )          => $data['illustration'],
 			__( 'Versión', 'biblioteca-infant' )              => $data['version'],
 			__( 'Impresión / Imprenta', 'biblioteca-infant' ) => $data['printing'],
 			__( 'ISBN / Código', 'biblioteca-infant' )        => $data['isbn'],
-			__( 'Archivo digital', 'biblioteca-infant' )      => ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] && '' !== $data['physical_weight'] ) ? trim( $data['file_ext'] . ' · ' . $data['file_size'], ' ·' ) : '',
 		),
 		static fn( string $val ): bool => '' !== trim( $val )
 	);
+
+	$has_additional_info = '' !== trim( wp_strip_all_tags( (string) $data['additional_info'] ) );
 
 	// Consulta de publicaciones relacionadas.
 	$related_tax_query = array( 'relation' => 'OR' );
@@ -119,6 +125,9 @@ while ( have_posts() ) :
 							<?php if ( $data['is_new'] ) : ?>
 								<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
 							<?php endif; ?>
+							<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
+								<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
+							<?php endif; ?>
 							<?php if ( 'free' === $data['modality'] ) : ?>
 								<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
 							<?php elseif ( $data['discount_percent'] > 0 ) : ?>
@@ -139,9 +148,6 @@ while ( have_posts() ) :
 						<?php foreach ( $data['colecciones'] as $c ) : ?>
 							<span class="bep-pill-collection"><?php echo esc_html( $c->name ); ?></span>
 						<?php endforeach; ?>
-						<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
-							<span class="bep-card-year"><?php echo esc_html( $data['year'] ); ?></span>
-						<?php endif; ?>
 						<?php if ( '' !== $data['version'] ) : ?>
 							<span class="bep-pill-version"><?php echo esc_html( $data['version'] ); ?></span>
 						<?php endif; ?>
@@ -170,8 +176,8 @@ while ( have_posts() ) :
 								<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar precio', 'biblioteca-infant' ) ); ?></span>
 							</div>
 
-							<?php if ( '' !== $data['buy_url'] ) : ?>
-								<div class="bep-action-row">
+							<div class="bep-action-row">
+								<?php if ( '' !== $data['buy_url'] ) : ?>
 									<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
 										target="_blank"
 										rel="noopener noreferrer"
@@ -179,8 +185,14 @@ while ( have_posts() ) :
 										data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 										<?php echo esc_html( $data['buy_text'] ); ?>
 									</a>
-								</div>
-							<?php endif; ?>
+								<?php endif; ?>
+
+								<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] ) : ?>
+									<a href="#bep-single-reader" class="bep-btn bep-btn--outline bep-btn--lg">
+										<?php esc_html_e( 'Ver muestra (3 págs.)', 'biblioteca-infant' ); ?>
+									</a>
+								<?php endif; ?>
+							</div>
 						<?php else : ?>
 							<?php if ( $data['password_protected'] ) : ?>
 								<div class="bep-password-box" data-bep-password-box data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
@@ -217,43 +229,53 @@ while ( have_posts() ) :
 						<?php endif; ?>
 					</div>
 
-					<!-- Ficha Bibliográfica debajo de los botones de Descargar y Leer en línea -->
-					<?php if ( ! empty( $biblio_items ) ) : ?>
-						<details class="bep-specs-band bep-specs-band--inline" <?php echo ! empty( $settings['biblio_default_open'] ) ? 'open' : ''; ?>>
-							<summary class="bep-specs-band-summary">
-								<div class="bep-specs-band-left">
-									<span class="bep-specs-summary-title"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></span>
-									<span class="bep-specs-band-preview">
-										<?php echo esc_html( $data['author'] ); ?>
-										<?php if ( '' !== $data['year'] ) : ?>
-											· <?php echo esc_html( $data['year'] ); ?>
-										<?php endif; ?>
-										<?php if ( '' !== $data['version'] ) : ?>
-											· <?php echo esc_html( $data['version'] ); ?>
-										<?php endif; ?>
-									</span>
-								</div>
-								<span class="bep-specs-toggle-hint"><?php esc_html_e( 'Detalles', 'biblioteca-infant' ); ?></span>
-							</summary>
-							<dl class="bep-specs-band-grid">
-								<?php foreach ( $biblio_items as $label => $value ) : ?>
-									<div class="bep-specs-band-cell">
-										<dt><?php echo esc_html( $label ); ?></dt>
-										<dd><?php echo esc_html( $value ); ?></dd>
-									</div>
-								<?php endforeach; ?>
-								<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
-									<div class="bep-specs-band-cell">
-										<dt><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></dt>
-										<dd><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></dd>
-									</div>
+					<!-- Pestañas: Ficha Bibliográfica e Información Adicional (solo muestra tab adicional si tiene contenido) -->
+					<?php if ( ! empty( $biblio_items ) || $has_additional_info ) : ?>
+						<div class="bep-info-tabs" data-bep-info-tabs>
+							<div class="bep-info-tabs-nav" role="tablist">
+								<?php if ( ! empty( $biblio_items ) ) : ?>
+									<button type="button" class="bep-info-tab-btn is-active" data-info-tab="biblio" role="tab" aria-selected="true">
+										<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
+									</button>
 								<?php endif; ?>
-								<div class="bep-specs-band-cell">
-									<dt><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></dt>
-									<dd><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></dd>
+								<?php if ( $has_additional_info ) : ?>
+									<button type="button" class="bep-info-tab-btn <?php echo empty( $biblio_items ) ? 'is-active' : ''; ?>" data-info-tab="additional" role="tab" aria-selected="<?php echo empty( $biblio_items ) ? 'true' : 'false'; ?>">
+										<?php esc_html_e( 'Información adicional', 'biblioteca-infant' ); ?>
+									</button>
+								<?php endif; ?>
+							</div>
+
+							<?php if ( ! empty( $biblio_items ) ) : ?>
+								<div class="bep-info-tab-panel is-active" data-info-panel="biblio" role="tabpanel">
+									<ul class="bep-biblio-list">
+										<?php foreach ( $biblio_items as $label => $value ) : ?>
+											<li class="bep-biblio-list-item">
+												<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>
+												<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
+											</li>
+										<?php endforeach; ?>
+										<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
+											<li class="bep-biblio-list-item">
+												<span class="bep-biblio-key"><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></span>
+												<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></span>
+											</li>
+										<?php endif; ?>
+										<li class="bep-biblio-list-item">
+											<span class="bep-biblio-key"><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></span>
+											<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></span>
+										</li>
+									</ul>
 								</div>
-							</dl>
-						</details>
+							<?php endif; ?>
+
+							<?php if ( $has_additional_info ) : ?>
+								<div class="bep-info-tab-panel <?php echo empty( $biblio_items ) ? 'is-active' : ''; ?>" data-info-panel="additional" role="tabpanel">
+									<div class="bep-prose">
+										<?php echo wp_kses_post( $data['additional_info'] ); ?>
+									</div>
+								</div>
+							<?php endif; ?>
+						</div>
 					<?php endif; ?>
 
 					<!-- Reproductor de Audio HTML5 Integrado -->
@@ -290,23 +312,15 @@ while ( have_posts() ) :
 					<?php elseif ( $data['has_audio'] && $data['password_protected'] ) : ?>
 						<div class="bep-audio-unlocked-slot" data-bep-audio-slot></div>
 					<?php endif; ?>
-
-					<!-- Apartado de Información Adicional -->
-					<?php if ( '' !== trim( wp_strip_all_tags( (string) $data['additional_info'] ) ) ) : ?>
-						<div class="bep-additional-info-box">
-							<h3><?php esc_html_e( 'Información adicional', 'biblioteca-infant' ); ?></h3>
-							<div class="bep-prose">
-								<?php echo wp_kses_post( $data['additional_info'] ); ?>
-							</div>
-						</div>
-					<?php endif; ?>
 				</div>
 			</section>
 
-			<!-- Visualización de la publicación (Galería de páginas o PDF.js Local) -->
+			<!-- Visualización de la publicación (Galería de páginas o PDF.js Local; muestra de 3 págs. si es de pago) -->
 			<?php if ( $data['has_gallery'] ) : ?>
 				<section id="bep-single-reader" class="bep-reader-section">
-					<h2><?php esc_html_e( 'Visualización de la publicación', 'biblioteca-infant' ); ?></h2>
+					<h2>
+						<?php echo $data['is_preview_only'] ? esc_html__( 'Muestra gratuita (primeras 3 páginas)', 'biblioteca-infant' ) : esc_html__( 'Visualización de la publicación', 'biblioteca-infant' ); ?>
+					</h2>
 					<div class="bep-gallery-reader" data-bep-gallery-reader data-images="<?php echo esc_attr( wp_json_encode( $data['gallery'] ) ); ?>">
 						<div class="bep-reader-toolbar">
 							<div class="bep-reader-nav">
@@ -327,8 +341,10 @@ while ( have_posts() ) :
 				</section>
 			<?php elseif ( '' !== $data['pdf_view_url'] ) : ?>
 				<section id="bep-single-reader" class="bep-reader-section">
-					<h2><?php esc_html_e( 'Visualización de la publicación', 'biblioteca-infant' ); ?></h2>
-					<?php if ( 'iframe' === (string) $settings['pdf_reader_mode'] ) : ?>
+					<h2>
+						<?php echo $data['is_preview_only'] ? esc_html__( 'Muestra gratuita (primeras 3 páginas)', 'biblioteca-infant' ) : esc_html__( 'Visualización de la publicación', 'biblioteca-infant' ); ?>
+					</h2>
+					<?php if ( 'iframe' === (string) $settings['pdf_reader_mode'] && ! $data['is_preview_only'] ) : ?>
 						<div class="bep-pdf-frame-wrap">
 							<iframe src="<?php echo esc_url( $data['pdf_view_url'] . '#toolbar=1&navpanes=0' ); ?>" title="<?php echo esc_attr( $data['title'] ); ?>" loading="lazy"></iframe>
 						</div>
@@ -336,7 +352,20 @@ while ( have_posts() ) :
 						<div class="bep-pdfjs-reader <?php echo ! empty( $settings['pdf_night_default'] ) ? 'is-night' : ''; ?>"
 							data-bep-pdfjs
 							data-pdf-url="<?php echo esc_url( $data['pdf_view_url'] ); ?>"
-							data-spread="<?php echo ! empty( $settings['pdf_spread_default'] ) ? '1' : '0'; ?>">
+							data-spread="<?php echo ! empty( $settings['pdf_spread_default'] ) ? '1' : '0'; ?>"
+							data-max-pages="<?php echo esc_attr( (string) $data['preview_max_pages'] ); ?>"
+							data-buy-url="<?php echo esc_url( $data['buy_url'] ); ?>"
+							data-buy-text="<?php echo esc_attr( $data['buy_text'] ); ?>">
+							<?php if ( $data['is_preview_only'] ) : ?>
+								<div class="bep-preview-banner">
+									<span><?php esc_html_e( 'Vista previa gratuita limitada a las primeras 3 páginas.', 'biblioteca-infant' ); ?></span>
+									<?php if ( '' !== $data['buy_url'] ) : ?>
+										<a href="<?php echo esc_url( $data['buy_url'] ); ?>" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--sm bep-btn--primary bep-track-buy" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
+											<?php echo esc_html( $data['buy_text'] ); ?>
+										</a>
+									<?php endif; ?>
+								</div>
+							<?php endif; ?>
 							<div class="bep-pdfjs-toolbar">
 								<div class="bep-pdfjs-group">
 									<button type="button" class="bep-pdfjs-btn" data-pdf-prev title="<?php esc_attr_e( 'Página anterior', 'biblioteca-infant' ); ?>">&laquo;</button>

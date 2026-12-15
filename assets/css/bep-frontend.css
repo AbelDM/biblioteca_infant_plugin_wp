@@ -8,13 +8,13 @@
 	--bep-card-bg: #ffffff;
 	--bep-sale-badge: #dc2626;
 	--bep-free-badge: #0f766e;
-	--bep-text: #1f2937;
+	--bep-text: inherit;
 	--bep-muted: #64748b;
-	--bep-title-color: #111827;
-	--bep-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-	--bep-card-title-size: 16px;
-	--bep-card-subtitle-size: 13px;
-	--bep-single-title-size: 34px;
+	--bep-title-color: inherit;
+	--bep-font: inherit;
+	--bep-card-title-size: 18px;
+	--bep-card-subtitle-size: 14px;
+	--bep-single-title-size: 40px;
 	--bep-title-weight: 700;
 	--bep-title-align: left;
 	--bep-border: #e2e8f0;
@@ -24,9 +24,9 @@
 	--bep-card-padding: 16px;
 	--bep-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
 	--bep-cover-ratio: auto;
-	--bep-cover-card-height: 340px;
+	--bep-cover-card-height: 400px;
 	--bep-cover-card-width: 100%;
-	--bep-cover-single-width: 470px;
+	--bep-cover-single-width: 520px;
 	--bep-cover-single-height: auto;
 }
 
@@ -293,7 +293,8 @@
 }
 
 /* Insignias */
-.bep-badges-top {
+.bep-badges-top,
+.bep-badges-left {
 	position: absolute;
 	top: 10px;
 	left: 10px;
@@ -301,6 +302,35 @@
 	flex-wrap: wrap;
 	gap: 6px;
 	z-index: 2;
+}
+
+.bep-badges-right {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	z-index: 2;
+}
+
+.bep-badge-audio-inline {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	background: rgba(15, 23, 42, 0.82);
+	color: #ffffff;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	backdrop-filter: blur(4px);
+}
+
+.bep-badge-audio-inline svg {
+	width: 14px;
+	height: 14px;
 }
 
 .bep-badge {
@@ -1533,6 +1563,120 @@
 	font-size: 14px;
 	color: var(--bep-text);
 	font-weight: 500;
+}
+
+/* --- Pestañas editoriales: Ficha Bibliográfica e Información Adicional --- */
+.bep-info-tabs {
+	margin: 26px 0 20px;
+	border: 1px solid var(--bep-border);
+	border-radius: var(--bep-radius);
+	background: var(--bep-card-bg);
+	overflow: hidden;
+}
+
+.bep-info-tabs-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0;
+	background: var(--bep-surface);
+	border-bottom: 1px solid var(--bep-border);
+}
+
+.bep-info-tab-btn {
+	border: 0;
+	background: transparent;
+	padding: 12px 18px;
+	font-size: 13.5px;
+	font-weight: 700;
+	color: var(--bep-muted);
+	cursor: pointer;
+	border-bottom: 2px solid transparent;
+	transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bep-info-tab-btn:hover {
+	color: var(--bep-primary);
+}
+
+.bep-info-tab-btn.is-active {
+	color: var(--bep-primary);
+	background: var(--bep-card-bg);
+	border-bottom-color: var(--bep-primary);
+}
+
+.bep-info-tab-panel {
+	display: none;
+	padding: 16px 20px;
+}
+
+.bep-info-tab-panel.is-active {
+	display: block;
+}
+
+.bep-biblio-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.bep-biblio-list-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 16px;
+	padding: 9px 4px;
+	border-bottom: 1px solid color-mix(in srgb, var(--bep-border) 75%, transparent);
+	font-size: 14px;
+}
+
+.bep-biblio-list-item:last-child {
+	border-bottom: 0;
+}
+
+.bep-biblio-key {
+	font-weight: 700;
+	color: var(--bep-muted);
+	flex: 0 0 40%;
+	font-size: 13px;
+}
+
+.bep-biblio-val {
+	font-weight: 500;
+	text-align: right;
+	flex: 1 1 auto;
+}
+
+/* Banner de muestra gratuita (3 páginas) para publicaciones de pago */
+.bep-preview-banner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 16px;
+	background: color-mix(in srgb, var(--bep-secondary) 22%, #fffbeb);
+	border-bottom: 1px solid color-mix(in srgb, var(--bep-secondary) 45%, transparent);
+	font-size: 13.5px;
+	font-weight: 600;
+	color: #1f2937;
+}
+
+.bep-pdfjs-preview-cta {
+	margin-top: 22px;
+	padding: 18px 22px;
+	background: #ffffff;
+	border: 1px solid var(--bep-border);
+	border-radius: var(--bep-radius);
+	text-align: center;
+	max-width: 560px;
+	box-shadow: var(--bep-shadow);
+}
+
+.bep-pdfjs-preview-cta p {
+	margin: 0 0 12px;
+	font-size: 14px;
+	font-weight: 600;
+	color: #1f2937;
 }
 
 /* Cita APA y Compartir al final, después del lector */

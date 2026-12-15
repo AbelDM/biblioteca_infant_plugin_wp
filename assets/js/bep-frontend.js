@@ -395,6 +395,10 @@
 
 		let pdfDoc = null;
 		let currentPage = 1;
+		let maxAllowedPages = 0;
+		const configuredMaxPages = parseInt(container.dataset.maxPages || '0', 10);
+		const buyUrl = container.dataset.buyUrl || '';
+		const buyText = container.dataset.buyText || 'Comprar ahora';
 		let zoom = 1.15;
 		let spreadMode = container.dataset.spread === '1' && window.innerWidth >= 900;
 		let rendering = false;
@@ -426,13 +430,26 @@
 
 			try {
 				const pagesToRender = [currentPage];
-				if (spreadMode && currentPage + 1 <= pdfDoc.numPages) {
+				if (spreadMode && currentPage + 1 <= maxAllowedPages) {
 					pagesToRender.push(currentPage + 1);
 				}
 
 				for (const pNum of pagesToRender) {
 					const canvas = await renderSingleCanvas(pNum);
 					pagesEl.appendChild(canvas);
+				}
+
+				// Si es muestra de pago y se llega al límite (ej. pág. 3), muestra invitación de compra.
+				const oldCta = container.querySelector('.bep-pdfjs-preview-cta');
+				if (oldCta) oldCta.remove();
+				if (configuredMaxPages > 0 && pdfDoc.numPages > maxAllowedPages && pagesToRender[pagesToRender.length - 1] >= maxAllowedPages) {
+					const cta = document.createElement('div');
+					cta.className = 'bep-pdfjs-preview-cta';
+					cta.innerHTML = `
+						<p>Fin de la muestra gratuita (${maxAllowedPages} de ${pdfDoc.numPages} páginas). Adquiere la publicación completa para continuar leyendo.</p>
+						${buyUrl ? `<a href="${escapeHtml(buyUrl)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--primary">${escapeHtml(buyText)}</a>` : ''}
+					`;
+					pagesEl.parentElement.appendChild(cta);
 				}
 
 				if (pageInput) pageInput.value = String(currentPage);
@@ -455,7 +472,7 @@
 		if (nextBtn) {
 			nextBtn.addEventListener('click', () => {
 				if (!pdfDoc) return;
-				currentPage = Math.min(pdfDoc.numPages, currentPage + step());
+				currentPage = Math.min(maxAllowedPages, currentPage + step());
 				renderView();
 			});
 		}
@@ -463,7 +480,7 @@
 		if (pageInput) {
 			pageInput.addEventListener('change', () => {
 				if (!pdfDoc) return;
-				const target = Math.max(1, Math.min(pdfDoc.numPages, parseInt(pageInput.value || '1', 10)));
+				const target = Math.max(1, Math.min(maxAllowedPages, parseInt(pageInput.value || '1', 10)));
 				currentPage = target;
 				renderView();
 			});
@@ -539,7 +556,7 @@
 			searchMatchIdx = 0;
 			searchInput.dataset.lastQuery = query;
 
-			for (let p = 1; p <= pdfDoc.numPages; p += 1) {
+			for (let p = 1; p <= maxAllowedPages; p += 1) {
 				const page = await pdfDoc.getPage(p);
 				const textContent = await page.getTextContent();
 				const fullText = textContent.items.map((item) => item.str || '').join(' ').toLowerCase();
@@ -571,9 +588,10 @@
 			.getDocument({ url: pdfUrl, withCredentials: true })
 			.promise.then((doc) => {
 				pdfDoc = doc;
+				maxAllowedPages = configuredMaxPages > 0 ? Math.min(doc.numPages, configuredMaxPages) : doc.numPages;
 				if (statusEl) statusEl.style.display = 'none';
-				if (totalEl) totalEl.textContent = String(doc.numPages);
-				if (pageInput) pageInput.max = String(doc.numPages);
+				if (totalEl) totalEl.textContent = String(maxAllowedPages);
+				if (pageInput) pageInput.max = String(maxAllowedPages);
 				renderView();
 			})
 			.catch(() => {
@@ -844,8 +862,29 @@
 	/* ======================================================================
 	   7. Inicialización al cargar el DOM
 	   ====================================================================== */
+	const initInfoTabs = () => {
+		document.querySelectorAll('[data-bep-info-tabs]').forEach((wrap) => {
+			const buttons = wrap.querySelectorAll('[data-info-tab]');
+			const panels = wrap.querySelectorAll('[data-info-panel]');
+			buttons.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const target = btn.dataset.infoTab;
+					buttons.forEach((b) => {
+						const active = b === btn;
+						b.classList.toggle('is-active', active);
+						b.setAttribute('aria-selected', active ? 'true' : 'false');
+					});
+					panels.forEach((p) => {
+						p.classList.toggle('is-active', p.dataset.infoPanel === target);
+					});
+				});
+			});
+		});
+	};
+
 	document.addEventListener('DOMContentLoaded', () => {
 		initCatalogs();
+		initInfoTabs();
 		document.querySelectorAll('[data-bep-audio-player]').forEach(initAudioPlayer);
 		document.querySelectorAll('[data-bep-gallery-reader]').forEach(initGalleryReader);
 		document.querySelectorAll('[data-bep-pdfjs]').forEach(initPdfJsReader);

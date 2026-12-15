@@ -360,6 +360,7 @@ final class BEP_Ajax {
 		$post_id = isset( $_GET['post_id'] ) ? absint( $_GET['post_id'] ) : 0;
 		$media   = isset( $_GET['media'] ) && 'audio' === $_GET['media'] ? 'audio' : 'file';
 		$inline  = isset( $_GET['inline'] ) && '1' === (string) $_GET['inline'];
+		$preview = isset( $_GET['preview'] ) && '1' === (string) $_GET['preview'];
 		$token   = isset( $_GET['token'] ) ? preg_replace( '/[^a-zA-Z0-9]/', '', sanitize_text_field( wp_unslash( $_GET['token'] ) ) ) : '';
 		$nonce   = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 
@@ -373,10 +374,14 @@ final class BEP_Ajax {
 		$password_protected = ( 'free' === $modality ) && ( '1' === (string) get_post_meta( $post_id, '_bep_password_protected', true ) ) && $has_pw_hash;
 
 		if ( 'paid' === $modality ) {
-			wp_die( esc_html__( 'Esta publicación requiere compra para acceder al archivo.', 'biblioteca-infant' ), 403 );
-		}
-
-		if ( $password_protected ) {
+			// Solo permite streaming inline de muestra PDF (3 páginas en PDF.js); bloquea descarga directa.
+			if ( ! $inline || ! $preview || 'file' !== $media ) {
+				wp_die( esc_html__( 'Esta publicación requiere compra para descargar el archivo completo.', 'biblioteca-infant' ), 403 );
+			}
+			if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'bep_download_' . $post_id ) ) {
+				wp_die( esc_html__( 'Enlace de muestra inválido o caducado.', 'biblioteca-infant' ), 403 );
+			}
+		} elseif ( $password_protected ) {
 			if ( '' === $token ) {
 				wp_die( esc_html__( 'Se requiere autorización con contraseña para descargar este archivo.', 'biblioteca-infant' ), 403 );
 			}

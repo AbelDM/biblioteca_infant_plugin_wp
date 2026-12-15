@@ -260,13 +260,15 @@ final class BEP_Shortcode {
 				</a>
 
 				<?php if ( ! empty( $settings['show_badges'] ) ) : ?>
-				<div class="bep-badges-top">
+				<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
+				<div class="bep-badges-left">
+					<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
+				</div>
+				<?php endif; ?>
+
+				<div class="bep-badges-right">
 					<?php if ( $data['is_new'] ) : ?>
 						<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
-					<?php endif; ?>
-
-					<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
-						<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
 					<?php endif; ?>
 
 					<?php if ( 'paid' === $data['modality'] && $data['discount_percent'] > 0 ) : ?>
@@ -274,13 +276,13 @@ final class BEP_Shortcode {
 							<?php echo esc_html( sprintf( __( 'Oferta -%d%%', 'biblioteca-infant' ), $data['discount_percent'] ) ); ?>
 						</span>
 					<?php endif; ?>
-				</div>
 
-				<?php if ( $data['has_audio'] ) : ?>
-					<span class="bep-badge-audio" title="<?php esc_attr_e( 'Incluye audiolibro', 'biblioteca-infant' ); ?>" aria-label="<?php esc_attr_e( 'Incluye audiolibro', 'biblioteca-infant' ); ?>">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-					</span>
-				<?php endif; ?>
+					<?php if ( $data['has_audio'] ) : ?>
+						<span class="bep-badge-audio-inline" title="<?php esc_attr_e( 'Incluye audiolibro', 'biblioteca-infant' ); ?>" aria-label="<?php esc_attr_e( 'Incluye audiolibro', 'biblioteca-infant' ); ?>">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+						</span>
+					<?php endif; ?>
+				</div>
 				<?php endif; ?>
 
 				<?php if ( ! empty( $settings['show_quickview'] ) ) : ?>

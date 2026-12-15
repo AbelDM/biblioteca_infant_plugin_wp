@@ -98,6 +98,7 @@ final class BEP_Settings {
 
 		return array(
 			// Colores.
+			'use_theme_colors'    => $bool( 'use_theme_colors' ),
 			'color_primary'       => sanitize_hex_color( $input['color_primary'] ?? '' ) ?: $d['color_primary'],
 			'color_secondary'     => sanitize_hex_color( $input['color_secondary'] ?? '' ) ?: $d['color_secondary'],
 			'color_card_bg'       => sanitize_hex_color( $input['color_card_bg'] ?? '' ) ?: $d['color_card_bg'],
@@ -212,6 +213,15 @@ final class BEP_Settings {
 								<div class="bep-settings-card">
 									<h2><span class="dashicons dashicons-art"></span> <?php esc_html_e( 'Paleta de Colores', 'biblioteca-infant' ); ?></h2>
 									<table class="form-table">
+										<tr>
+											<th><?php esc_html_e( 'Vincular colores al tema', 'biblioteca-infant' ); ?></th>
+											<td>
+												<label>
+													<input type="checkbox" name="bep_settings[use_theme_colors]" value="1" <?php checked( $s['use_theme_colors'], 1 ); ?>>
+													<?php esc_html_e( 'Heredar automáticamente los colores de texto y títulos del tema activo de WordPress', 'biblioteca-infant' ); ?>
+												</label>
+											</td>
+										</tr>
 										<tr>
 											<th><label for="bep_color_primary"><?php esc_html_e( 'Color primario', 'biblioteca-infant' ); ?></label></th>
 											<td><input type="text" id="bep_color_primary" name="bep_settings[color_primary]" value="<?php echo esc_attr( $s['color_primary'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>

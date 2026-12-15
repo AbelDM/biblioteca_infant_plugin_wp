@@ -256,7 +256,7 @@ final class BEP_Updater {
 			'name'         => sanitize_text_field( (string) ( $data['name'] ?? 'Biblioteca INFANT' ) ),
 			'slug'         => self::PLUGIN_SLUG,
 			'version'      => sanitize_text_field( (string) $data['version'] ),
-			'author'       => wp_kses_post( (string) ( $data['author'] ?? 'INFANT' ) ),
+			'author'       => wp_kses_post( (string) ( $data['author'] ?? '<a href="https://wa.me/51994447715">Abel Daza</a>' ) ),
 			'homepage'     => esc_url_raw( (string) ( $data['homepage'] ?? 'https://github.com/AbelDM/biblioteca_infant_plugin_wp' ), array( 'http', 'https' ) ),
 			'requires'     => sanitize_text_field( (string) ( $data['requires'] ?? '6.2' ) ),
 			'tested'       => sanitize_text_field( (string) ( $data['tested'] ?? '6.7' ) ),
