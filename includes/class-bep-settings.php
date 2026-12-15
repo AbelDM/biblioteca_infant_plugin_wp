@@ -1,0 +1,786 @@
+<?php
+/**
+ * Panel de Administración: Personalización Total, Estadísticas y Exportación CSV.
+ *
+ * @package BibliotecaINFANT
+ */
+
+declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Gestiona las páginas de submenú bajo Biblioteca INFANT.
+ */
+final class BEP_Settings {
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		add_action( 'admin_menu', array( $this, 'register_submenus' ) );
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_post_bep_export_csv', array( $this, 'handle_csv_export' ) );
+	}
+
+	/**
+	 * Registra los submenús de Personalización y Estadísticas.
+	 */
+	public function register_submenus(): void {
+		add_submenu_page(
+			'edit.php?post_type=bep_publicacion',
+			__( 'Personalización Visual', 'biblioteca-infant' ),
+			__( 'Personalización', 'biblioteca-infant' ),
+			'manage_options',
+			'bep-personalizacion',
+			array( $this, 'render_customization_page' )
+		);
+
+		add_submenu_page(
+			'edit.php?post_type=bep_publicacion',
+			__( 'Estadísticas y Reportes', 'biblioteca-infant' ),
+			__( 'Estadísticas', 'biblioteca-infant' ),
+			'manage_options',
+			'bep-estadisticas',
+			array( $this, 'render_statistics_page' )
+		);
+	}
+
+	/**
+	 * Registra la opción bep_settings con su callback de sanitización.
+	 */
+	public function register_settings(): void {
+		register_setting(
+			'bep_settings_group',
+			'bep_settings',
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( $this, 'sanitize_settings' ),
+				'default'           => BEP_Plugin::get_default_settings(),
+			)
+		);
+	}
+
+	/**
+	 * Sanitiza estrictamente todos los ajustes guardados.
+	 *
+	 * @param mixed $input Datos enviados por el formulario.
+	 * @return array<string, mixed>
+	 */
+	public function sanitize_settings( mixed $input ): array {
+		$d = BEP_Plugin::get_default_settings();
+		if ( ! is_array( $input ) ) {
+			return $d;
+		}
+
+		$allowed_radii   = array( '0px', '4px', '8px', '12px', '16px', '20px' );
+		$allowed_ratios  = array( 'auto', '2/3', '3/4' );
+		$allowed_pos     = array( 'before', 'after' );
+		$allowed_fonts   = array( 'inherit', 'sans', 'serif', 'geometric' );
+		$allowed_weights = array( '600', '700', '800' );
+		$allowed_aligns  = array( 'left', 'center' );
+		$allowed_views   = array( 'grid', 'list' );
+		$allowed_pdf     = array( 'pdfjs', 'iframe' );
+
+		$pick = static fn( string $key, array $allowed ): string =>
+			isset( $input[ $key ] ) && in_array( (string) $input[ $key ], $allowed, true )
+				? (string) $input[ $key ]
+				: (string) $d[ $key ];
+
+		$int_range = static fn( string $key, int $min, int $max ): int =>
+			isset( $input[ $key ] )
+				? max( $min, min( $max, absint( $input[ $key ] ) ) )
+				: (int) $d[ $key ];
+
+		$bool = static fn( string $key ): int => ! empty( $input[ $key ] ) ? 1 : 0;
+
+		return array(
+			// Colores.
+			'color_primary'       => sanitize_hex_color( $input['color_primary'] ?? '' ) ?: $d['color_primary'],
+			'color_secondary'     => sanitize_hex_color( $input['color_secondary'] ?? '' ) ?: $d['color_secondary'],
+			'color_card_bg'       => sanitize_hex_color( $input['color_card_bg'] ?? '' ) ?: $d['color_card_bg'],
+			'color_surface_bg'    => sanitize_hex_color( $input['color_surface_bg'] ?? '' ) ?: $d['color_surface_bg'],
+			'color_sale_badge'    => sanitize_hex_color( $input['color_sale_badge'] ?? '' ) ?: $d['color_sale_badge'],
+			'color_free_badge'    => sanitize_hex_color( $input['color_free_badge'] ?? '' ) ?: $d['color_free_badge'],
+			'color_text'          => sanitize_hex_color( $input['color_text'] ?? '' ) ?: $d['color_text'],
+			'color_muted'         => sanitize_hex_color( $input['color_muted'] ?? '' ) ?: $d['color_muted'],
+			'color_title'         => sanitize_hex_color( $input['color_title'] ?? '' ) ?: $d['color_title'],
+			// Tipografía y títulos.
+			'font_family'         => $pick( 'font_family', $allowed_fonts ),
+			'card_title_size'     => $int_range( 'card_title_size', 12, 28 ),
+			'card_subtitle_size'  => $int_range( 'card_subtitle_size', 11, 22 ),
+			'single_title_size'   => $int_range( 'single_title_size', 22, 56 ),
+			'title_weight'        => $pick( 'title_weight', $allowed_weights ),
+			'title_align'         => $pick( 'title_align', $allowed_aligns ),
+			'title_lines'         => $int_range( 'title_lines', 0, 4 ),
+			// Portadas.
+			'cover_borderless'    => $bool( 'cover_borderless' ),
+			'cover_card_height'   => $int_range( 'cover_card_height', 160, 700 ),
+			'cover_card_width'    => $int_range( 'cover_card_width', 0, 600 ),
+			'cover_single_width'  => $int_range( 'cover_single_width', 220, 680 ),
+			'cover_single_height' => $int_range( 'cover_single_height', 0, 900 ),
+			'cover_ratio'         => $pick( 'cover_ratio', $allowed_ratios ),
+			'cover_hover_3d'      => $bool( 'cover_hover_3d' ),
+			// Vista de publicaciones y catálogo.
+			'default_view'        => $pick( 'default_view', $allowed_views ),
+			'default_columns'     => $int_range( 'default_columns', 2, 6 ),
+			'default_limit'       => $int_range( 'default_limit', 1, 48 ),
+			'grid_gap'            => $int_range( 'grid_gap', 10, 48 ),
+			'card_radius'         => $pick( 'card_radius', $allowed_radii ),
+			'card_padding'        => $int_range( 'card_padding', 8, 32 ),
+			'card_shadow'         => $bool( 'card_shadow' ),
+			'show_search_bar'     => $bool( 'show_search_bar' ),
+			'show_filters'        => $bool( 'show_filters' ),
+			'show_view_switcher'  => $bool( 'show_view_switcher' ),
+			'show_subtitle'       => $bool( 'show_subtitle' ),
+			'show_author'         => $bool( 'show_author' ),
+			'show_excerpt'        => $bool( 'show_excerpt' ),
+			'show_badges'         => $bool( 'show_badges' ),
+			'show_quickview'      => $bool( 'show_quickview' ),
+			'show_downloads'      => $bool( 'show_downloads' ),
+			'show_file_size'      => $bool( 'show_file_size' ),
+			'show_year'           => $bool( 'show_year' ),
+			'show_apa_citation'   => $bool( 'show_apa_citation' ),
+			'show_related'        => $bool( 'show_related' ),
+			'biblio_default_open' => $bool( 'biblio_default_open' ),
+			// Lector PDF.js.
+			'pdf_reader_mode'     => $pick( 'pdf_reader_mode', $allowed_pdf ),
+			'pdf_night_default'   => $bool( 'pdf_night_default' ),
+			'pdf_spread_default'  => $bool( 'pdf_spread_default' ),
+			// Moneda y WhatsApp.
+			'currency_symbol'     => sanitize_text_field( (string) ( $input['currency_symbol'] ?? $d['currency_symbol'] ) ),
+			'currency_position'   => $pick( 'currency_position', $allowed_pos ),
+			'whatsapp_number'     => preg_replace( '/[^0-9]/', '', (string) ( $input['whatsapp_number'] ?? '' ) ),
+			'whatsapp_message'    => sanitize_text_field( (string) ( $input['whatsapp_message'] ?? $d['whatsapp_message'] ) ),
+		);
+	}
+
+	/**
+	 * Renderiza la página de Personalización Total organizada en pestañas.
+	 */
+	public function render_customization_page(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$s = BEP_Plugin::get_settings();
+		?>
+		<div class="wrap bep-admin-page">
+			<div class="bep-admin-header">
+				<div>
+					<h1><?php esc_html_e( 'Biblioteca INFANT — Personalización Total', 'biblioteca-infant' ); ?></h1>
+					<p class="description"><?php esc_html_e( 'Controla cada detalle visual y funcional: colores, tipografía, títulos, tamaño de portadas PNG, vista de publicaciones, lector PDF.js y comercio.', 'biblioteca-infant' ); ?></p>
+				</div>
+				<div class="bep-shortcode-box">
+					<span><?php esc_html_e( 'Shortcodes disponibles:', 'biblioteca-infant' ); ?></span>
+					<code>[biblioteca_infant]</code>
+					<code>[biblioteca_editorial columnas="4" limite="12"]</code>
+				</div>
+			</div>
+
+			<?php settings_errors(); ?>
+
+			<form method="post" action="options.php" class="bep-settings-form">
+				<?php settings_fields( 'bep_settings_group' ); ?>
+
+				<div class="bep-metabox-wrapper">
+					<nav class="bep-tabs-nav" role="tablist">
+						<button type="button" class="bep-tab-btn is-active" data-tab="bep-set-colors" role="tab" aria-selected="true">
+							<span class="dashicons dashicons-art"></span>
+							<?php esc_html_e( 'Colores y Títulos', 'biblioteca-infant' ); ?>
+						</button>
+						<button type="button" class="bep-tab-btn" data-tab="bep-set-covers" role="tab" aria-selected="false">
+							<span class="dashicons dashicons-format-image"></span>
+							<?php esc_html_e( 'Portadas PNG', 'biblioteca-infant' ); ?>
+						</button>
+						<button type="button" class="bep-tab-btn" data-tab="bep-set-views" role="tab" aria-selected="false">
+							<span class="dashicons dashicons-grid-view"></span>
+							<?php esc_html_e( 'Vista de Publicaciones', 'biblioteca-infant' ); ?>
+						</button>
+						<button type="button" class="bep-tab-btn" data-tab="bep-set-reader" role="tab" aria-selected="false">
+							<span class="dashicons dashicons-book-alt"></span>
+							<?php esc_html_e( 'Lector PDF.js y Comercio', 'biblioteca-infant' ); ?>
+						</button>
+					</nav>
+
+					<div class="bep-tabs-content">
+						<!-- PESTAÑA 1: COLORES Y TÍTULOS -->
+						<div id="bep-set-colors" class="bep-tab-panel is-active" role="tabpanel">
+							<div class="bep-settings-grid">
+								<div class="bep-settings-card">
+									<h2><span class="dashicons dashicons-art"></span> <?php esc_html_e( 'Paleta de Colores', 'biblioteca-infant' ); ?></h2>
+									<table class="form-table">
+										<tr>
+											<th><label for="bep_color_primary"><?php esc_html_e( 'Color primario', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_primary" name="bep_settings[color_primary]" value="<?php echo esc_attr( $s['color_primary'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_secondary"><?php esc_html_e( 'Color secundario / acento', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_secondary" name="bep_settings[color_secondary]" value="<?php echo esc_attr( $s['color_secondary'] ); ?>" class="bep-color-picker" data-default-color="#c89b3c"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_card_bg"><?php esc_html_e( 'Fondo de tarjetas', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_card_bg" name="bep_settings[color_card_bg]" value="<?php echo esc_attr( $s['color_card_bg'] ); ?>" class="bep-color-picker" data-default-color="#ffffff"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_surface_bg"><?php esc_html_e( 'Fondo de paneles / filtros', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_surface_bg" name="bep_settings[color_surface_bg]" value="<?php echo esc_attr( $s['color_surface_bg'] ); ?>" class="bep-color-picker" data-default-color="#f8fafc"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_title"><?php esc_html_e( 'Color de títulos', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_title" name="bep_settings[color_title]" value="<?php echo esc_attr( $s['color_title'] ); ?>" class="bep-color-picker" data-default-color="#111827"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_text"><?php esc_html_e( 'Color de texto principal', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_text" name="bep_settings[color_text]" value="<?php echo esc_attr( $s['color_text'] ); ?>" class="bep-color-picker" data-default-color="#1f2937"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_muted"><?php esc_html_e( 'Color de texto secundario', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_muted" name="bep_settings[color_muted]" value="<?php echo esc_attr( $s['color_muted'] ); ?>" class="bep-color-picker" data-default-color="#64748b"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_sale_badge"><?php esc_html_e( 'Insignia de oferta', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_sale_badge" name="bep_settings[color_sale_badge]" value="<?php echo esc_attr( $s['color_sale_badge'] ); ?>" class="bep-color-picker" data-default-color="#dc2626"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_color_free_badge"><?php esc_html_e( 'Insignia de gratis', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="text" id="bep_color_free_badge" name="bep_settings[color_free_badge]" value="<?php echo esc_attr( $s['color_free_badge'] ); ?>" class="bep-color-picker" data-default-color="#0f766e"></td>
+										</tr>
+									</table>
+								</div>
+
+								<div class="bep-settings-card">
+									<h2><span class="dashicons dashicons-editor-textcolor"></span> <?php esc_html_e( 'Tipografía y Títulos', 'biblioteca-infant' ); ?></h2>
+									<table class="form-table">
+										<tr>
+											<th><label for="bep_font_family"><?php esc_html_e( 'Fuente tipográfica', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_font_family" name="bep_settings[font_family]">
+													<option value="inherit" <?php selected( $s['font_family'], 'inherit' ); ?>><?php esc_html_e( 'Heredar fuente del tema WordPress', 'biblioteca-infant' ); ?></option>
+													<option value="sans" <?php selected( $s['font_family'], 'sans' ); ?>><?php esc_html_e( 'Sans-serif moderna (sistema)', 'biblioteca-infant' ); ?></option>
+													<option value="serif" <?php selected( $s['font_family'], 'serif' ); ?>><?php esc_html_e( 'Serif editorial clásica', 'biblioteca-infant' ); ?></option>
+													<option value="geometric" <?php selected( $s['font_family'], 'geometric' ); ?>><?php esc_html_e( 'Geométrica moderna', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_card_title_size"><?php esc_html_e( 'Tamaño título en tarjetas (px)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="number" id="bep_card_title_size" name="bep_settings[card_title_size]" min="12" max="28" value="<?php echo esc_attr( (string) $s['card_title_size'] ); ?>" class="small-text"> px</td>
+										</tr>
+										<tr>
+											<th><label for="bep_card_subtitle_size"><?php esc_html_e( 'Tamaño subtítulo en tarjetas (px)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="number" id="bep_card_subtitle_size" name="bep_settings[card_subtitle_size]" min="11" max="22" value="<?php echo esc_attr( (string) $s['card_subtitle_size'] ); ?>" class="small-text"> px</td>
+										</tr>
+										<tr>
+											<th><label for="bep_single_title_size"><?php esc_html_e( 'Tamaño título individual (px)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="number" id="bep_single_title_size" name="bep_settings[single_title_size]" min="22" max="56" value="<?php echo esc_attr( (string) $s['single_title_size'] ); ?>" class="small-text"> px</td>
+										</tr>
+										<tr>
+											<th><label for="bep_title_weight"><?php esc_html_e( 'Grosor de títulos', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_title_weight" name="bep_settings[title_weight]">
+													<option value="600" <?php selected( $s['title_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['title_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+													<option value="800" <?php selected( $s['title_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_title_align"><?php esc_html_e( 'Alineación de títulos', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_title_align" name="bep_settings[title_align]">
+													<option value="left" <?php selected( $s['title_align'], 'left' ); ?>><?php esc_html_e( 'Izquierda', 'biblioteca-infant' ); ?></option>
+													<option value="center" <?php selected( $s['title_align'], 'center' ); ?>><?php esc_html_e( 'Centrado', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_title_lines"><?php esc_html_e( 'Máximo de líneas en tarjeta', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_title_lines" name="bep_settings[title_lines]">
+													<option value="0" <?php selected( (int) $s['title_lines'], 0 ); ?>><?php esc_html_e( 'Sin límite (mostrar título completo)', 'biblioteca-infant' ); ?></option>
+													<option value="2" <?php selected( (int) $s['title_lines'], 2 ); ?>><?php esc_html_e( 'Máximo 2 líneas', 'biblioteca-infant' ); ?></option>
+													<option value="3" <?php selected( (int) $s['title_lines'], 3 ); ?>><?php esc_html_e( 'Máximo 3 líneas', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+									</table>
+								</div>
+							</div>
+						</div>
+
+						<!-- PESTAÑA 2: PORTADAS PNG -->
+						<div id="bep-set-covers" class="bep-tab-panel" role="tabpanel">
+							<div class="bep-settings-card">
+								<h2><span class="dashicons dashicons-format-image"></span> <?php esc_html_e( 'Portadas Grandes PNG y Dimensiones Personalizadas', 'biblioteca-infant' ); ?></h2>
+								<table class="form-table">
+									<tr>
+										<th><?php esc_html_e( 'Modo PNG sin bordes', 'biblioteca-infant' ); ?></th>
+										<td>
+											<label>
+												<input type="checkbox" name="bep_settings[cover_borderless]" value="1" <?php checked( $s['cover_borderless'], 1 ); ?>>
+												<?php esc_html_e( 'Mostrar portadas grandes sin marco, sin fondo ni recorte (recomendado para PNG transparentes)', 'biblioteca-infant' ); ?>
+											</label>
+										</td>
+									</tr>
+									<tr>
+										<th><label for="bep_cover_card_height"><?php esc_html_e( 'Alto de portada en catálogo (px)', 'biblioteca-infant' ); ?></label></th>
+										<td>
+											<input type="number" id="bep_cover_card_height" name="bep_settings[cover_card_height]" min="160" max="700" value="<?php echo esc_attr( (string) $s['cover_card_height'] ); ?>" class="small-text"> px
+											<p class="description"><?php esc_html_e( 'Predeterminado: 340 px.', 'biblioteca-infant' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th><label for="bep_cover_card_width"><?php esc_html_e( 'Ancho máx. portada en catálogo (px)', 'biblioteca-infant' ); ?></label></th>
+										<td>
+											<input type="number" id="bep_cover_card_width" name="bep_settings[cover_card_width]" min="0" max="600" value="<?php echo esc_attr( (string) $s['cover_card_width'] ); ?>" class="small-text"> px
+											<p class="description"><?php esc_html_e( '0 = 100% del ancho de la tarjeta.', 'biblioteca-infant' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th><label for="bep_cover_single_width"><?php esc_html_e( 'Ancho portada individual (px)', 'biblioteca-infant' ); ?></label></th>
+										<td>
+											<input type="number" id="bep_cover_single_width" name="bep_settings[cover_single_width]" min="220" max="680" value="<?php echo esc_attr( (string) $s['cover_single_width'] ); ?>" class="small-text"> px
+											<p class="description"><?php esc_html_e( 'Predeterminado: 420 px. También puedes personalizarlo publicación por publicación.', 'biblioteca-infant' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th><label for="bep_cover_single_height"><?php esc_html_e( 'Alto máx. portada individual (px)', 'biblioteca-infant' ); ?></label></th>
+										<td>
+											<input type="number" id="bep_cover_single_height" name="bep_settings[cover_single_height]" min="0" max="900" value="<?php echo esc_attr( (string) $s['cover_single_height'] ); ?>" class="small-text"> px
+											<p class="description"><?php esc_html_e( '0 = automático (mantiene la proporción original del PNG).', 'biblioteca-infant' ); ?></p>
+										</td>
+									</tr>
+									<tr>
+										<th><label for="bep_cover_ratio"><?php esc_html_e( 'Proporción de portada (si desactivas sin bordes)', 'biblioteca-infant' ); ?></label></th>
+										<td>
+											<select id="bep_cover_ratio" name="bep_settings[cover_ratio]">
+												<option value="auto" <?php selected( $s['cover_ratio'], 'auto' ); ?>><?php esc_html_e( 'Automática — Ideal para PNG y trípticos', 'biblioteca-infant' ); ?></option>
+												<option value="2/3" <?php selected( $s['cover_ratio'], '2/3' ); ?>><?php esc_html_e( '2:3 — Libro estándar', 'biblioteca-infant' ); ?></option>
+												<option value="3/4" <?php selected( $s['cover_ratio'], '3/4' ); ?>><?php esc_html_e( '3:4 — Revista / Historieta / Manual', 'biblioteca-infant' ); ?></option>
+											</select>
+										</td>
+									</tr>
+									<tr>
+										<th><?php esc_html_e( 'Efecto 3D al pasar el cursor', 'biblioteca-infant' ); ?></th>
+										<td>
+											<label>
+												<input type="checkbox" name="bep_settings[cover_hover_3d]" value="1" <?php checked( $s['cover_hover_3d'], 1 ); ?>>
+												<?php esc_html_e( 'Activar inclinación 3D editorial sutil en portadas', 'biblioteca-infant' ); ?>
+											</label>
+										</td>
+									</tr>
+								</table>
+							</div>
+						</div>
+
+						<!-- PESTAÑA 3: VISTA DE PUBLICACIONES Y CATÁLOGO -->
+						<div id="bep-set-views" class="bep-tab-panel" role="tabpanel">
+							<div class="bep-settings-grid">
+								<div class="bep-settings-card">
+									<h2><span class="dashicons dashicons-grid-view"></span> <?php esc_html_e( 'Diseño y Disposición del Catálogo', 'biblioteca-infant' ); ?></h2>
+									<table class="form-table">
+										<tr>
+											<th><label for="bep_default_view"><?php esc_html_e( 'Vista predeterminada', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_default_view" name="bep_settings[default_view]">
+													<option value="grid" <?php selected( $s['default_view'], 'grid' ); ?>><?php esc_html_e( 'Cuadrícula (Grid de portadas)', 'biblioteca-infant' ); ?></option>
+													<option value="list" <?php selected( $s['default_view'], 'list' ); ?>><?php esc_html_e( 'Lista horizontal detallada', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_default_columns"><?php esc_html_e( 'Columnas por defecto', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_default_columns" name="bep_settings[default_columns]">
+													<?php foreach ( array( 2, 3, 4, 5, 6 ) as $col ) : ?>
+														<option value="<?php echo esc_attr( (string) $col ); ?>" <?php selected( (int) $s['default_columns'], $col ); ?>>
+															<?php echo esc_html( sprintf( __( '%d columnas', 'biblioteca-infant' ), $col ) ); ?>
+														</option>
+													<?php endforeach; ?>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_default_limit"><?php esc_html_e( 'Publicaciones por página', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="number" id="bep_default_limit" name="bep_settings[default_limit]" min="1" max="48" value="<?php echo esc_attr( (string) $s['default_limit'] ); ?>" class="small-text"></td>
+										</tr>
+										<tr>
+											<th><label for="bep_grid_gap"><?php esc_html_e( 'Espaciado entre tarjetas (px)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="number" id="bep_grid_gap" name="bep_settings[grid_gap]" min="10" max="48" value="<?php echo esc_attr( (string) $s['grid_gap'] ); ?>" class="small-text"> px</td>
+										</tr>
+										<tr>
+											<th><label for="bep_card_padding"><?php esc_html_e( 'Relleno interno de tarjeta (px)', 'biblioteca-infant' ); ?></label></th>
+											<td><input type="number" id="bep_card_padding" name="bep_settings[card_padding]" min="8" max="32" value="<?php echo esc_attr( (string) $s['card_padding'] ); ?>" class="small-text"> px</td>
+										</tr>
+										<tr>
+											<th><label for="bep_card_radius"><?php esc_html_e( 'Radio de borde', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_card_radius" name="bep_settings[card_radius]">
+													<option value="0px" <?php selected( $s['card_radius'], '0px' ); ?>><?php esc_html_e( 'Recto (0px)', 'biblioteca-infant' ); ?></option>
+													<option value="4px" <?php selected( $s['card_radius'], '4px' ); ?>><?php esc_html_e( 'Sutil (4px)', 'biblioteca-infant' ); ?></option>
+													<option value="8px" <?php selected( $s['card_radius'], '8px' ); ?>><?php esc_html_e( 'Editorial clásico (8px)', 'biblioteca-infant' ); ?></option>
+													<option value="12px" <?php selected( $s['card_radius'], '12px' ); ?>><?php esc_html_e( 'Suave (12px)', 'biblioteca-infant' ); ?></option>
+													<option value="16px" <?php selected( $s['card_radius'], '16px' ); ?>><?php esc_html_e( 'Redondeado moderno (16px)', 'biblioteca-infant' ); ?></option>
+													<option value="20px" <?php selected( $s['card_radius'], '20px' ); ?>><?php esc_html_e( 'Muy redondeado (20px)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Sombra de tarjetas', 'biblioteca-infant' ); ?></th>
+											<td>
+												<label>
+													<input type="checkbox" name="bep_settings[card_shadow]" value="1" <?php checked( $s['card_shadow'], 1 ); ?>>
+													<?php esc_html_e( 'Aplicar sombra suave editorial', 'biblioteca-infant' ); ?>
+												</label>
+											</td>
+										</tr>
+									</table>
+								</div>
+
+								<div class="bep-settings-card">
+									<h2><span class="dashicons dashicons-visibility"></span> <?php esc_html_e( 'Elementos Visibles', 'biblioteca-infant' ); ?></h2>
+									<fieldset class="bep-checkbox-stack">
+										<label><input type="checkbox" name="bep_settings[show_search_bar]" value="1" <?php checked( $s['show_search_bar'], 1 ); ?>> <?php esc_html_e( 'Mostrar barra de búsqueda instantánea', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_filters]" value="1" <?php checked( $s['show_filters'], 1 ); ?>> <?php esc_html_e( 'Mostrar selectores de filtros (Tipo, Colección, Año, Modalidad, Orden)', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_view_switcher]" value="1" <?php checked( $s['show_view_switcher'], 1 ); ?>> <?php esc_html_e( 'Mostrar alternador Cuadrícula / Lista', 'biblioteca-infant' ); ?></label>
+										<hr class="bep-divider" style="margin:6px 0;">
+										<label><input type="checkbox" name="bep_settings[show_subtitle]" value="1" <?php checked( $s['show_subtitle'], 1 ); ?>> <?php esc_html_e( 'Mostrar subtítulo en tarjetas', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_author]" value="1" <?php checked( $s['show_author'], 1 ); ?>> <?php esc_html_e( 'Mostrar autor(es) en tarjetas', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_excerpt]" value="1" <?php checked( $s['show_excerpt'], 1 ); ?>> <?php esc_html_e( 'Mostrar extracto / sinopsis breve en tarjetas', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_badges]" value="1" <?php checked( $s['show_badges'], 1 ); ?>> <?php esc_html_e( 'Mostrar insignias (Nuevo, Gratis, Oferta, Audiolibro)', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_quickview]" value="1" <?php checked( $s['show_quickview'], 1 ); ?>> <?php esc_html_e( 'Mostrar botón "Vista rápida" sobre la portada', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_downloads]" value="1" <?php checked( $s['show_downloads'], 1 ); ?>> <?php esc_html_e( 'Mostrar contador de descargas', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_file_size]" value="1" <?php checked( $s['show_file_size'], 1 ); ?>> <?php esc_html_e( 'Mostrar peso y formato del archivo', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_year]" value="1" <?php checked( $s['show_year'], 1 ); ?>> <?php esc_html_e( 'Mostrar año de publicación', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_apa_citation]" value="1" <?php checked( $s['show_apa_citation'], 1 ); ?>> <?php esc_html_e( 'Mostrar botón "Citar esta publicación (APA)"', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[show_related]" value="1" <?php checked( $s['show_related'], 1 ); ?>> <?php esc_html_e( 'Mostrar sección "Publicaciones relacionadas" en vista individual', 'biblioteca-infant' ); ?></label>
+										<label><input type="checkbox" name="bep_settings[biblio_default_open]" value="1" <?php checked( $s['biblio_default_open'], 1 ); ?>> <?php esc_html_e( 'Abrir la Ficha Bibliográfica desplegada por defecto', 'biblioteca-infant' ); ?></label>
+									</fieldset>
+								</div>
+							</div>
+						</div>
+
+						<!-- PESTAÑA 4: LECTOR PDF.JS Y COMERCIO -->
+						<div id="bep-set-reader" class="bep-tab-panel" role="tabpanel">
+							<div class="bep-settings-grid">
+								<div class="bep-settings-card">
+									<h2><span class="dashicons dashicons-book-alt"></span> <?php esc_html_e( 'Lector PDF Avanzado (PDF.js Local)', 'biblioteca-infant' ); ?></h2>
+									<table class="form-table">
+										<tr>
+											<th><label for="bep_pdf_reader_mode"><?php esc_html_e( 'Motor de lectura PDF', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_pdf_reader_mode" name="bep_settings[pdf_reader_mode]">
+													<option value="pdfjs" <?php selected( $s['pdf_reader_mode'], 'pdfjs' ); ?>><?php esc_html_e( 'PDF.js Local (Modo libro, Modo noche, Búsqueda y Pantalla completa)', 'biblioteca-infant' ); ?></option>
+													<option value="iframe" <?php selected( $s['pdf_reader_mode'], 'iframe' ); ?>><?php esc_html_e( 'Visor nativo del navegador (iframe)', 'biblioteca-infant' ); ?></option>
+												</select>
+												<p class="description"><?php esc_html_e( 'PDF.js se ejecuta 100% en local desde el plugin, garantizando lectura fluida en iOS, Android y escritorio.', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Opciones iniciales del lector', 'biblioteca-infant' ); ?></th>
+											<td>
+												<fieldset class="bep-checkbox-stack">
+													<label>
+														<input type="checkbox" name="bep_settings[pdf_night_default]" value="1" <?php checked( $s['pdf_night_default'], 1 ); ?>>
+														<?php esc_html_e( 'Iniciar en Modo Noche (lectura oscura descansada)', 'biblioteca-infant' ); ?>
+													</label>
+													<label>
+														<input type="checkbox" name="bep_settings[pdf_spread_default]" value="1" <?php checked( $s['pdf_spread_default'], 1 ); ?>>
+														<?php esc_html_e( 'Iniciar en Vista Doble Página (tipo libro abierto / flipbook en escritorio)', 'biblioteca-infant' ); ?>
+													</label>
+												</fieldset>
+											</td>
+										</tr>
+									</table>
+								</div>
+
+								<div class="bep-settings-card">
+									<h2><span class="dashicons dashicons-money-alt"></span> <?php esc_html_e( 'Moneda y Compras Rápidas', 'biblioteca-infant' ); ?></h2>
+									<table class="form-table">
+										<tr>
+											<th><label for="bep_currency_symbol"><?php esc_html_e( 'Símbolo de moneda', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_currency_symbol" name="bep_settings[currency_symbol]" value="<?php echo esc_attr( $s['currency_symbol'] ); ?>" class="small-text" placeholder="S/">
+												<p class="description"><?php esc_html_e( 'Ejemplos: S/, $, €, MX$, COP$', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_currency_position"><?php esc_html_e( 'Posición del símbolo', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<select id="bep_currency_position" name="bep_settings[currency_position]">
+													<option value="before" <?php selected( $s['currency_position'], 'before' ); ?>><?php esc_html_e( 'Antes del precio (S/ 45.00)', 'biblioteca-infant' ); ?></option>
+													<option value="after" <?php selected( $s['currency_position'], 'after' ); ?>><?php esc_html_e( 'Después del precio (45.00 €)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_whatsapp_number"><?php esc_html_e( 'WhatsApp predeterminado', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_whatsapp_number" name="bep_settings[whatsapp_number]" value="<?php echo esc_attr( $s['whatsapp_number'] ); ?>" class="regular-text" placeholder="51999999999">
+												<p class="description"><?php esc_html_e( 'Código de país + número sin espacios ni signos (ej. 51987654321).', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_whatsapp_message"><?php esc_html_e( 'Plantilla de mensaje WhatsApp', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_whatsapp_message" name="bep_settings[whatsapp_message]" value="<?php echo esc_attr( $s['whatsapp_message'] ); ?>" class="large-text">
+												<p class="description"><?php esc_html_e( 'Usa {titulo} para insertar automáticamente el nombre de la publicación.', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
+									</table>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<?php submit_button( __( 'Guardar personalización', 'biblioteca-infant' ) ); ?>
+			</form>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renderiza la página de Estadísticas y Exportación CSV.
+	 */
+	public function render_statistics_page(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$posts = get_posts(
+			array(
+				'post_type'      => 'bep_publicacion',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+			)
+		);
+
+		$total_publications = count( $posts );
+		$total_downloads    = 0;
+		$total_views        = 0;
+		$total_buy_clicks   = 0;
+		$rows               = array();
+
+		foreach ( $posts as $p ) {
+			$data              = BEP_Plugin::get_publication_data( $p->ID );
+			$total_downloads  += (int) $data['downloads'];
+			$total_views      += (int) $data['views'];
+			$total_buy_clicks += (int) $data['buy_clicks'];
+			$rows[]            = $data;
+		}
+
+		usort(
+			$rows,
+			static function ( array $a, array $b ): int {
+				$score_a = (int) $a['downloads'] + (int) $a['buy_clicks'];
+				$score_b = (int) $b['downloads'] + (int) $b['buy_clicks'];
+				if ( $score_b !== $score_a ) {
+					return $score_b <=> $score_a;
+				}
+				return (int) $b['views'] <=> (int) $a['views'];
+			}
+		);
+
+		$export_url = wp_nonce_url(
+			admin_url( 'admin-post.php?action=bep_export_csv' ),
+			'bep_export_csv_action',
+			'bep_export_nonce'
+		);
+		?>
+		<div class="wrap bep-admin-page">
+			<div class="bep-admin-header">
+				<div>
+					<h1><?php esc_html_e( 'Biblioteca INFANT — Estadísticas', 'biblioteca-infant' ); ?></h1>
+					<p class="description"><?php esc_html_e( 'Resumen de rendimiento del catálogo editorial de INFANT: descargas gratuitas, clics en compra y vistas.', 'biblioteca-infant' ); ?></p>
+				</div>
+				<div>
+					<a href="<?php echo esc_url( $export_url ); ?>" class="button button-primary button-hero">
+						<span class="dashicons dashicons-media-spreadsheet" style="vertical-align:middle;margin-right:6px;"></span>
+						<?php esc_html_e( 'Exportar reporte a CSV', 'biblioteca-infant' ); ?>
+					</a>
+				</div>
+			</div>
+
+			<div class="bep-kpi-grid">
+				<div class="bep-kpi-card">
+					<span class="bep-kpi-label"><?php esc_html_e( 'Publicaciones activas', 'biblioteca-infant' ); ?></span>
+					<strong class="bep-kpi-value"><?php echo esc_html( number_format_i18n( $total_publications ) ); ?></strong>
+				</div>
+				<div class="bep-kpi-card">
+					<span class="bep-kpi-label"><?php esc_html_e( 'Descargas gratuitas', 'biblioteca-infant' ); ?></span>
+					<strong class="bep-kpi-value"><?php echo esc_html( number_format_i18n( $total_downloads ) ); ?></strong>
+				</div>
+				<div class="bep-kpi-card">
+					<span class="bep-kpi-label"><?php esc_html_e( 'Clics en compra', 'biblioteca-infant' ); ?></span>
+					<strong class="bep-kpi-value"><?php echo esc_html( number_format_i18n( $total_buy_clicks ) ); ?></strong>
+				</div>
+				<div class="bep-kpi-card">
+					<span class="bep-kpi-label"><?php esc_html_e( 'Vistas / Lecturas totales', 'biblioteca-infant' ); ?></span>
+					<strong class="bep-kpi-value"><?php echo esc_html( number_format_i18n( $total_views ) ); ?></strong>
+				</div>
+			</div>
+
+			<div class="bep-settings-card" style="margin-top:20px;">
+				<h2><?php esc_html_e( 'Publicaciones más descargadas y vistas', 'biblioteca-infant' ); ?></h2>
+				<?php if ( empty( $rows ) ) : ?>
+					<p><?php esc_html_e( 'Aún no hay publicaciones registradas.', 'biblioteca-infant' ); ?></p>
+				<?php else : ?>
+					<table class="wp-list-table widefat fixed striped">
+						<thead>
+							<tr>
+								<th style="width:26%;"><?php esc_html_e( 'Título', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Tipo', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Versión', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Modalidad', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Precio', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Clics compra', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Vistas', 'biblioteca-infant' ); ?></th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ( $rows as $row ) : ?>
+								<?php $tipos_str = implode( ', ', wp_list_pluck( $row['tipos'], 'name' ) ); ?>
+								<tr>
+									<td>
+										<strong><a href="<?php echo esc_url( get_edit_post_link( $row['id'] ) ?: '#' ); ?>"><?php echo esc_html( $row['title'] ); ?></a></strong>
+										<?php if ( '' !== $row['author'] ) : ?>
+											<br><small style="color:#64748b;"><?php echo esc_html( $row['author'] ); ?></small>
+										<?php endif; ?>
+									</td>
+									<td><?php echo esc_html( $tipos_str ?: '—' ); ?></td>
+									<td><?php echo esc_html( $row['version'] ); ?></td>
+									<td>
+										<?php if ( 'paid' === $row['modality'] ) : ?>
+											<span class="bep-admin-badge bep-admin-badge--paid"><?php esc_html_e( 'De pago', 'biblioteca-infant' ); ?></span>
+										<?php else : ?>
+											<span class="bep-admin-badge bep-admin-badge--free"><?php esc_html_e( 'Gratuito', 'biblioteca-infant' ); ?></span>
+										<?php endif; ?>
+									</td>
+									<td><?php echo esc_html( 'paid' === $row['modality'] ? ( $row['effective_price_fmt'] ?: '—' ) : __( 'Gratis', 'biblioteca-infant' ) ); ?></td>
+									<td><strong><?php echo esc_html( number_format_i18n( $row['downloads'] ) ); ?></strong></td>
+									<td><strong><?php echo esc_html( number_format_i18n( $row['buy_clicks'] ) ); ?></strong></td>
+									<td><?php echo esc_html( number_format_i18n( $row['views'] ) ); ?></td>
+								</tr>
+							<?php endforeach; ?>
+						</tbody>
+					</table>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Genera y descarga el reporte CSV codificado en UTF-8 con BOM para Excel.
+	 */
+	public function handle_csv_export(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'No tienes permisos para exportar este reporte.', 'biblioteca-infant' ), 403 );
+		}
+
+		if ( ! isset( $_GET['bep_export_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['bep_export_nonce'] ) ), 'bep_export_csv_action' ) ) {
+			wp_die( esc_html__( 'Enlace de exportación caducado o inválido.', 'biblioteca-infant' ), 403 );
+		}
+
+		$posts = get_posts(
+			array(
+				'post_type'      => 'bep_publicacion',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+			)
+		);
+
+		$filename = 'reporte-biblioteca-infant-' . gmdate( 'Y-m-d-His' ) . '.csv';
+
+		nocache_headers();
+		header( 'Content-Type: text/csv; charset=UTF-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'X-Content-Type-Options: nosniff' );
+		header( 'Pragma: no-cache' );
+		header( 'Expires: 0' );
+
+		$output = fopen( 'php://output', 'w' );
+		if ( false === $output ) {
+			exit;
+		}
+
+		fwrite( $output, "\xEF\xBB\xBF" );
+
+		fputcsv(
+			$output,
+			array(
+				'ID',
+				'Título',
+				'Subtítulo',
+				'Autor',
+				'Co-autor',
+				'Tipo',
+				'Colección',
+				'Editor',
+				'Año',
+				'País',
+				'Idioma',
+				'Versión',
+				'Modalidad',
+				'Precio',
+				'Descargas',
+				'Clics en Compra',
+				'Vistas',
+			)
+		);
+
+		foreach ( $posts as $p ) {
+			$data      = BEP_Plugin::get_publication_data( $p->ID );
+			$tipos     = implode( ', ', wp_list_pluck( $data['tipos'], 'name' ) );
+			$coleccion = implode( ', ', wp_list_pluck( $data['colecciones'], 'name' ) );
+			$modalidad = 'paid' === $data['modality'] ? 'De pago' : 'Gratuito';
+			$precio    = 'paid' === $data['modality'] ? $data['effective_price_fmt'] : 'Gratis';
+
+			fputcsv(
+				$output,
+				array(
+					$data['id'],
+					self::escape_csv_cell( (string) $data['title'] ),
+					self::escape_csv_cell( (string) $data['subtitle'] ),
+					self::escape_csv_cell( (string) $data['author'] ),
+					self::escape_csv_cell( (string) $data['coauthor'] ),
+					self::escape_csv_cell( $tipos ),
+					self::escape_csv_cell( $coleccion ),
+					self::escape_csv_cell( (string) $data['publisher'] ),
+					self::escape_csv_cell( (string) $data['year'] ),
+					self::escape_csv_cell( (string) $data['country'] ),
+					self::escape_csv_cell( (string) $data['language'] ),
+					self::escape_csv_cell( (string) $data['version'] ),
+					$modalidad,
+					self::escape_csv_cell( (string) $precio ),
+					(int) $data['downloads'],
+					(int) $data['buy_clicks'],
+					(int) $data['views'],
+				)
+			);
+		}
+
+		fclose( $output );
+		exit;
+	}
+
+	/**
+	 * Previene inyección de fórmulas (CSV Injection) en Microsoft Excel / LibreOffice.
+	 */
+	private static function escape_csv_cell( string $value ): string {
+		$trimmed = ltrim( $value );
+		if ( '' !== $trimmed && in_array( $trimmed[0], array( '=', '+', '-', '@', "\t", "\r" ), true ) ) {
+			return "'" . $value;
+		}
+		return $value;
+	}
+}

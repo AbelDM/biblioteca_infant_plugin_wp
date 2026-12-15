@@ -1,0 +1,364 @@
+/* ==========================================================================
+   Biblioteca INFANT — Estilos del Panel de Administración
+   ========================================================================== */
+
+.bep-metabox-wrapper {
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	overflow: hidden;
+	background: #ffffff;
+}
+
+.bep-subtitle-bar {
+	padding: 14px 20px;
+	background: #f8fafc;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.bep-tabs-nav {
+	display: flex;
+	flex-wrap: wrap;
+	background: #f6f7f7;
+	border-bottom: 1px solid #dcdcde;
+}
+
+.bep-tab-btn {
+	border: 0;
+	background: transparent;
+	padding: 12px 16px;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: #50575e;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	border-bottom: 2px solid transparent;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bep-tab-btn:hover {
+	background: #ffffff;
+	color: #1d2327;
+}
+
+.bep-tab-btn.is-active {
+	background: #ffffff;
+	color: #1e3a5f;
+	border-bottom-color: #1e3a5f;
+}
+
+.bep-tabs-content {
+	padding: 20px;
+}
+
+.bep-tab-panel {
+	display: none;
+}
+
+.bep-tab-panel.is-active {
+	display: block;
+}
+
+.bep-field-group {
+	margin-bottom: 16px;
+}
+
+.bep-label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 6px;
+	color: #1d2327;
+}
+
+.bep-divider {
+	border: 0;
+	border-top: 1px solid #e2e8f0;
+	margin: 20px 0;
+}
+
+.bep-grid-2 {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.bep-grid-3 {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+/* Media controls */
+.bep-media-control {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #f8fafc;
+}
+
+.bep-media-preview {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+
+.bep-file-size-pill {
+	background: #1e3a5f;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 2px 8px;
+	border-radius: 999px;
+}
+
+.bep-muted {
+	color: #64748b;
+	font-style: italic;
+}
+
+.bep-media-actions {
+	display: flex;
+	gap: 8px;
+}
+
+/* Galería ordenable */
+.bep-gallery-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	min-height: 20px;
+}
+
+.bep-gallery-item {
+	position: relative;
+	width: 92px;
+	height: 118px;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	overflow: hidden;
+	cursor: move;
+	background: #f1f5f9;
+}
+
+.bep-gallery-item img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.bep-gallery-remove {
+	position: absolute;
+	top: 4px;
+	right: 4px;
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	border: 0;
+	background: rgba(220, 38, 38, 0.9);
+	color: #ffffff;
+	font-size: 15px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+/* Radio pills y cajas condicionales */
+.bep-radio-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.bep-radio-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 16px;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	background: #f8fafc;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.bep-conditional-box {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	padding: 16px 18px;
+	margin-top: 14px;
+}
+
+.bep-conditional-box h4 {
+	margin: 0 0 14px;
+	color: #1e3a5f;
+}
+
+.bep-discount-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: #dc2626;
+	color: #ffffff;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+/* Tarjetas de estadísticas en metabox */
+.bep-stats-cards {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.bep-stat-card {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 16px;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	background: #f8fafc;
+}
+
+.bep-stat-card .dashicons {
+	font-size: 28px;
+	width: 28px;
+	height: 28px;
+	color: #1e3a5f;
+}
+
+.bep-stat-card strong {
+	display: block;
+	font-size: 22px;
+	line-height: 1.1;
+}
+
+.bep-stat-card span {
+	font-size: 12.5px;
+	color: #64748b;
+}
+
+/* Badges de columnas */
+.bep-admin-badge {
+	display: inline-block;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 600;
+}
+
+.bep-admin-badge--free {
+	background: #ccfbf1;
+	color: #0f766e;
+}
+
+.bep-admin-badge--paid {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+/* Páginas de Personalización y Estadísticas */
+.bep-admin-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 16px;
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	padding: 20px 24px;
+	margin: 16px 0 20px;
+}
+
+.bep-admin-header h1 {
+	margin: 0 0 6px;
+	padding: 0;
+}
+
+.bep-shortcode-box {
+	background: #f8fafc;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	padding: 10px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-size: 12px;
+}
+
+.bep-settings-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.bep-settings-card {
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	padding: 20px 24px;
+}
+
+.bep-settings-card h2 {
+	margin-top: 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 16px;
+	border-bottom: 1px solid #e2e8f0;
+	padding-bottom: 10px;
+}
+
+.bep-checkbox-stack {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.bep-kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.bep-kpi-card {
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.bep-kpi-label {
+	font-size: 13px;
+	color: #64748b;
+	font-weight: 600;
+}
+
+.bep-kpi-value {
+	font-size: 30px;
+	color: #1e3a5f;
+	line-height: 1.1;
+}
+
+@media (max-width: 960px) {
+	.bep-settings-grid,
+	.bep-grid-2,
+	.bep-grid-3,
+	.bep-stats-cards,
+	.bep-kpi-grid {
+		grid-template-columns: 1fr;
+	}
+}

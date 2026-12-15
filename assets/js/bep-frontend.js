@@ -1,0 +1,941 @@
+/**
+ * Biblioteca INFANT — JavaScript Frontend (ES6+ sin dependencias externas)
+ */
+(() => {
+	'use strict';
+
+	if (typeof window.bepData === 'undefined') {
+		return;
+	}
+
+	const { ajaxUrl, nonce, pdfWorkerUrl, settings, i18n } = window.bepData;
+
+	const escapeHtml = (str) => {
+		const div = document.createElement('div');
+		div.textContent = str ?? '';
+		return div.innerHTML;
+	};
+
+	const formatTime = (seconds) => {
+		if (!Number.isFinite(seconds) || seconds < 0) {
+			return '00:00';
+		}
+		const mins = Math.floor(seconds / 60);
+		const secs = Math.floor(seconds % 60);
+		return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+	};
+
+	const postAjax = async (action, payload = {}) => {
+		const formData = new FormData();
+		formData.append('action', action);
+		formData.append('nonce', nonce);
+		Object.entries(payload).forEach(([key, val]) => {
+			formData.append(key, val ?? '');
+		});
+
+		const response = await fetch(ajaxUrl, {
+			method: 'POST',
+			credentials: 'same-origin',
+			body: formData,
+		});
+		return response.json();
+	};
+
+	/* ======================================================================
+	   1. Catálogo AJAX (búsqueda en tiempo real, filtros, vista y paginación)
+	   ====================================================================== */
+	const initCatalogs = () => {
+		document.querySelectorAll('.bep-catalog').forEach((catalog) => {
+			const searchInput = catalog.querySelector('.bep-search-input');
+			const filterSelects = catalog.querySelectorAll('.bep-filter-select');
+			const viewButtons = catalog.querySelectorAll('.bep-view-btn');
+			const resetBtn = catalog.querySelector('.bep-reset-filters');
+			const gridEl = catalog.querySelector('.bep-grid');
+			const paginationEl = catalog.querySelector('.bep-pagination');
+			const countEl = catalog.querySelector('.bep-results-count');
+
+			let debounceTimer = null;
+			let currentPage = 1;
+
+			const getState = () => {
+				const state = {
+					search: searchInput ? searchInput.value.trim() : '',
+					tipo: '',
+					coleccion: '',
+					year: '',
+					modalidad: '',
+					orderby: 'recent',
+					page: currentPage,
+					limite: catalog.dataset.limit || '12',
+					columnas: catalog.dataset.columns || '4',
+					view: catalog.dataset.view || 'grid',
+				};
+				filterSelects.forEach((sel) => {
+					state[sel.dataset.filter] = sel.value;
+				});
+				return state;
+			};
+
+			const toggleResetButton = (state) => {
+				if (!resetBtn) return;
+				const hasFilters = Boolean(
+					state.search || state.tipo || state.coleccion || state.year || state.modalidad || state.orderby !== 'recent'
+				);
+				resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
+			};
+
+			const fetchCatalog = async (page = 1) => {
+				currentPage = page;
+				const state = getState();
+				toggleResetButton(state);
+				gridEl.classList.add('is-loading');
+
+				try {
+					const result = await postAjax('bep_filter_publications', state);
+					if (result && result.success) {
+						gridEl.innerHTML = result.data.html;
+						paginationEl.innerHTML = result.data.pagination;
+						if (countEl) {
+							const total = Number(result.data.total || 0);
+							countEl.innerHTML = `<strong>${total}</strong> ${total === 1 ? 'publicación encontrada' : 'publicaciones encontradas'}`;
+						}
+					}
+				} catch {
+					gridEl.innerHTML = `<div class="bep-empty-state"><p>${escapeHtml(i18n.errorGeneric)}</p></div>`;
+				} finally {
+					gridEl.classList.remove('is-loading');
+				}
+			};
+
+			if (searchInput) {
+				searchInput.addEventListener('input', () => {
+					clearTimeout(debounceTimer);
+					debounceTimer = setTimeout(() => fetchCatalog(1), 320);
+				});
+			}
+
+			filterSelects.forEach((sel) => {
+				sel.addEventListener('change', () => fetchCatalog(1));
+			});
+
+			viewButtons.forEach((btn) => {
+				btn.addEventListener('click', () => {
+					const view = btn.dataset.view === 'list' ? 'list' : 'grid';
+					catalog.dataset.view = view;
+					viewButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+					gridEl.classList.toggle('bep-view-list', view === 'list');
+					gridEl.classList.toggle('bep-view-grid', view === 'grid');
+				});
+			});
+
+			if (resetBtn) {
+				resetBtn.addEventListener('click', () => {
+					if (searchInput) searchInput.value = '';
+					filterSelects.forEach((sel) => {
+						sel.value = sel.dataset.filter === 'orderby' ? 'recent' : '';
+					});
+					fetchCatalog(1);
+				});
+			}
+
+			paginationEl.addEventListener('click', (event) => {
+				const btn = event.target.closest('.bep-page-btn');
+				if (!btn) return;
+				const nextPage = parseInt(btn.dataset.page || '1', 10);
+				fetchCatalog(nextPage);
+				catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			});
+		});
+	};
+
+	/* ======================================================================
+	   2. Reproductor de Audio HTML5 Personalizado (1x-2x, barra, ±15s)
+	   ====================================================================== */
+	const initAudioPlayer = (container) => {
+		if (!container || container.dataset.bepAudioInit === '1') {
+			return;
+		}
+		container.dataset.bepAudioInit = '1';
+
+		const audio = container.querySelector('audio');
+		const playBtn = container.querySelector('[data-toggle-play]');
+		const range = container.querySelector('.bep-audio-range');
+		const timeCurrent = container.querySelector('.bep-time-current');
+		const timeTotal = container.querySelector('.bep-time-total');
+		const speedBtns = container.querySelectorAll('.bep-speed-btn');
+		const skipBtns = container.querySelectorAll('[data-skip]');
+
+		if (!audio || !playBtn) return;
+
+		const updatePlayIcon = () => {
+			playBtn.innerHTML = audio.paused ? '&#9654;' : '&#10074;&#10074;';
+			playBtn.setAttribute('aria-label', audio.paused ? i18n.play : i18n.pause);
+		};
+
+		playBtn.addEventListener('click', () => {
+			if (audio.paused) {
+				audio.play().catch(() => {});
+			} else {
+				audio.pause();
+			}
+			updatePlayIcon();
+		});
+
+		audio.addEventListener('play', updatePlayIcon);
+		audio.addEventListener('pause', updatePlayIcon);
+		audio.addEventListener('ended', updatePlayIcon);
+
+		audio.addEventListener('loadedmetadata', () => {
+			if (timeTotal) timeTotal.textContent = formatTime(audio.duration);
+		});
+
+		audio.addEventListener('timeupdate', () => {
+			if (timeCurrent) timeCurrent.textContent = formatTime(audio.currentTime);
+			if (range && Number.isFinite(audio.duration) && audio.duration > 0) {
+				range.value = String((audio.currentTime / audio.duration) * 100);
+			}
+		});
+
+		if (range) {
+			range.addEventListener('input', () => {
+				if (Number.isFinite(audio.duration) && audio.duration > 0) {
+					audio.currentTime = (parseFloat(range.value) / 100) * audio.duration;
+				}
+			});
+		}
+
+		speedBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const rate = parseFloat(btn.dataset.speed || '1');
+				audio.playbackRate = rate;
+				speedBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+			});
+		});
+
+		skipBtns.forEach((btn) => {
+			btn.addEventListener('click', () => {
+				const delta = parseFloat(btn.dataset.skip || '0');
+				const target = Math.max(0, Math.min(audio.duration || Infinity, audio.currentTime + delta));
+				audio.currentTime = target;
+			});
+		});
+	};
+
+	const buildAudioPlayerHtml = (audioUrl) => `
+		<div class="bep-audio-player" data-bep-audio-player>
+			<div class="bep-audio-header">
+				<span class="bep-audio-title">Audiolibro integrado</span>
+				<div class="bep-audio-speeds">
+					<button type="button" class="bep-speed-btn is-active" data-speed="1">1x</button>
+					<button type="button" class="bep-speed-btn" data-speed="1.25">1.25x</button>
+					<button type="button" class="bep-speed-btn" data-speed="1.5">1.5x</button>
+					<button type="button" class="bep-speed-btn" data-speed="2">2x</button>
+				</div>
+			</div>
+			<div class="bep-audio-controls">
+				<button type="button" class="bep-audio-btn" data-skip="-15">-15s</button>
+				<button type="button" class="bep-audio-play" data-toggle-play aria-label="${escapeHtml(i18n.play)}">&#9654;</button>
+				<button type="button" class="bep-audio-btn" data-skip="15">+15s</button>
+				<div class="bep-audio-progress-wrap">
+					<input type="range" class="bep-audio-range" min="0" max="100" value="0" step="0.1">
+					<div class="bep-audio-times">
+						<span class="bep-time-current">00:00</span>
+						<span class="bep-time-total">00:00</span>
+					</div>
+				</div>
+			</div>
+			<audio preload="metadata" src="${escapeHtml(audioUrl)}"></audio>
+		</div>
+	`;
+
+	/* ======================================================================
+	   3. Visor de Galería de Páginas / Viñetas (flechas y zoom)
+	   ====================================================================== */
+	const initGalleryReader = (container) => {
+		if (!container || container.dataset.bepGalleryInit === '1') {
+			return;
+		}
+		container.dataset.bepGalleryInit = '1';
+
+		let images = [];
+		try {
+			images = JSON.parse(container.dataset.images || '[]');
+		} catch {
+			images = [];
+		}
+		if (!images.length) return;
+
+		const imgEl = container.querySelector('[data-gallery-img]');
+		const counterEl = container.querySelector('[data-gallery-counter]');
+		const prevBtn = container.querySelector('[data-gallery-prev]');
+		const nextBtn = container.querySelector('[data-gallery-next]');
+		const zoomInBtn = container.querySelector('[data-gallery-zoom-in]');
+		const zoomOutBtn = container.querySelector('[data-gallery-zoom-out]');
+		const zoomResetBtn = container.querySelector('[data-gallery-zoom-reset]');
+
+		let index = 0;
+		let scale = 1;
+
+		const renderPage = () => {
+			const current = images[index];
+			if (imgEl && current) {
+				imgEl.src = current.full;
+				imgEl.alt = current.alt || '';
+				imgEl.style.transform = `scale(${scale})`;
+			}
+			if (counterEl) {
+				counterEl.textContent = `${index + 1} / ${images.length}`;
+			}
+			if (zoomResetBtn) {
+				zoomResetBtn.textContent = `${Math.round(scale * 100)}%`;
+			}
+		};
+
+		if (prevBtn) {
+			prevBtn.addEventListener('click', () => {
+				index = (index - 1 + images.length) % images.length;
+				renderPage();
+			});
+		}
+		if (nextBtn) {
+			nextBtn.addEventListener('click', () => {
+				index = (index + 1) % images.length;
+				renderPage();
+			});
+		}
+		if (zoomInBtn) {
+			zoomInBtn.addEventListener('click', () => {
+				scale = Math.min(2.5, +(scale + 0.25).toFixed(2));
+				renderPage();
+			});
+		}
+		if (zoomOutBtn) {
+			zoomOutBtn.addEventListener('click', () => {
+				scale = Math.max(0.75, +(scale - 0.25).toFixed(2));
+				renderPage();
+			});
+		}
+		if (zoomResetBtn) {
+			zoomResetBtn.addEventListener('click', () => {
+				scale = 1;
+				renderPage();
+			});
+		}
+	};
+
+	/* ======================================================================
+	   3B. Lector PDF.js Local (Modo Libro, Modo Noche, Búsqueda, Fullscreen)
+	   ====================================================================== */
+	const buildPdfJsMarkup = (pdfUrl) => {
+		const isNight = Boolean(settings && Number(settings.pdf_night_default) === 1);
+		const isSpread = Boolean(settings && Number(settings.pdf_spread_default) === 1);
+		return `
+			<div class="bep-pdfjs-reader ${isNight ? 'is-night' : ''}" data-bep-pdfjs data-pdf-url="${escapeHtml(pdfUrl)}" data-spread="${isSpread ? '1' : '0'}">
+				<div class="bep-pdfjs-toolbar">
+					<div class="bep-pdfjs-group">
+						<button type="button" class="bep-pdfjs-btn" data-pdf-prev>&laquo;</button>
+						<span class="bep-pdfjs-page-info">
+							<input type="number" class="bep-pdfjs-page-input" data-pdf-page-input min="1" value="1">
+							<span>/ <strong data-pdf-total>1</strong></span>
+						</span>
+						<button type="button" class="bep-pdfjs-btn" data-pdf-next>&raquo;</button>
+					</div>
+					<div class="bep-pdfjs-group bep-pdfjs-search-group">
+						<input type="search" class="bep-pdfjs-search-input" data-pdf-search-input placeholder="Buscar en el PDF...">
+						<button type="button" class="bep-pdfjs-btn" data-pdf-search-btn>Buscar</button>
+						<span class="bep-pdfjs-search-status" data-pdf-search-status></span>
+					</div>
+					<div class="bep-pdfjs-group">
+						<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-out>-</button>
+						<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-reset>100%</button>
+						<button type="button" class="bep-pdfjs-btn" data-pdf-zoom-in>+</button>
+						<button type="button" class="bep-pdfjs-btn ${isSpread ? 'is-active' : ''}" data-pdf-spread>Libro</button>
+						<button type="button" class="bep-pdfjs-btn ${isNight ? 'is-active' : ''}" data-pdf-night>Noche</button>
+						<button type="button" class="bep-pdfjs-btn" data-pdf-fullscreen>&#x26F6;</button>
+					</div>
+				</div>
+				<div class="bep-pdfjs-stage" data-pdf-stage>
+					<div class="bep-pdfjs-status" data-pdf-status>${escapeHtml(i18n.pdfLoading || 'Cargando PDF...')}</div>
+					<div class="bep-pdfjs-pages" data-pdf-pages></div>
+				</div>
+			</div>
+		`;
+	};
+
+	const initPdfJsReader = (container) => {
+		if (!container || container.dataset.bepPdfInit === '1') {
+			return;
+		}
+		container.dataset.bepPdfInit = '1';
+
+		const pdfUrl = container.dataset.pdfUrl;
+		if (!pdfUrl || typeof window.pdfjsLib === 'undefined') {
+			return;
+		}
+
+		if (pdfWorkerUrl && window.pdfjsLib.GlobalWorkerOptions) {
+			window.pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+		}
+
+		const statusEl = container.querySelector('[data-pdf-status]');
+		const pagesEl = container.querySelector('[data-pdf-pages]');
+		const pageInput = container.querySelector('[data-pdf-page-input]');
+		const totalEl = container.querySelector('[data-pdf-total]');
+		const prevBtn = container.querySelector('[data-pdf-prev]');
+		const nextBtn = container.querySelector('[data-pdf-next]');
+		const zoomInBtn = container.querySelector('[data-pdf-zoom-in]');
+		const zoomOutBtn = container.querySelector('[data-pdf-zoom-out]');
+		const zoomResetBtn = container.querySelector('[data-pdf-zoom-reset]');
+		const spreadBtn = container.querySelector('[data-pdf-spread]');
+		const nightBtn = container.querySelector('[data-pdf-night]');
+		const fsBtn = container.querySelector('[data-pdf-fullscreen]');
+		const searchInput = container.querySelector('[data-pdf-search-input]');
+		const searchBtn = container.querySelector('[data-pdf-search-btn]');
+		const searchStatus = container.querySelector('[data-pdf-search-status]');
+
+		let pdfDoc = null;
+		let currentPage = 1;
+		let zoom = 1.15;
+		let spreadMode = container.dataset.spread === '1' && window.innerWidth >= 900;
+		let rendering = false;
+		let searchMatches = [];
+		let searchMatchIdx = 0;
+
+		if (spreadMode) {
+			container.classList.add('is-spread');
+		}
+
+		const renderSingleCanvas = async (pageNum) => {
+			const page = await pdfDoc.getPage(pageNum);
+			const viewport = page.getViewport({ scale: zoom });
+			const canvas = document.createElement('canvas');
+			const ctx = canvas.getContext('2d');
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			canvas.width = Math.floor(viewport.width * dpr);
+			canvas.height = Math.floor(viewport.height * dpr);
+			canvas.style.width = `${Math.floor(viewport.width)}px`;
+			ctx.scale(dpr, dpr);
+			await page.render({ canvasContext: ctx, viewport }).promise;
+			return canvas;
+		};
+
+		const renderView = async () => {
+			if (!pdfDoc || rendering) return;
+			rendering = true;
+			pagesEl.innerHTML = '';
+
+			try {
+				const pagesToRender = [currentPage];
+				if (spreadMode && currentPage + 1 <= pdfDoc.numPages) {
+					pagesToRender.push(currentPage + 1);
+				}
+
+				for (const pNum of pagesToRender) {
+					const canvas = await renderSingleCanvas(pNum);
+					pagesEl.appendChild(canvas);
+				}
+
+				if (pageInput) pageInput.value = String(currentPage);
+				if (zoomResetBtn) zoomResetBtn.textContent = `${Math.round((zoom / 1.15) * 100)}%`;
+			} finally {
+				rendering = false;
+			}
+		};
+
+		const step = () => (spreadMode ? 2 : 1);
+
+		if (prevBtn) {
+			prevBtn.addEventListener('click', () => {
+				if (!pdfDoc) return;
+				currentPage = Math.max(1, currentPage - step());
+				renderView();
+			});
+		}
+
+		if (nextBtn) {
+			nextBtn.addEventListener('click', () => {
+				if (!pdfDoc) return;
+				currentPage = Math.min(pdfDoc.numPages, currentPage + step());
+				renderView();
+			});
+		}
+
+		if (pageInput) {
+			pageInput.addEventListener('change', () => {
+				if (!pdfDoc) return;
+				const target = Math.max(1, Math.min(pdfDoc.numPages, parseInt(pageInput.value || '1', 10)));
+				currentPage = target;
+				renderView();
+			});
+		}
+
+		if (zoomInBtn) {
+			zoomInBtn.addEventListener('click', () => {
+				zoom = Math.min(2.6, +(zoom + 0.2).toFixed(2));
+				renderView();
+			});
+		}
+
+		if (zoomOutBtn) {
+			zoomOutBtn.addEventListener('click', () => {
+				zoom = Math.max(0.6, +(zoom - 0.2).toFixed(2));
+				renderView();
+			});
+		}
+
+		if (zoomResetBtn) {
+			zoomResetBtn.addEventListener('click', () => {
+				zoom = 1.15;
+				renderView();
+			});
+		}
+
+		if (spreadBtn) {
+			spreadBtn.addEventListener('click', () => {
+				spreadMode = !spreadMode;
+				spreadBtn.classList.toggle('is-active', spreadMode);
+				container.classList.toggle('is-spread', spreadMode);
+				renderView();
+			});
+		}
+
+		if (nightBtn) {
+			nightBtn.addEventListener('click', () => {
+				const night = container.classList.toggle('is-night');
+				nightBtn.classList.toggle('is-active', night);
+			});
+		}
+
+		if (fsBtn) {
+			fsBtn.addEventListener('click', () => {
+				if (document.fullscreenElement === container) {
+					document.exitFullscreen?.();
+				} else {
+					container.requestFullscreen?.();
+				}
+			});
+		}
+
+		const runPdfSearch = async () => {
+			if (!pdfDoc || !searchInput) return;
+			const query = searchInput.value.trim().toLowerCase();
+			if (!query) {
+				if (searchStatus) searchStatus.textContent = '';
+				searchMatches = [];
+				return;
+			}
+
+			// Si es la misma consulta, salta a la siguiente coincidencia.
+			if (searchMatches.length && searchInput.dataset.lastQuery === query) {
+				searchMatchIdx = (searchMatchIdx + 1) % searchMatches.length;
+				currentPage = searchMatches[searchMatchIdx];
+				if (searchStatus) searchStatus.textContent = `${searchMatchIdx + 1}/${searchMatches.length} (pág. ${currentPage})`;
+				renderView();
+				return;
+			}
+
+			if (searchStatus) searchStatus.textContent = '...';
+			searchMatches = [];
+			searchMatchIdx = 0;
+			searchInput.dataset.lastQuery = query;
+
+			for (let p = 1; p <= pdfDoc.numPages; p += 1) {
+				const page = await pdfDoc.getPage(p);
+				const textContent = await page.getTextContent();
+				const fullText = textContent.items.map((item) => item.str || '').join(' ').toLowerCase();
+				if (fullText.includes(query)) {
+					searchMatches.push(p);
+				}
+			}
+
+			if (searchMatches.length) {
+				currentPage = searchMatches[0];
+				if (searchStatus) searchStatus.textContent = `1/${searchMatches.length} (pág. ${currentPage})`;
+				renderView();
+			} else if (searchStatus) {
+				searchStatus.textContent = i18n.pdfSearchEmpty || 'Sin coincidencias';
+			}
+		};
+
+		if (searchBtn) searchBtn.addEventListener('click', runPdfSearch);
+		if (searchInput) {
+			searchInput.addEventListener('keydown', (e) => {
+				if (e.key === 'Enter') {
+					e.preventDefault();
+					runPdfSearch();
+				}
+			});
+		}
+
+		window.pdfjsLib
+			.getDocument({ url: pdfUrl, withCredentials: true })
+			.promise.then((doc) => {
+				pdfDoc = doc;
+				if (statusEl) statusEl.style.display = 'none';
+				if (totalEl) totalEl.textContent = String(doc.numPages);
+				if (pageInput) pageInput.max = String(doc.numPages);
+				renderView();
+			})
+			.catch(() => {
+				if (statusEl) statusEl.textContent = i18n.pdfError || 'No se pudo cargar el PDF.';
+			});
+	};
+
+	/* ======================================================================
+	   4. Validación de Contraseña vía AJAX (en Modal y Página Individual)
+	   ====================================================================== */
+	const bindPasswordForms = (root = document) => {
+		root.querySelectorAll('.bep-password-form').forEach((form) => {
+			if (form.dataset.bepBound === '1') return;
+			form.dataset.bepBound = '1';
+
+			form.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				const box = form.closest('[data-bep-password-box]');
+				const feedback = box.querySelector('.bep-password-feedback');
+				const unlockedSlot = box.querySelector('.bep-unlocked-actions');
+				const input = form.querySelector('input[name="password"]');
+				const password = input ? input.value.trim() : '';
+				const postId = form.dataset.postId;
+
+				if (!password) {
+					feedback.textContent = i18n.passwordRequired;
+					feedback.className = 'bep-password-feedback is-error';
+					return;
+				}
+
+				feedback.textContent = '...';
+				feedback.className = 'bep-password-feedback';
+
+				try {
+					const result = await postAjax('bep_verify_password', { post_id: postId, password });
+					if (!result || !result.success) {
+						feedback.textContent = (result && result.data && result.data.message) || i18n.passwordInvalid;
+						feedback.className = 'bep-password-feedback is-error';
+						return;
+					}
+
+					feedback.textContent = i18n.passwordUnlocked;
+					feedback.className = 'bep-password-feedback is-success';
+					form.style.display = 'none';
+
+					let buttonsHtml = '';
+					if (result.data.download_url) {
+						buttonsHtml += `<a href="${escapeHtml(result.data.download_url)}" class="bep-btn bep-btn--primary">${escapeHtml(i18n.downloadNow)}</a>`;
+					}
+					if (result.data.pdf_view_url) {
+						buttonsHtml += `<a href="${escapeHtml(result.data.pdf_view_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--outline">Abrir PDF</a>`;
+					}
+					unlockedSlot.innerHTML = buttonsHtml;
+					unlockedSlot.style.display = 'flex';
+
+					if (result.data.audio_url) {
+						const audioSlot = root.querySelector('[data-bep-audio-slot]') || document.querySelector('[data-bep-audio-slot]');
+						if (audioSlot) {
+							audioSlot.innerHTML = buildAudioPlayerHtml(result.data.audio_url);
+							initAudioPlayer(audioSlot.querySelector('[data-bep-audio-player]'));
+						}
+					}
+				} catch {
+					feedback.textContent = i18n.errorGeneric;
+					feedback.className = 'bep-password-feedback is-error';
+				}
+			});
+		});
+	};
+
+	/* ======================================================================
+	   5. Modal de Vista Rápida, Ficha Bibliográfica, Lector y Reproductor
+	   ====================================================================== */
+	const modal = document.getElementById('bep-modal');
+	const modalBody = document.getElementById('bep-modal-body');
+
+	const closeModal = () => {
+		if (!modal) return;
+		modal.querySelectorAll('audio').forEach((a) => a.pause());
+		modal.classList.remove('is-open');
+		modal.setAttribute('aria-hidden', 'true');
+		document.body.style.overflow = '';
+	};
+
+	const buildBiblioRows = (d) => {
+		const rows = [
+			['Autor', d.author],
+			['Co-autor', d.coauthor],
+			['Tipo', (d.tipos || []).join(', ')],
+			['Editor', d.publisher],
+			['Año', d.year],
+			['Páginas', d.pages_duration],
+			['País', d.country],
+			['Idioma', d.language],
+			['Tamaño', d.dimensions],
+			['Peso', d.physical_weight || d.file_size],
+			['Edición', d.edition],
+			['Diseño', d.design],
+			['Ilustración', d.illustration],
+			['Versión', d.version],
+			['Impresión / Imprenta', d.printing],
+			['ISBN / Código', d.isbn],
+		].filter(([, val]) => val && String(val).trim() !== '');
+
+		return rows
+			.map(([label, val]) => `<div class="bep-specs-row"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(val)}</dd></div>`)
+			.join('');
+	};
+
+	const renderModalContent = (d, focusPassword = false) => {
+		const hasGallery = Array.isArray(d.gallery) && d.gallery.length > 0;
+		const hasPdf = Boolean(d.pdf_view_url);
+		const hasReader = hasGallery || hasPdf;
+		const biblioRowsHtml = buildBiblioRows(d);
+
+		let actionBlock = '';
+		if (d.modality === 'paid') {
+			const oldPrice = d.discount_percent > 0 ? `<span class="bep-price-old">${escapeHtml(d.price_regular_fmt)}</span>` : '';
+			const buyBtn = d.buy_url
+				? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--primary bep-track-buy" data-post-id="${d.id}">${escapeHtml(d.buy_text)}</a>`
+				: '';
+			actionBlock = `
+				<div class="bep-access-box">
+					<div class="bep-price-block bep-price-block--lg">
+						${oldPrice}
+						<span class="bep-price-current">${escapeHtml(d.effective_price_fmt || 'Consultar')}</span>
+					</div>
+					<div class="bep-action-row">
+						${buyBtn}
+						<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline">Ver ficha completa</a>
+					</div>
+				</div>
+			`;
+		} else if (d.password_protected) {
+			actionBlock = `
+				<div class="bep-password-box" data-bep-password-box data-post-id="${d.id}">
+					<p class="bep-password-notice">Esta publicación está protegida con contraseña. Ingrésala para descargar o escuchar el audio.</p>
+					<form class="bep-password-form" data-post-id="${d.id}">
+						<input type="password" name="password" class="bep-input" placeholder="Contraseña..." required>
+						<button type="submit" class="bep-btn bep-btn--primary">Desbloquear</button>
+					</form>
+					<div class="bep-password-feedback" aria-live="polite"></div>
+					<div class="bep-unlocked-actions" style="display:none;"></div>
+				</div>
+			`;
+		} else {
+			const dlBtn = d.download_url
+				? `<a href="${escapeHtml(d.download_url)}" class="bep-btn bep-btn--primary">${escapeHtml(i18n.downloadNow)} ${d.file_size ? `(${escapeHtml(d.file_ext)} ${escapeHtml(d.file_size)})` : ''}</a>`
+				: '';
+			actionBlock = `
+				<div class="bep-action-row" style="margin-bottom:14px;">
+					${dlBtn}
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline">Ver página completa</a>
+				</div>
+			`;
+		}
+
+		let readerHtml = '';
+		if (hasGallery) {
+			readerHtml = `
+				<div class="bep-gallery-reader" data-bep-gallery-reader data-images='${escapeHtml(JSON.stringify(d.gallery))}'>
+					<div class="bep-reader-toolbar">
+						<div class="bep-reader-nav">
+							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-prev>&laquo; Anterior</button>
+							<span class="bep-reader-counter" data-gallery-counter>1 / ${d.gallery.length}</span>
+							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-next>Siguiente &raquo;</button>
+						</div>
+						<div class="bep-reader-zoom">
+							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-zoom-out>-</button>
+							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-zoom-reset>100%</button>
+							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-zoom-in>+</button>
+						</div>
+					</div>
+					<div class="bep-reader-stage">
+						<img src="${escapeHtml(d.gallery[0].full)}" alt="${escapeHtml(d.title)}" data-gallery-img>
+					</div>
+				</div>
+			`;
+		} else if (hasPdf) {
+			if (settings && settings.pdf_reader_mode === 'iframe') {
+				readerHtml = `
+					<div class="bep-pdf-frame-wrap">
+						<iframe src="${escapeHtml(d.pdf_view_url)}#toolbar=1&navpanes=0" title="${escapeHtml(d.title)}"></iframe>
+					</div>
+				`;
+			} else {
+				readerHtml = buildPdfJsMarkup(d.pdf_view_url);
+			}
+		}
+
+		const audioSection = d.audio_url
+			? buildAudioPlayerHtml(d.audio_url)
+			: d.has_audio && d.password_protected
+				? '<div data-bep-audio-slot></div>'
+				: '';
+
+		const additionalSection = d.additional_info && d.additional_info.trim() !== ''
+			? `<div class="bep-additional-info-box"><h3>Información adicional</h3><div class="bep-prose">${d.additional_info}</div></div>`
+			: '';
+
+		const apaSection = settings && settings.show_apa_citation
+			? `
+				<div class="bep-cite-box" style="margin-top:14px;">
+					<p class="bep-cite-text">${escapeHtml(d.apa_citation)}</p>
+					<button type="button" class="bep-btn bep-btn--sm bep-btn--outline bep-copy-cite" data-cite="${escapeHtml(d.apa_citation)}">${escapeHtml(i18n.copyCite)}</button>
+				</div>
+			`
+			: '';
+
+		modalBody.innerHTML = `
+			<div class="bep-modal-tabs">
+				<button type="button" class="bep-modal-tab is-active" data-modal-pane="info">Detalles y Descarga</button>
+				${biblioRowsHtml ? '<button type="button" class="bep-modal-tab" data-modal-pane="biblio">Ficha Bibliográfica</button>' : ''}
+				${hasReader ? '<button type="button" class="bep-modal-tab" data-modal-pane="reader">Leer en línea</button>' : ''}
+			</div>
+
+			<div class="bep-modal-pane is-active" data-pane="info">
+				<div class="bep-modal-layout">
+					<div class="bep-modal-cover">
+						${d.cover_url ? `<img src="${escapeHtml(d.cover_url)}" alt="${escapeHtml(d.title)}">` : `<div class="bep-cover-placeholder"><span>${escapeHtml(d.title)}</span></div>`}
+					</div>
+					<div class="bep-modal-info">
+						<div class="bep-single-tags">
+							${(d.tipos || []).map((t) => `<span class="bep-pill-type">${escapeHtml(t)}</span>`).join('')}
+							${(d.colecciones || []).map((c) => `<span class="bep-pill-collection">${escapeHtml(c)}</span>`).join('')}
+							${d.version ? `<span class="bep-pill-version">${escapeHtml(d.version)}</span>` : ''}
+						</div>
+						<h2 id="bep-modal-title" class="bep-modal-title">${escapeHtml(d.title)}</h2>
+						${d.subtitle ? `<p class="bep-modal-subtitle">${escapeHtml(d.subtitle)}</p>` : ''}
+						${d.author ? `<p class="bep-card-author" style="margin-bottom:14px;">${escapeHtml(d.author)}${d.coauthor ? ` · ${escapeHtml(d.coauthor)}` : ''}${d.year ? ` · ${escapeHtml(d.year)}` : ''}</p>` : ''}
+						${actionBlock}
+						${audioSection}
+						<div class="bep-prose">${d.content || `<p>${escapeHtml(d.excerpt)}</p>`}</div>
+						${additionalSection}
+						${apaSection}
+					</div>
+				</div>
+			</div>
+
+			${biblioRowsHtml ? `<div class="bep-modal-pane" data-pane="biblio"><dl class="bep-specs-list" style="border:1px solid var(--bep-border);border-radius:var(--bep-radius);">${biblioRowsHtml}</dl></div>` : ''}
+			${hasReader ? `<div class="bep-modal-pane" data-pane="reader">${readerHtml}</div>` : ''}
+		`;
+
+		modalBody.querySelectorAll('.bep-modal-tab').forEach((tab) => {
+			tab.addEventListener('click', () => {
+				const target = tab.dataset.modalPane;
+				modalBody.querySelectorAll('.bep-modal-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+				modalBody.querySelectorAll('.bep-modal-pane').forEach((p) => p.classList.toggle('is-active', p.dataset.pane === target));
+				if (target === 'reader') {
+					modalBody.querySelectorAll('[data-bep-pdfjs]').forEach(initPdfJsReader);
+				}
+			});
+		});
+
+		modalBody.querySelectorAll('[data-bep-audio-player]').forEach(initAudioPlayer);
+		modalBody.querySelectorAll('[data-bep-gallery-reader]').forEach(initGalleryReader);
+		bindPasswordForms(modalBody);
+
+		if (focusPassword) {
+			const pwInput = modalBody.querySelector('input[name="password"]');
+			if (pwInput) pwInput.focus();
+		}
+	};
+
+	const openQuickView = async (postId, focusPassword = false) => {
+		if (!modal || !modalBody) return;
+		modal.classList.add('is-open');
+		modal.setAttribute('aria-hidden', 'false');
+		document.body.style.overflow = 'hidden';
+		modalBody.innerHTML = '<div class="bep-loader"><span></span></div>';
+
+		try {
+			const result = await postAjax('bep_get_publication_modal', { post_id: postId });
+			if (result && result.success) {
+				renderModalContent(result.data, focusPassword);
+			} else {
+				modalBody.innerHTML = `<p>${escapeHtml(i18n.errorGeneric)}</p>`;
+			}
+		} catch {
+			modalBody.innerHTML = `<p>${escapeHtml(i18n.errorGeneric)}</p>`;
+		}
+	};
+
+	/* ======================================================================
+	   6. Eventos globales (Modal, Copiar APA, Compartir, Tracking)
+	   ====================================================================== */
+	document.addEventListener('click', (event) => {
+		const quickTrigger = event.target.closest('.bep-quickview-trigger');
+		if (quickTrigger) {
+			event.preventDefault();
+			openQuickView(quickTrigger.dataset.postId, quickTrigger.dataset.focusPassword === '1');
+			return;
+		}
+
+		if (event.target.closest('[data-bep-close]')) {
+			closeModal();
+			return;
+		}
+
+		const buyBtn = event.target.closest('.bep-track-buy');
+		if (buyBtn && buyBtn.dataset.postId) {
+			postAjax('bep_track_event', { post_id: buyBtn.dataset.postId, event: 'buy_click' }).catch(() => {});
+			return;
+		}
+
+		const toggleCite = event.target.closest('.bep-toggle-cite');
+		if (toggleCite) {
+			const box = toggleCite.parentElement.querySelector('.bep-cite-box');
+			if (box) {
+				box.style.display = box.style.display === 'none' ? 'block' : 'none';
+			}
+			return;
+		}
+
+		const copyCite = event.target.closest('.bep-copy-cite');
+		if (copyCite) {
+			const text = copyCite.dataset.cite || '';
+			navigator.clipboard?.writeText(text).then(() => {
+				const prev = copyCite.textContent;
+				copyCite.textContent = i18n.copied;
+				setTimeout(() => {
+					copyCite.textContent = prev;
+				}, 2000);
+			});
+			return;
+		}
+
+		const copyLink = event.target.closest('.bep-copy-link');
+		if (copyLink) {
+			const url = copyLink.dataset.url || window.location.href;
+			navigator.clipboard?.writeText(url).then(() => {
+				const prev = copyLink.textContent;
+				copyLink.textContent = i18n.copied;
+				setTimeout(() => {
+					copyLink.textContent = prev;
+				}, 2000);
+			});
+		}
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (event.key === 'Escape' && modal && modal.classList.contains('is-open')) {
+			closeModal();
+		}
+	});
+
+	/* ======================================================================
+	   7. Inicialización al cargar el DOM
+	   ====================================================================== */
+	document.addEventListener('DOMContentLoaded', () => {
+		initCatalogs();
+		document.querySelectorAll('[data-bep-audio-player]').forEach(initAudioPlayer);
+		document.querySelectorAll('[data-bep-gallery-reader]').forEach(initGalleryReader);
+		document.querySelectorAll('[data-bep-pdfjs]').forEach(initPdfJsReader);
+		bindPasswordForms(document);
+
+		const singleWrap = document.querySelector('[data-bep-single-id]');
+		if (singleWrap && singleWrap.dataset.bepSingleId) {
+			postAjax('bep_track_event', {
+				post_id: singleWrap.dataset.bepSingleId,
+				event: 'view',
+			}).catch(() => {});
+		}
+	});
+})();

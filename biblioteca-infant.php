@@ -1,0 +1,771 @@
+<?php
+/**
+ * Plugin Name:       Biblioteca INFANT
+ * Plugin URI:        https://infant.org.pe
+ * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local (modo libro, modo noche, búsqueda y pantalla completa), reproductor de audio integrado, ficha bibliográfica completa, personalización total, seguridad endurecida y reportes CSV.
+ * Version:           2.1.0
+ * Requires at least: 6.2
+ * Requires PHP:      8.2
+ * Author:            INFANT — Arquitectura Editorial WordPress
+ * License:           GPL v2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Text Domain:       biblioteca-infant
+ * Domain Path:       /languages
+ */
+
+declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'BEP_VERSION', '2.1.0' );
+define( 'BEP_PLUGIN_FILE', __FILE__ );
+define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
+define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'BEP_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+
+require_once BEP_PLUGIN_DIR . 'includes/class-bep-post-types.php';
+require_once BEP_PLUGIN_DIR . 'includes/class-bep-metaboxes.php';
+require_once BEP_PLUGIN_DIR . 'includes/class-bep-settings.php';
+require_once BEP_PLUGIN_DIR . 'includes/class-bep-ajax.php';
+require_once BEP_PLUGIN_DIR . 'includes/class-bep-shortcode.php';
+
+/**
+ * Clase principal del plugin Biblioteca INFANT.
+ */
+final class BEP_Plugin {
+
+	/**
+	 * Instancia única (Singleton).
+	 */
+	private static ?self $instance = null;
+
+	/**
+	 * Submódulos del plugin.
+	 */
+	public BEP_Post_Types $post_types;
+	public BEP_Metaboxes $metaboxes;
+	public BEP_Settings $settings;
+	public BEP_Ajax $ajax;
+	public BEP_Shortcode $shortcode;
+
+	/**
+	 * Extensiones permitidas para descarga y audio (lista blanca estricta).
+	 */
+	public const ALLOWED_FILE_EXTENSIONS  = array( 'pdf', 'epub', 'zip' );
+	public const ALLOWED_AUDIO_EXTENSIONS = array( 'mp3', 'm4a', 'ogg', 'wav' );
+
+	/**
+	 * Obtiene la instancia única del plugin.
+	 */
+	public static function instance(): self {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Constructor privado.
+	 */
+	private function __construct() {
+		$this->post_types = new BEP_Post_Types();
+		$this->metaboxes  = new BEP_Metaboxes();
+		$this->settings   = new BEP_Settings();
+		$this->ajax       = new BEP_Ajax();
+		$this->shortcode  = new BEP_Shortcode();
+
+		$this->register_hooks();
+	}
+
+	/**
+	 * Registra los hooks globales del plugin.
+	 */
+	private function register_hooks(): void {
+		add_action( 'init', array( $this, 'load_textdomain' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'register_frontend_assets' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
+		add_action( 'wp_head', array( $this, 'output_custom_css_variables' ), 20 );
+		add_filter( 'single_template', array( $this, 'load_single_template' ) );
+	}
+
+	/**
+	 * Carga el dominio de traducción.
+	 */
+	public function load_textdomain(): void {
+		load_plugin_textdomain(
+			'biblioteca-infant',
+			false,
+			dirname( BEP_PLUGIN_BASENAME ) . '/languages'
+		);
+	}
+
+	/**
+	 * Registra los estilos y scripts del frontend (incluyendo PDF.js local).
+	 */
+	public function register_frontend_assets(): void {
+		wp_register_style(
+			'bep-frontend',
+			BEP_PLUGIN_URL . 'assets/css/bep-frontend.css',
+			array(),
+			BEP_VERSION
+		);
+
+		wp_register_script(
+			'bep-pdfjs',
+			BEP_PLUGIN_URL . 'assets/vendor/pdfjs/pdf.min.js',
+			array(),
+			'3.11.174',
+			true
+		);
+
+		wp_register_script(
+			'bep-frontend',
+			BEP_PLUGIN_URL . 'assets/js/bep-frontend.js',
+			array( 'bep-pdfjs' ),
+			BEP_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'bep-frontend',
+			'bepData',
+			array(
+				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+				'nonce'        => wp_create_nonce( 'bep_frontend_nonce' ),
+				'pdfWorkerUrl' => BEP_PLUGIN_URL . 'assets/vendor/pdfjs/pdf.worker.min.js',
+				'settings'     => self::get_settings(),
+				'i18n'         => array(
+					'loading'          => __( 'Cargando publicaciones...', 'biblioteca-infant' ),
+					'noResults'        => __( 'No se encontraron publicaciones con los filtros seleccionados.', 'biblioteca-infant' ),
+					'errorGeneric'     => __( 'Ocurrió un error al procesar la solicitud. Intenta nuevamente.', 'biblioteca-infant' ),
+					'passwordRequired' => __( 'Ingresa la contraseña para continuar.', 'biblioteca-infant' ),
+					'passwordInvalid'  => __( 'La contraseña ingresada es incorrecta.', 'biblioteca-infant' ),
+					'passwordUnlocked' => __( 'Acceso concedido. Preparando archivo...', 'biblioteca-infant' ),
+					'copied'           => __( '¡Copiado al portapapeles!', 'biblioteca-infant' ),
+					'copyCite'         => __( 'Copiar cita APA', 'biblioteca-infant' ),
+					'downloadNow'      => __( 'Descargar archivo', 'biblioteca-infant' ),
+					'play'             => __( 'Reproducir', 'biblioteca-infant' ),
+					'pause'            => __( 'Pausar', 'biblioteca-infant' ),
+					'close'            => __( 'Cerrar', 'biblioteca-infant' ),
+					'pdfLoading'       => __( 'Cargando documento PDF...', 'biblioteca-infant' ),
+					'pdfError'         => __( 'No se pudo cargar el documento PDF.', 'biblioteca-infant' ),
+					'pdfSearchEmpty'   => __( 'Sin coincidencias en el PDF.', 'biblioteca-infant' ),
+					'pdfSearchFound'   => __( 'Coincidencias encontradas en %d página(s).', 'biblioteca-infant' ),
+				),
+			)
+		);
+
+		if ( is_singular( 'bep_publicacion' ) ) {
+			wp_enqueue_style( 'bep-frontend' );
+			wp_enqueue_script( 'bep-pdfjs' );
+			wp_enqueue_script( 'bep-frontend' );
+		}
+	}
+
+	/**
+	 * Encola los estilos y scripts del panel de administración.
+	 */
+	public function enqueue_admin_assets( string $hook ): void {
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return;
+		}
+
+		$is_bep_post = ( 'bep_publicacion' === $screen->post_type );
+		$is_bep_page = str_contains( $hook, 'bep-personalizacion' ) || str_contains( $hook, 'bep-estadisticas' );
+
+		if ( ! $is_bep_post && ! $is_bep_page ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'bep-admin',
+			BEP_PLUGIN_URL . 'assets/css/bep-admin.css',
+			array(),
+			BEP_VERSION
+		);
+
+		if ( $is_bep_post && in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			wp_enqueue_media();
+			wp_enqueue_script( 'jquery-ui-sortable' );
+		}
+
+		if ( str_contains( $hook, 'bep-personalizacion' ) ) {
+			wp_enqueue_style( 'wp-color-picker' );
+			wp_enqueue_script( 'wp-color-picker' );
+		}
+
+		wp_enqueue_script(
+			'bep-admin',
+			BEP_PLUGIN_URL . 'assets/js/bep-admin.js',
+			array( 'jquery', 'jquery-ui-sortable', 'wp-color-picker' ),
+			BEP_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'bep-admin',
+			'bepAdminData',
+			array(
+				'i18n' => array(
+					'selectFileTitle'    => __( 'Seleccionar archivo descargable (PDF, EPUB, ZIP)', 'biblioteca-infant' ),
+					'selectFileButton'   => __( 'Usar este archivo', 'biblioteca-infant' ),
+					'selectAudioTitle'   => __( 'Seleccionar archivo de audio (MP3, M4A, OGG)', 'biblioteca-infant' ),
+					'selectAudioButton'  => __( 'Usar este audio', 'biblioteca-infant' ),
+					'selectGalleryTitle' => __( 'Seleccionar páginas o viñetas', 'biblioteca-infant' ),
+					'selectGalleryBtn'   => __( 'Añadir a la galería', 'biblioteca-infant' ),
+					'remove'             => __( 'Quitar', 'biblioteca-infant' ),
+					'noFile'             => __( 'Ningún archivo seleccionado.', 'biblioteca-infant' ),
+				),
+			)
+		);
+	}
+
+	/**
+	 * Inyecta todas las variables CSS personalizadas en el <head>.
+	 */
+	public function output_custom_css_variables(): void {
+		$s = self::get_settings();
+
+		$shadow_value = ! empty( $s['card_shadow'] )
+			? '0 10px 30px -10px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06)'
+			: 'none';
+
+		$cover_ratio = match ( $s['cover_ratio'] ) {
+			'3/4'  => '3 / 4',
+			'2/3'  => '2 / 3',
+			default => 'auto',
+		};
+
+		$font_stack = match ( $s['font_family'] ) {
+			'serif'     => 'Georgia, "Times New Roman", Times, serif',
+			'geometric' => '"Poppins", "Montserrat", "Segoe UI", system-ui, sans-serif',
+			'sans'      => '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+			default     => 'inherit',
+		};
+
+		$cover_card_height   = max( 160, min( 700, absint( $s['cover_card_height'] ) ) );
+		$cover_card_width    = max( 0, min( 600, absint( $s['cover_card_width'] ) ) );
+		$cover_card_w_css    = $cover_card_width > 0 ? $cover_card_width . 'px' : '100%';
+		$cover_single_width  = max( 220, min( 680, absint( $s['cover_single_width'] ) ) );
+		$cover_single_height = max( 0, min( 900, absint( $s['cover_single_height'] ) ) );
+		$single_height_css   = $cover_single_height > 0 ? $cover_single_height . 'px' : 'auto';
+
+		$card_title_size    = max( 12, min( 28, absint( $s['card_title_size'] ) ) );
+		$card_subtitle_size = max( 11, min( 22, absint( $s['card_subtitle_size'] ) ) );
+		$single_title_size  = max( 22, min( 56, absint( $s['single_title_size'] ) ) );
+		$grid_gap           = max( 10, min( 48, absint( $s['grid_gap'] ) ) );
+		$card_padding       = max( 8, min( 32, absint( $s['card_padding'] ) ) );
+
+		$css = sprintf(
+			':root{--bep-primary:%1$s;--bep-secondary:%2$s;--bep-card-bg:%3$s;--bep-surface:%4$s;--bep-sale-badge:%5$s;--bep-free-badge:%6$s;--bep-text:%7$s;--bep-muted:%8$s;--bep-title-color:%9$s;--bep-font:%10$s;--bep-card-title-size:%11$dpx;--bep-card-subtitle-size:%12$dpx;--bep-single-title-size:%13$dpx;--bep-title-weight:%14$s;--bep-title-align:%15$s;--bep-radius:%16$s;--bep-shadow:%17$s;--bep-grid-gap:%18$dpx;--bep-card-padding:%19$dpx;--bep-cover-ratio:%20$s;--bep-cover-card-height:%21$dpx;--bep-cover-card-width:%22$s;--bep-cover-single-width:%23$dpx;--bep-cover-single-height:%24$s;}',
+			sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f',
+			sanitize_hex_color( $s['color_secondary'] ) ?: '#c89b3c',
+			sanitize_hex_color( $s['color_card_bg'] ) ?: '#ffffff',
+			sanitize_hex_color( $s['color_surface_bg'] ) ?: '#f8fafc',
+			sanitize_hex_color( $s['color_sale_badge'] ) ?: '#dc2626',
+			sanitize_hex_color( $s['color_free_badge'] ) ?: '#0f766e',
+			sanitize_hex_color( $s['color_text'] ) ?: '#1f2937',
+			sanitize_hex_color( $s['color_muted'] ) ?: '#64748b',
+			sanitize_hex_color( $s['color_title'] ) ?: '#111827',
+			$font_stack,
+			$card_title_size,
+			$card_subtitle_size,
+			$single_title_size,
+			esc_attr( (string) $s['title_weight'] ),
+			esc_attr( (string) $s['title_align'] ),
+			esc_attr( (string) $s['card_radius'] ),
+			$shadow_value,
+			$grid_gap,
+			$card_padding,
+			$cover_ratio,
+			$cover_card_height,
+			esc_attr( $cover_card_w_css ),
+			$cover_single_width,
+			esc_attr( $single_height_css )
+		);
+
+		if ( empty( $s['cover_hover_3d'] ) ) {
+			$css .= '.bep-card:hover .bep-cover-img{transform:scale(1.02);}';
+		}
+
+		$title_lines = absint( $s['title_lines'] );
+		if ( $title_lines > 0 ) {
+			$css .= sprintf(
+				'.bep-card-title a{display:-webkit-box;-webkit-line-clamp:%d;-webkit-box-orient:vertical;overflow:hidden;}',
+				$title_lines
+			);
+		}
+
+		echo "\n<style id=\"bep-custom-vars\">" . $css . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/**
+	 * Carga la plantilla individual del plugin para bep_publicacion.
+	 */
+	public function load_single_template( string $template ): string {
+		if ( ! is_singular( 'bep_publicacion' ) ) {
+			return $template;
+		}
+
+		$theme_override = locate_template( array( 'single-bep_publicacion.php' ) );
+		if ( ! empty( $theme_override ) ) {
+			return $theme_override;
+		}
+
+		$plugin_template = BEP_PLUGIN_DIR . 'templates/single-publicacion.php';
+		if ( file_exists( $plugin_template ) ) {
+			return $plugin_template;
+		}
+
+		return $template;
+	}
+
+	/**
+	 * Valores predeterminados de configuración completa.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_default_settings(): array {
+		return array(
+			// Colores.
+			'color_primary'       => '#1e3a5f',
+			'color_secondary'     => '#c89b3c',
+			'color_card_bg'       => '#ffffff',
+			'color_surface_bg'    => '#f8fafc',
+			'color_sale_badge'    => '#dc2626',
+			'color_free_badge'    => '#0f766e',
+			'color_text'          => '#1f2937',
+			'color_muted'         => '#64748b',
+			'color_title'         => '#111827',
+			// Tipografía y títulos.
+			'font_family'         => 'sans',
+			'card_title_size'     => 16,
+			'card_subtitle_size'  => 13,
+			'single_title_size'   => 34,
+			'title_weight'        => '700',
+			'title_align'         => 'left',
+			'title_lines'         => 0,
+			// Portadas PNG.
+			'cover_borderless'    => 1,
+			'cover_card_height'   => 340,
+			'cover_card_width'    => 0,
+			'cover_single_width'  => 420,
+			'cover_single_height' => 0,
+			'cover_ratio'         => 'auto',
+			'cover_hover_3d'      => 1,
+			// Vista de publicaciones y catálogo.
+			'default_view'        => 'grid',
+			'default_columns'     => 4,
+			'default_limit'       => 12,
+			'grid_gap'            => 24,
+			'card_radius'         => '8px',
+			'card_padding'        => 16,
+			'card_shadow'         => 1,
+			'show_search_bar'     => 1,
+			'show_filters'        => 1,
+			'show_view_switcher'  => 1,
+			'show_subtitle'       => 1,
+			'show_author'         => 1,
+			'show_excerpt'        => 1,
+			'show_badges'         => 1,
+			'show_quickview'      => 1,
+			'show_downloads'      => 1,
+			'show_file_size'      => 1,
+			'show_year'           => 1,
+			'show_apa_citation'   => 1,
+			'show_related'        => 1,
+			'biblio_default_open' => 0,
+			// Lector PDF.js local.
+			'pdf_reader_mode'     => 'pdfjs',
+			'pdf_night_default'   => 0,
+			'pdf_spread_default'  => 0,
+			// Moneda y WhatsApp.
+			'currency_symbol'     => 'S/',
+			'currency_position'   => 'before',
+			'whatsapp_number'     => '',
+			'whatsapp_message'    => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
+		);
+	}
+
+	/**
+	 * Obtiene la configuración combinada con valores por defecto.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_settings(): array {
+		$saved = get_option( 'bep_settings', array() );
+		if ( ! is_array( $saved ) ) {
+			$saved = array();
+		}
+		return wp_parse_args( $saved, self::get_default_settings() );
+	}
+
+	/**
+	 * Verifica que un archivo adjunto sea seguro, exista dentro de wp-content/uploads y cumpla la lista blanca.
+	 *
+	 * @param int                $attachment_id ID del adjunto.
+	 * @param array<int, string> $allowed_exts  Extensiones permitidas.
+	 * @return array{valid:bool, path:string, ext:string, mime:string}
+	 */
+	public static function validate_local_attachment( int $attachment_id, array $allowed_exts ): array {
+		$invalid = array(
+			'valid' => false,
+			'path'  => '',
+			'ext'   => '',
+			'mime'  => '',
+		);
+
+		if ( $attachment_id <= 0 ) {
+			return $invalid;
+		}
+
+		$file_path = get_attached_file( $attachment_id );
+		if ( ! is_string( $file_path ) || '' === $file_path || ! file_exists( $file_path ) || ! is_readable( $file_path ) ) {
+			return $invalid;
+		}
+
+		$uploads   = wp_upload_dir();
+		$base_dir  = isset( $uploads['basedir'] ) ? realpath( (string) $uploads['basedir'] ) : false;
+		$real_file = realpath( $file_path );
+
+		if ( false === $base_dir || false === $real_file ) {
+			return $invalid;
+		}
+
+		$normalized_base = wp_normalize_path( trailingslashit( $base_dir ) );
+		$normalized_file = wp_normalize_path( $real_file );
+		if ( ! str_starts_with( $normalized_file, $normalized_base ) ) {
+			return $invalid;
+		}
+
+		$checked = wp_check_filetype_and_ext( $real_file, basename( $real_file ) );
+		$ext     = strtolower( (string) ( $checked['ext'] ?: pathinfo( $real_file, PATHINFO_EXTENSION ) ) );
+
+		if ( ! in_array( $ext, $allowed_exts, true ) ) {
+			return $invalid;
+		}
+
+		$mime = (string) ( $checked['type'] ?: get_post_mime_type( $attachment_id ) );
+		if ( '' === $mime ) {
+			$mime = 'application/octet-stream';
+		}
+
+		return array(
+			'valid' => true,
+			'path'  => $real_file,
+			'ext'   => $ext,
+			'mime'  => $mime,
+		);
+	}
+
+	/**
+	 * Recopila todos los metadatos estructurados de una publicación.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public static function get_publication_data( int $post_id ): array {
+		$settings = self::get_settings();
+		$post     = get_post( $post_id );
+
+		if ( ! $post instanceof WP_Post ) {
+			return array();
+		}
+
+		$file_id     = absint( get_post_meta( $post_id, '_bep_file_id', true ) );
+		$file_size   = (string) get_post_meta( $post_id, '_bep_file_size', true );
+		$file_ext    = (string) get_post_meta( $post_id, '_bep_file_ext', true );
+		$audio_id    = absint( get_post_meta( $post_id, '_bep_audio_id', true ) );
+		$gallery_raw = (string) get_post_meta( $post_id, '_bep_gallery_ids', true );
+		$gallery_ids = array_values( array_filter( array_map( 'absint', explode( ',', $gallery_raw ) ) ) );
+
+		$cover_custom_width  = absint( get_post_meta( $post_id, '_bep_cover_width', true ) );
+		$cover_custom_height = absint( get_post_meta( $post_id, '_bep_cover_height', true ) );
+
+		$subtitle = (string) get_post_meta( $post_id, '_bep_subtitle', true );
+		$author   = (string) get_post_meta( $post_id, '_bep_author', true );
+		if ( '' === trim( $author ) ) {
+			$author = 'INFANT';
+		}
+		$coauthor        = (string) get_post_meta( $post_id, '_bep_coauthor', true );
+		$publisher       = (string) get_post_meta( $post_id, '_bep_publisher', true );
+		$year            = (string) get_post_meta( $post_id, '_bep_year', true );
+		$pages_duration  = (string) get_post_meta( $post_id, '_bep_pages_duration', true );
+		$country         = (string) get_post_meta( $post_id, '_bep_country', true );
+		$language        = (string) get_post_meta( $post_id, '_bep_language', true );
+		$dimensions      = (string) get_post_meta( $post_id, '_bep_dimensions', true );
+		$physical_weight = (string) get_post_meta( $post_id, '_bep_physical_weight', true );
+		$edition         = (string) get_post_meta( $post_id, '_bep_edition', true );
+		$design          = (string) get_post_meta( $post_id, '_bep_design', true );
+		$illustration    = (string) get_post_meta( $post_id, '_bep_illustration', true );
+		$version         = (string) get_post_meta( $post_id, '_bep_version', true ) ?: 'Virtual';
+		$printing        = (string) get_post_meta( $post_id, '_bep_printing', true );
+		$isbn            = (string) get_post_meta( $post_id, '_bep_isbn', true );
+		$additional_info = (string) get_post_meta( $post_id, '_bep_additional_info', true );
+
+		$modality           = (string) get_post_meta( $post_id, '_bep_modality', true ) ?: 'free';
+		$has_pw_hash        = '' !== (string) get_post_meta( $post_id, '_bep_download_password_hash', true );
+		$password_protected = ( 'free' === $modality ) && ( '1' === (string) get_post_meta( $post_id, '_bep_password_protected', true ) ) && $has_pw_hash;
+
+		$price_regular = (float) get_post_meta( $post_id, '_bep_price_regular', true );
+		$price_sale    = (float) get_post_meta( $post_id, '_bep_price_sale', true );
+		$currency      = (string) get_post_meta( $post_id, '_bep_currency', true );
+		if ( '' === $currency ) {
+			$currency = (string) $settings['currency_symbol'];
+		}
+
+		$discount_percent = 0;
+		if ( 'paid' === $modality && $price_regular > 0 && $price_sale > 0 && $price_sale < $price_regular ) {
+			$discount_percent = (int) round( ( ( $price_regular - $price_sale ) / $price_regular ) * 100 );
+		}
+
+		$effective_price = ( $discount_percent > 0 ) ? $price_sale : $price_regular;
+
+		$buy_text = (string) get_post_meta( $post_id, '_bep_buy_text', true );
+		if ( '' === $buy_text ) {
+			$buy_text = __( 'Comprar ahora', 'biblioteca-infant' );
+		}
+
+		$buy_url = self::resolve_buy_url( $post_id, $post->post_title );
+
+		$downloads  = absint( get_post_meta( $post_id, '_bep_downloads', true ) );
+		$views      = absint( get_post_meta( $post_id, '_bep_views', true ) );
+		$buy_clicks = absint( get_post_meta( $post_id, '_bep_buy_clicks', true ) );
+
+		$published_ts = (int) get_post_time( 'U', true, $post_id );
+		$is_new       = ( time() - $published_ts ) <= ( 30 * DAY_IN_SECONDS );
+
+		$tipos       = wp_get_post_terms( $post_id, 'bep_tipo', array( 'fields' => 'all' ) );
+		$colecciones = wp_get_post_terms( $post_id, 'bep_coleccion', array( 'fields' => 'all' ) );
+		$etiquetas   = wp_get_post_terms( $post_id, 'bep_etiqueta', array( 'fields' => 'all' ) );
+
+		$cover_url = get_the_post_thumbnail_url( $post_id, 'full' );
+		if ( ! $cover_url ) {
+			$cover_url = '';
+		}
+
+		$gallery_images = array();
+		foreach ( $gallery_ids as $img_id ) {
+			$full  = wp_get_attachment_image_url( $img_id, 'full' );
+			$thumb = wp_get_attachment_image_url( $img_id, 'medium' );
+			if ( $full ) {
+				$gallery_images[] = array(
+					'id'    => $img_id,
+					'full'  => $full,
+					'thumb' => $thumb ?: $full,
+					'alt'   => (string) get_post_meta( $img_id, '_wp_attachment_image_alt', true ),
+				);
+			}
+		}
+
+		$download_url = '';
+		$pdf_view_url = '';
+		$audio_url    = '';
+
+		if ( 'free' === $modality && ! $password_protected ) {
+			$dl_nonce = wp_create_nonce( 'bep_download_' . $post_id );
+			if ( $file_id > 0 ) {
+				$download_url = add_query_arg(
+					array(
+						'action'   => 'bep_secure_download',
+						'post_id'  => $post_id,
+						'_wpnonce' => $dl_nonce,
+					),
+					admin_url( 'admin-ajax.php' )
+				);
+
+				if ( 'pdf' === strtolower( $file_ext ) ) {
+					$pdf_view_url = add_query_arg(
+						array(
+							'action'   => 'bep_secure_download',
+							'post_id'  => $post_id,
+							'inline'   => '1',
+							'_wpnonce' => $dl_nonce,
+						),
+						admin_url( 'admin-ajax.php' )
+					);
+				}
+			}
+
+			if ( $audio_id > 0 ) {
+				$audio_url = add_query_arg(
+					array(
+						'action'   => 'bep_secure_download',
+						'post_id'  => $post_id,
+						'media'    => 'audio',
+						'inline'   => '1',
+						'_wpnonce' => $dl_nonce,
+					),
+					admin_url( 'admin-ajax.php' )
+				);
+			}
+		}
+
+		$full_author = trim( $author . ( '' !== trim( $coauthor ) ? ', ' . trim( $coauthor ) : '' ) );
+
+		return array(
+			'id'                  => $post_id,
+			'title'               => get_the_title( $post_id ),
+			'subtitle'            => $subtitle,
+			'permalink'           => get_permalink( $post_id ),
+			'excerpt'             => has_excerpt( $post_id ) ? get_the_excerpt( $post_id ) : wp_trim_words( wp_strip_all_tags( $post->post_content ), 26, '...' ),
+			'content'             => wp_kses_post( apply_filters( 'the_content', $post->post_content ) ),
+			'additional_info'     => wp_kses_post( wpautop( $additional_info ) ),
+			'cover_url'           => $cover_url,
+			'cover_custom_width'  => $cover_custom_width,
+			'cover_custom_height' => $cover_custom_height,
+			'file_id'             => $file_id,
+			'has_file'            => $file_id > 0,
+			'file_size'           => $file_size,
+			'file_ext'            => strtoupper( $file_ext ),
+			'is_pdf'              => 'pdf' === strtolower( $file_ext ),
+			'audio_id'            => $audio_id,
+			'has_audio'           => $audio_id > 0,
+			'gallery'             => $gallery_images,
+			'has_gallery'         => ! empty( $gallery_images ),
+			'author'              => $author,
+			'coauthor'            => $coauthor,
+			'publisher'           => $publisher,
+			'year'                => $year,
+			'pages_duration'      => $pages_duration,
+			'country'             => $country,
+			'language'            => $language,
+			'dimensions'          => $dimensions,
+			'physical_weight'     => $physical_weight,
+			'edition'             => $edition,
+			'design'              => $design,
+			'illustration'        => $illustration,
+			'version'             => $version,
+			'printing'            => $printing,
+			'isbn'                => $isbn,
+			'modality'            => $modality,
+			'password_protected'  => $password_protected,
+			'price_regular'       => $price_regular,
+			'price_sale'          => $price_sale,
+			'effective_price'     => $effective_price,
+			'price_regular_fmt'   => $price_regular > 0 ? self::format_price( $price_regular, $currency, (string) $settings['currency_position'] ) : '',
+			'price_sale_fmt'      => $price_sale > 0 ? self::format_price( $price_sale, $currency, (string) $settings['currency_position'] ) : '',
+			'effective_price_fmt' => $effective_price > 0 ? self::format_price( $effective_price, $currency, (string) $settings['currency_position'] ) : '',
+			'discount_percent'    => $discount_percent,
+			'currency'            => $currency,
+			'buy_text'            => $buy_text,
+			'buy_url'             => $buy_url,
+			'download_url'        => $download_url,
+			'pdf_view_url'        => $pdf_view_url,
+			'audio_url'           => $audio_url,
+			'downloads'           => $downloads,
+			'views'               => $views,
+			'buy_clicks'          => $buy_clicks,
+			'is_new'              => $is_new,
+			'tipos'               => is_wp_error( $tipos ) ? array() : $tipos,
+			'colecciones'         => is_wp_error( $colecciones ) ? array() : $colecciones,
+			'etiquetas'           => is_wp_error( $etiquetas ) ? array() : $etiquetas,
+			'apa_citation'        => self::build_apa_citation( $post_id, $full_author, $year, $publisher ),
+		);
+	}
+
+	/**
+	 * Resuelve el enlace de compra (URL directa, WhatsApp o producto WooCommerce).
+	 */
+	public static function resolve_buy_url( int $post_id, string $title ): string {
+		$settings = self::get_settings();
+		$buy_type = (string) get_post_meta( $post_id, '_bep_buy_type', true ) ?: 'url';
+
+		if ( 'woocommerce' === $buy_type && class_exists( 'WooCommerce' ) ) {
+			$wc_product_id = absint( get_post_meta( $post_id, '_bep_wc_product_id', true ) );
+			if ( $wc_product_id > 0 ) {
+				$wc_url = get_permalink( $wc_product_id );
+				if ( $wc_url ) {
+					return esc_url_raw( $wc_url );
+				}
+			}
+		}
+
+		if ( 'whatsapp' === $buy_type ) {
+			$phone = preg_replace( '/[^0-9]/', '', (string) get_post_meta( $post_id, '_bep_whatsapp_phone', true ) );
+			if ( '' === $phone ) {
+				$phone = preg_replace( '/[^0-9]/', '', (string) $settings['whatsapp_number'] );
+			}
+			if ( '' !== $phone ) {
+				$template = (string) get_post_meta( $post_id, '_bep_whatsapp_message', true );
+				if ( '' === $template ) {
+					$template = (string) $settings['whatsapp_message'];
+				}
+				$message = str_replace( '{titulo}', $title, $template );
+				return 'https://wa.me/' . rawurlencode( $phone ) . '?text=' . rawurlencode( $message );
+			}
+		}
+
+		$raw_url = (string) get_post_meta( $post_id, '_bep_buy_url', true );
+		return esc_url_raw( $raw_url, array( 'http', 'https' ) );
+	}
+
+	/**
+	 * Formatea un precio con moneda y posición.
+	 */
+	public static function format_price( float $amount, string $symbol, string $position = 'before' ): string {
+		$formatted = number_format( $amount, 2, '.', ',' );
+		if ( 'after' === $position ) {
+			return $formatted . ' ' . $symbol;
+		}
+		return $symbol . ' ' . $formatted;
+	}
+
+	/**
+	 * Genera la cita bibliográfica en formato APA 7.ª edición.
+	 */
+	public static function build_apa_citation( int $post_id, string $author, string $year, string $publisher ): string {
+		$title     = wp_strip_all_tags( get_the_title( $post_id ) );
+		$subtitle  = trim( (string) get_post_meta( $post_id, '_bep_subtitle', true ) );
+		$permalink = get_permalink( $post_id );
+
+		$full_title     = '' !== $subtitle ? rtrim( $title, '.' ) . ': ' . rtrim( $subtitle, '.' ) : rtrim( $title, '.' );
+		$author_part    = '' !== trim( $author ) ? trim( $author ) : 'INFANT';
+		$year_part      = '' !== trim( $year ) ? trim( $year ) : 's. f.';
+		$publisher_part = '' !== trim( $publisher ) ? trim( $publisher ) . '. ' : '';
+
+		return sprintf(
+			'%1$s (%2$s). %3$s. %4$s%5$s',
+			rtrim( $author_part, '.' ),
+			$year_part,
+			$full_title,
+			$publisher_part,
+			$permalink
+		);
+	}
+
+	/**
+	 * Activación del plugin.
+	 */
+	public static function activate(): void {
+		$post_types = new BEP_Post_Types();
+		$post_types->register_post_type();
+		$post_types->register_taxonomies();
+		$post_types->seed_default_terms();
+
+		if ( false === get_option( 'bep_settings' ) ) {
+			add_option( 'bep_settings', self::get_default_settings() );
+		}
+
+		flush_rewrite_rules();
+	}
+
+	/**
+	 * Desactivación del plugin.
+	 */
+	public static function deactivate(): void {
+		flush_rewrite_rules();
+	}
+}
+
+register_activation_hook( __FILE__, array( 'BEP_Plugin', 'activate' ) );
+register_deactivation_hook( __FILE__, array( 'BEP_Plugin', 'deactivate' ) );
+
+add_action(
+	'plugins_loaded',
+	static function (): void {
+		BEP_Plugin::instance();
+	}
+);

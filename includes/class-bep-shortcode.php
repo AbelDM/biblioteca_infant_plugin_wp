@@ -1,0 +1,479 @@
+<?php
+/**
+ * Shortcodes [biblioteca_infant] y [biblioteca_editorial], tarjetas y modal.
+ *
+ * @package BibliotecaINFANT
+ */
+
+declare(strict_types=1);
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Renderiza el catálogo editorial interactivo y su modal de lectura/audio.
+ */
+final class BEP_Shortcode {
+
+	/**
+	 * Evita duplicar el contenedor del modal si hay múltiples shortcodes en una misma página.
+	 */
+	private static bool $modal_rendered = false;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		add_shortcode( 'biblioteca_infant', array( $this, 'render_shortcode' ) );
+		add_shortcode( 'biblioteca_editorial', array( $this, 'render_shortcode' ) );
+	}
+
+	/**
+	 * Renderiza el shortcode [biblioteca_infant] / [biblioteca_editorial].
+	 *
+	 * @param array<string, mixed>|string $atts Atributos del shortcode.
+	 */
+	public function render_shortcode( array|string $atts = array() ): string {
+		$settings   = BEP_Plugin::get_settings();
+		$atts = shortcode_atts(
+			array(
+				'tipo'      => '',
+				'coleccion' => '',
+				'modalidad' => '',
+				'columnas'  => (string) $settings['default_columns'],
+				'limite'    => (string) $settings['default_limit'],
+			),
+			is_array( $atts ) ? $atts : array(),
+			'biblioteca_infant'
+		);
+
+		wp_enqueue_style( 'bep-frontend' );
+		wp_enqueue_script( 'bep-pdfjs' );
+		wp_enqueue_script( 'bep-frontend' );
+
+		$borderless   = ! empty( $settings['cover_borderless'] );
+		$default_view = ( 'list' === (string) $settings['default_view'] ) ? 'list' : 'grid';
+
+		$tipo      = sanitize_title( (string) $atts['tipo'] );
+		$coleccion = sanitize_title( (string) $atts['coleccion'] );
+		$modalidad = sanitize_key( (string) $atts['modalidad'] );
+		$columnas  = max( 1, min( 6, absint( $atts['columnas'] ) ?: 4 ) );
+		$limite    = max( 1, min( 48, absint( $atts['limite'] ) ?: 12 ) );
+
+		$tipos       = get_terms(
+			array(
+				'taxonomy'   => 'bep_tipo',
+				'hide_empty' => false,
+			)
+		);
+		$colecciones = get_terms(
+			array(
+				'taxonomy'   => 'bep_coleccion',
+				'hide_empty' => false,
+			)
+		);
+		$years       = $this->get_available_years();
+
+		$query_args = array(
+			'post_type'      => 'bep_publicacion',
+			'post_status'    => 'publish',
+			'posts_per_page' => $limite,
+			'paged'          => 1,
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		);
+
+		$tax_query = array();
+		if ( '' !== $tipo ) {
+			$tax_query[] = array(
+				'taxonomy' => 'bep_tipo',
+				'field'    => 'slug',
+				'terms'    => $tipo,
+			);
+		}
+		if ( '' !== $coleccion ) {
+			$tax_query[] = array(
+				'taxonomy' => 'bep_coleccion',
+				'field'    => 'slug',
+				'terms'    => $coleccion,
+			);
+		}
+		if ( ! empty( $tax_query ) ) {
+			if ( count( $tax_query ) > 1 ) {
+				$tax_query['relation'] = 'AND';
+			}
+			$query_args['tax_query'] = $tax_query;
+		}
+
+		if ( in_array( $modalidad, array( 'free', 'paid' ), true ) ) {
+			$query_args['meta_query'] = array(
+				array(
+					'key'     => '_bep_modality',
+					'value'   => $modalidad,
+					'compare' => '=',
+				),
+			);
+		}
+
+		$query = new WP_Query( $query_args );
+
+		ob_start();
+		?>
+		<div class="bep-catalog <?php echo $borderless ? 'bep-is-borderless' : ''; ?>"
+			data-columns="<?php echo esc_attr( (string) $columnas ); ?>"
+			data-limit="<?php echo esc_attr( (string) $limite ); ?>"
+			data-view="<?php echo esc_attr( $default_view ); ?>"
+			style="--bep-cols: <?php echo esc_attr( (string) $columnas ); ?>;">
+
+			<?php if ( ! empty( $settings['show_search_bar'] ) || ! empty( $settings['show_filters'] ) || ! empty( $settings['show_view_switcher'] ) ) : ?>
+			<!-- Barra de búsqueda y filtros -->
+			<div class="bep-toolbar" role="search">
+				<?php if ( ! empty( $settings['show_search_bar'] ) ) : ?>
+				<div class="bep-search-wrap">
+					<svg class="bep-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+					<input type="search"
+						class="bep-search-input"
+						placeholder="<?php esc_attr_e( 'Buscar por título, subtítulo, autor, editor o código...', 'biblioteca-infant' ); ?>"
+						aria-label="<?php esc_attr_e( 'Buscar publicaciones', 'biblioteca-infant' ); ?>">
+				</div>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $settings['show_filters'] ) || ! empty( $settings['show_view_switcher'] ) ) : ?>
+				<div class="bep-filters-row">
+					<?php if ( ! empty( $settings['show_filters'] ) ) : ?>
+					<select class="bep-filter-select" data-filter="tipo" aria-label="<?php esc_attr_e( 'Filtrar por tipo de material', 'biblioteca-infant' ); ?>">
+						<option value=""><?php esc_html_e( 'Todos los tipos', 'biblioteca-infant' ); ?></option>
+						<?php if ( ! is_wp_error( $tipos ) ) : ?>
+							<?php foreach ( $tipos as $term ) : ?>
+								<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $tipo, $term->slug ); ?>>
+									<?php echo esc_html( $term->name ); ?>
+								</option>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</select>
+
+					<select class="bep-filter-select" data-filter="coleccion" aria-label="<?php esc_attr_e( 'Filtrar por colección', 'biblioteca-infant' ); ?>">
+						<option value=""><?php esc_html_e( 'Todas las colecciones', 'biblioteca-infant' ); ?></option>
+						<?php if ( ! is_wp_error( $colecciones ) ) : ?>
+							<?php foreach ( $colecciones as $term ) : ?>
+								<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $coleccion, $term->slug ); ?>>
+									<?php echo esc_html( $term->name ); ?>
+								</option>
+							<?php endforeach; ?>
+						<?php endif; ?>
+					</select>
+
+					<select class="bep-filter-select" data-filter="year" aria-label="<?php esc_attr_e( 'Filtrar por año', 'biblioteca-infant' ); ?>">
+						<option value=""><?php esc_html_e( 'Todos los años', 'biblioteca-infant' ); ?></option>
+						<?php foreach ( $years as $y ) : ?>
+							<option value="<?php echo esc_attr( $y ); ?>"><?php echo esc_html( $y ); ?></option>
+						<?php endforeach; ?>
+					</select>
+
+					<select class="bep-filter-select" data-filter="modalidad" aria-label="<?php esc_attr_e( 'Filtrar por modalidad', 'biblioteca-infant' ); ?>">
+						<option value=""><?php esc_html_e( 'Todos (Gratis / Pago)', 'biblioteca-infant' ); ?></option>
+						<option value="free" <?php selected( $modalidad, 'free' ); ?>><?php esc_html_e( 'Solo gratuitos', 'biblioteca-infant' ); ?></option>
+						<option value="paid" <?php selected( $modalidad, 'paid' ); ?>><?php esc_html_e( 'Solo de pago', 'biblioteca-infant' ); ?></option>
+					</select>
+
+					<select class="bep-filter-select" data-filter="orderby" aria-label="<?php esc_attr_e( 'Ordenar publicaciones', 'biblioteca-infant' ); ?>">
+						<option value="recent"><?php esc_html_e( 'Más recientes', 'biblioteca-infant' ); ?></option>
+						<option value="downloads"><?php esc_html_e( 'Más descargados', 'biblioteca-infant' ); ?></option>
+						<option value="title_asc"><?php esc_html_e( 'Alfabético (A-Z)', 'biblioteca-infant' ); ?></option>
+						<option value="price_asc"><?php esc_html_e( 'Menor precio', 'biblioteca-infant' ); ?></option>
+					</select>
+					<?php endif; ?>
+
+					<?php if ( ! empty( $settings['show_view_switcher'] ) ) : ?>
+					<div class="bep-view-switcher" role="group" aria-label="<?php esc_attr_e( 'Cambiar vista', 'biblioteca-infant' ); ?>">
+						<button type="button" class="bep-view-btn <?php echo 'grid' === $default_view ? 'is-active' : ''; ?>" data-view="grid" title="<?php esc_attr_e( 'Vista cuadrícula', 'biblioteca-infant' ); ?>" aria-label="<?php esc_attr_e( 'Vista cuadrícula', 'biblioteca-infant' ); ?>">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+						</button>
+						<button type="button" class="bep-view-btn <?php echo 'list' === $default_view ? 'is-active' : ''; ?>" data-view="list" title="<?php esc_attr_e( 'Vista lista', 'biblioteca-infant' ); ?>" aria-label="<?php esc_attr_e( 'Vista lista', 'biblioteca-infant' ); ?>">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="3.5" rx="1"/><rect x="3" y="10.25" width="18" height="3.5" rx="1"/><rect x="3" y="16.5" width="18" height="3.5" rx="1"/></svg>
+						</button>
+					</div>
+					<?php endif; ?>
+				</div>
+				<?php endif; ?>
+
+				<div class="bep-toolbar-meta">
+					<span class="bep-results-count">
+						<?php
+						printf(
+							esc_html( _n( '%s publicación encontrada', '%s publicaciones encontradas', (int) $query->found_posts, 'biblioteca-infant' ) ),
+							'<strong>' . esc_html( number_format_i18n( (int) $query->found_posts ) ) . '</strong>'
+						);
+						?>
+					</span>
+					<button type="button" class="bep-reset-filters" style="display:none;">
+						<?php esc_html_e( 'Limpiar filtros', 'biblioteca-infant' ); ?>
+					</button>
+				</div>
+			</div>
+			<?php endif; ?>
+
+			<!-- Contenedor de resultados -->
+			<div class="bep-grid <?php echo 'list' === $default_view ? 'bep-view-list' : 'bep-view-grid'; ?>" aria-live="polite">
+				<?php
+				if ( $query->have_posts() ) {
+					while ( $query->have_posts() ) {
+						$query->the_post();
+						echo $this->render_card( get_the_ID(), $default_view ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+					}
+					wp_reset_postdata();
+				} else {
+					echo '<div class="bep-empty-state"><p>' . esc_html__( 'Aún no hay publicaciones disponibles en el catálogo.', 'biblioteca-infant' ) . '</p></div>';
+				}
+				?>
+			</div>
+
+			<!-- Paginación AJAX -->
+			<div class="bep-pagination">
+				<?php echo $this->render_pagination( 1, (int) $query->max_num_pages ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</div>
+		</div>
+
+		<?php
+		self::render_modal_shell();
+
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Renderiza una tarjeta individual (compatible con Vista Cuadrícula, Lista y Portadas PNG sin bordes).
+	 */
+	public function render_card( int $post_id, string $view = 'grid' ): string {
+		$data     = BEP_Plugin::get_publication_data( $post_id );
+		$settings = BEP_Plugin::get_settings();
+
+		if ( empty( $data ) ) {
+			return '';
+		}
+
+		$primary_type = ! empty( $data['tipos'] ) ? $data['tipos'][0]->name : '';
+		$borderless   = ! empty( $settings['cover_borderless'] );
+
+		ob_start();
+		?>
+		<article class="bep-card <?php echo $borderless ? 'bep-card--borderless-cover' : ''; ?>" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
+			<div class="bep-card-media">
+				<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-cover-link" aria-label="<?php echo esc_attr( $data['title'] ); ?>">
+					<?php if ( '' !== $data['cover_url'] ) : ?>
+						<img src="<?php echo esc_url( $data['cover_url'] ); ?>" alt="<?php echo esc_attr( $data['title'] ); ?>" loading="lazy" class="bep-cover-img">
+					<?php else : ?>
+						<div class="bep-cover-placeholder">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+							<span><?php echo esc_html( $primary_type ?: __( 'Publicación', 'biblioteca-infant' ) ); ?></span>
+						</div>
+					<?php endif; ?>
+				</a>
+
+				<?php if ( ! empty( $settings['show_badges'] ) ) : ?>
+				<div class="bep-badges-top">
+					<?php if ( $data['is_new'] ) : ?>
+						<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
+					<?php endif; ?>
+
+					<?php if ( 'free' === $data['modality'] ) : ?>
+						<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
+					<?php elseif ( $data['discount_percent'] > 0 ) : ?>
+						<span class="bep-badge bep-badge--sale">
+							<?php echo esc_html( sprintf( __( 'Oferta -%d%%', 'biblioteca-infant' ), $data['discount_percent'] ) ); ?>
+						</span>
+					<?php endif; ?>
+				</div>
+
+				<?php if ( $data['has_audio'] ) : ?>
+					<span class="bep-badge-audio" title="<?php esc_attr_e( 'Incluye audiolibro', 'biblioteca-infant' ); ?>" aria-label="<?php esc_attr_e( 'Incluye audiolibro', 'biblioteca-infant' ); ?>">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+					</span>
+				<?php endif; ?>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $settings['show_quickview'] ) ) : ?>
+				<button type="button" class="bep-quickview-trigger" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+					<?php esc_html_e( 'Vista rápida', 'biblioteca-infant' ); ?>
+				</button>
+				<?php endif; ?>
+			</div>
+
+			<div class="bep-card-body">
+				<div class="bep-card-tax">
+					<?php if ( '' !== $primary_type ) : ?>
+						<span class="bep-pill-type"><?php echo esc_html( $primary_type ); ?></span>
+					<?php endif; ?>
+					<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
+						<span class="bep-card-year"><?php echo esc_html( $data['year'] ); ?></span>
+					<?php endif; ?>
+				</div>
+
+				<h3 class="bep-card-title">
+					<a href="<?php echo esc_url( $data['permalink'] ); ?>"><?php echo esc_html( $data['title'] ); ?></a>
+				</h3>
+
+				<?php if ( ! empty( $settings['show_subtitle'] ) && '' !== $data['subtitle'] ) : ?>
+					<p class="bep-card-subtitle"><?php echo esc_html( $data['subtitle'] ); ?></p>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
+					<p class="bep-card-author">
+						<?php echo esc_html( $data['author'] . ( '' !== $data['coauthor'] ? ' · ' . $data['coauthor'] : '' ) ); ?>
+					</p>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $settings['show_excerpt'] ) && '' !== $data['excerpt'] ) : ?>
+					<p class="bep-card-excerpt"><?php echo esc_html( $data['excerpt'] ); ?></p>
+				<?php endif; ?>
+
+				<div class="bep-card-meta">
+					<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
+						<span class="bep-meta-chip">
+							<?php echo esc_html( trim( $data['file_ext'] . ' · ' . $data['file_size'], ' ·' ) ); ?>
+						</span>
+					<?php endif; ?>
+					<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
+						<span class="bep-meta-chip">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+							<?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?>
+						</span>
+					<?php endif; ?>
+				</div>
+
+				<div class="bep-card-footer">
+					<?php if ( 'paid' === $data['modality'] ) : ?>
+						<div class="bep-price-block">
+							<?php if ( $data['discount_percent'] > 0 ) : ?>
+								<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
+							<?php endif; ?>
+							<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
+						</div>
+						<div class="bep-card-actions">
+							<?php if ( '' !== $data['buy_url'] ) : ?>
+								<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
+									target="_blank"
+									rel="noopener noreferrer"
+									class="bep-btn bep-btn--primary bep-track-buy"
+									data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
+									<?php echo esc_html( $data['buy_text'] ); ?>
+								</a>
+							<?php else : ?>
+								<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--primary">
+									<?php esc_html_e( 'Ver detalles', 'biblioteca-infant' ); ?>
+								</a>
+							<?php endif; ?>
+						</div>
+					<?php else : ?>
+						<div class="bep-card-actions bep-card-actions--full">
+							<?php if ( $data['has_gallery'] || $data['is_pdf'] || $data['has_audio'] ) : ?>
+								<button type="button" class="bep-btn bep-btn--outline bep-quickview-trigger" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
+									<?php echo $data['has_audio'] && ! $data['has_file'] && ! $data['has_gallery'] ? esc_html__( 'Escuchar', 'biblioteca-infant' ) : esc_html__( 'Leer', 'biblioteca-infant' ); ?>
+								</button>
+							<?php endif; ?>
+
+							<?php if ( $data['has_file'] ) : ?>
+								<?php if ( $data['password_protected'] ) : ?>
+									<button type="button" class="bep-btn bep-btn--primary bep-quickview-trigger" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>" data-focus-password="1">
+										<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+										<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
+									</button>
+								<?php else : ?>
+									<a href="<?php echo esc_url( $data['download_url'] ); ?>" class="bep-btn bep-btn--primary">
+										<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
+									</a>
+								<?php endif; ?>
+							<?php elseif ( ! $data['has_gallery'] && ! $data['has_audio'] ) : ?>
+								<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--primary">
+									<?php esc_html_e( 'Ver ficha', 'biblioteca-infant' ); ?>
+								</a>
+							<?php endif; ?>
+						</div>
+					<?php endif; ?>
+				</div>
+			</div>
+		</article>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Renderiza los botones de paginación AJAX.
+	 */
+	public function render_pagination( int $current_page, int $max_pages ): string {
+		if ( $max_pages <= 1 ) {
+			return '';
+		}
+
+		ob_start();
+		echo '<nav class="bep-pagination-nav" aria-label="' . esc_attr__( 'Paginación del catálogo', 'biblioteca-infant' ) . '">';
+
+		if ( $current_page > 1 ) {
+			echo '<button type="button" class="bep-page-btn" data-page="' . esc_attr( (string) ( $current_page - 1 ) ) . '">&laquo; ' . esc_html__( 'Anterior', 'biblioteca-infant' ) . '</button>';
+		}
+
+		$start = max( 1, $current_page - 2 );
+		$end   = min( $max_pages, $current_page + 2 );
+
+		for ( $i = $start; $i <= $end; $i++ ) {
+			$active = ( $i === $current_page ) ? ' is-active' : '';
+			echo '<button type="button" class="bep-page-btn' . esc_attr( $active ) . '" data-page="' . esc_attr( (string) $i ) . '">' . esc_html( (string) $i ) . '</button>';
+		}
+
+		if ( $current_page < $max_pages ) {
+			echo '<button type="button" class="bep-page-btn" data-page="' . esc_attr( (string) ( $current_page + 1 ) ) . '">' . esc_html__( 'Siguiente', 'biblioteca-infant' ) . ' &raquo;</button>';
+		}
+
+		echo '</nav>';
+		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Renderiza el contenedor único del Modal de Vista Rápida, Lector y Reproductor.
+	 */
+	public static function render_modal_shell(): void {
+		if ( self::$modal_rendered ) {
+			return;
+		}
+		self::$modal_rendered = true;
+		?>
+		<div id="bep-modal" class="bep-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bep-modal-title">
+			<div class="bep-modal-backdrop" data-bep-close></div>
+			<div class="bep-modal-dialog">
+				<button type="button" class="bep-modal-close" data-bep-close aria-label="<?php esc_attr_e( 'Cerrar ventana', 'biblioteca-infant' ); ?>">&times;</button>
+				<div class="bep-modal-body" id="bep-modal-body">
+					<div class="bep-loader"><span></span></div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Obtiene los años distintos existentes en publicaciones activas.
+	 *
+	 * @return array<int, string>
+	 */
+	private function get_available_years(): array {
+		global $wpdb;
+
+		$results = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT pm.meta_value
+				FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE pm.meta_key = %s
+				AND pm.meta_value != ''
+				AND p.post_type = %s
+				AND p.post_status = %s
+				ORDER BY CAST(pm.meta_value AS UNSIGNED) DESC",
+				'_bep_year',
+				'bep_publicacion',
+				'publish'
+			)
+		);
+
+		return is_array( $results ) ? array_values( array_filter( array_map( 'strval', $results ) ) ) : array();
+	}
+}
