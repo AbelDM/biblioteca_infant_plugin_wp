@@ -222,5 +222,18 @@
 		$('#bep_custom_biblio_rows').on('click', '.bep-remove-biblio-row', function () {
 			$(this).closest('.bep-custom-biblio-row').remove();
 		});
+
+		// 9. Ordenamiento arrastrable de los campos de la Ficha Bibliográfica en Personalización.
+		if ($.fn.sortable && $('#bep_biblio_sortable').length) {
+			$('#bep_biblio_sortable').sortable({
+				update: function () {
+					const keys = [];
+					$('#bep_biblio_sortable .bep-sortable-item').each(function () {
+						keys.push($(this).data('key'));
+					});
+					$('#bep_biblio_order').val(keys.join(','));
+				},
+			});
+		}
 	});
 })(jQuery);

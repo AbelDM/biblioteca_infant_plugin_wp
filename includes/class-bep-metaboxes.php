@@ -101,16 +101,43 @@ final class BEP_Metaboxes {
 		$views      = absint( get_post_meta( $post->ID, '_bep_views', true ) );
 		$buy_clicks = absint( get_post_meta( $post->ID, '_bep_buy_clicks', true ) );
 
-		$settings = BEP_Plugin::get_settings();
-		$has_wc   = class_exists( 'WooCommerce' );
+		$settings       = BEP_Plugin::get_settings();
+		$has_wc         = class_exists( 'WooCommerce' );
+		$all_lineas     = get_terms(
+			array(
+				'taxonomy'   => 'bep_linea_accion',
+				'hide_empty' => false,
+			)
+		);
+		$checked_lineas = wp_get_object_terms( $post->ID, 'bep_linea_accion', array( 'fields' => 'ids' ) );
+		if ( is_wp_error( $checked_lineas ) ) {
+			$checked_lineas = array();
+		}
 		?>
 		<div class="bep-metabox-wrapper">
-			<!-- Campo destacado de Subtítulo (opcional) -->
+			<!-- Campo destacado de Subtítulo (opcional) y Líneas de Acción de INFANT -->
 			<div class="bep-subtitle-bar">
-				<label class="bep-label" for="bep_subtitle">
-					<?php esc_html_e( 'Subtítulo de la publicación (opcional)', 'biblioteca-infant' ); ?>
-				</label>
-				<input type="text" id="bep_subtitle" name="bep_subtitle" class="widefat" value="<?php echo esc_attr( $subtitle ); ?>" placeholder="<?php esc_attr_e( 'Ej. Guía práctica para promotores comunitarios y familias', 'biblioteca-infant' ); ?>">
+				<div class="bep-field-group" style="margin-bottom:12px;">
+					<label class="bep-label" for="bep_subtitle">
+						<?php esc_html_e( 'Subtítulo de la publicación (opcional)', 'biblioteca-infant' ); ?>
+					</label>
+					<input type="text" id="bep_subtitle" name="bep_subtitle" class="widefat" value="<?php echo esc_attr( $subtitle ); ?>" placeholder="<?php esc_attr_e( 'Ej. Guía práctica para promotores comunitarios y familias', 'biblioteca-infant' ); ?>">
+				</div>
+
+				<?php if ( ! is_wp_error( $all_lineas ) && ! empty( $all_lineas ) ) : ?>
+				<div class="bep-field-group" style="margin-bottom:0;">
+					<label class="bep-label"><?php esc_html_e( 'Línea(s) de Acción de INFANT vinculadas', 'biblioteca-infant' ); ?></label>
+					<div class="bep-lineas-checkboxes">
+						<?php foreach ( $all_lineas as $linea_term ) : ?>
+							<label class="bep-linea-pill-check">
+								<input type="checkbox" name="bep_lineas_accion[]" value="<?php echo esc_attr( (string) $linea_term->term_id ); ?>" <?php checked( in_array( (int) $linea_term->term_id, array_map( 'intval', $checked_lineas ), true ) ); ?>>
+								<span><?php echo esc_html( $linea_term->name ); ?></span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+					<input type="hidden" name="bep_lineas_submitted" value="1">
+				</div>
+				<?php endif; ?>
 			</div>
 
 			<nav class="bep-tabs-nav" role="tablist">
@@ -527,6 +554,14 @@ final class BEP_Metaboxes {
 
 		if ( ! current_user_can( 'edit_post', $post_id ) ) {
 			return;
+		}
+
+		// 0. Sincroniza Líneas de Acción seleccionadas en el metabox.
+		if ( isset( $_POST['bep_lineas_submitted'] ) ) {
+			$selected_lineas = isset( $_POST['bep_lineas_accion'] ) && is_array( $_POST['bep_lineas_accion'] )
+				? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['bep_lineas_accion'] ) ) ) )
+				: array();
+			wp_set_object_terms( $post_id, $selected_lineas, 'bep_linea_accion', false );
 		}
 
 		// 1. Archivo descargable principal validado contra lista blanca y directorio uploads.

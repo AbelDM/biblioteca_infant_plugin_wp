@@ -38,29 +38,42 @@ while ( have_posts() ) :
 		? $data['file_size']
 		: $data['physical_weight'];
 
-	// Ficha bibliográfica completa en el orden solicitado.
-	$tipos_str    = implode( ', ', wp_list_pluck( $data['tipos'], 'name' ) );
-	$biblio_items = array_filter(
-		array(
-			__( 'Autor', 'biblioteca-infant' )                => $data['author'],
-			__( 'Co-autor', 'biblioteca-infant' )             => $data['coauthor'],
-			__( 'Tipo', 'biblioteca-infant' )                 => $tipos_str,
-			__( 'Editor', 'biblioteca-infant' )               => $data['publisher'],
-			__( 'Año', 'biblioteca-infant' )                  => ! empty( $settings['show_year'] ) ? $data['year'] : '',
-			__( 'Páginas', 'biblioteca-infant' )              => $data['pages_duration'],
-			__( 'País', 'biblioteca-infant' )                 => $data['country'],
-			__( 'Idioma', 'biblioteca-infant' )               => $data['language'],
-			__( 'Tamaño', 'biblioteca-infant' )               => $data['dimensions'],
-			__( 'Peso', 'biblioteca-infant' )                 => $resolved_weight,
-			__( 'Edición', 'biblioteca-infant' )              => $data['edition'],
-			__( 'Diseño', 'biblioteca-infant' )               => $data['design'],
-			__( 'Ilustración', 'biblioteca-infant' )          => $data['illustration'],
-			__( 'Versión', 'biblioteca-infant' )              => $data['version'],
-			__( 'Impresión / Imprenta', 'biblioteca-infant' ) => $data['printing'],
-			__( 'ISBN / Código', 'biblioteca-infant' )        => $data['isbn'],
-		),
-		static fn( string $val ): bool => '' !== trim( $val )
+	// Ficha bibliográfica completa respetando el orden configurable desde el administrador.
+	$tipos_str   = implode( ', ', wp_list_pluck( $data['tipos'], 'name' ) );
+	$biblio_pool = array(
+		'author'         => $data['author'],
+		'coauthor'       => $data['coauthor'],
+		'tipo'           => $tipos_str,
+		'publisher'      => $data['publisher'],
+		'year'           => ! empty( $settings['show_year'] ) ? $data['year'] : '',
+		'pages_duration' => $data['pages_duration'],
+		'country'        => $data['country'],
+		'language'       => $data['language'],
+		'dimensions'     => $data['dimensions'],
+		'weight'         => $resolved_weight,
+		'edition'        => $data['edition'],
+		'design'         => $data['design'],
+		'illustration'   => $data['illustration'],
+		'version'        => $data['version'],
+		'printing'       => $data['printing'],
+		'isbn'           => $data['isbn'],
 	);
+
+	$biblio_labels = BEP_Settings::get_biblio_field_labels();
+	$saved_order   = array_values( array_intersect( array_map( 'trim', explode( ',', (string) $settings['biblio_order'] ) ), array_keys( $biblio_labels ) ) );
+	foreach ( array_keys( $biblio_labels ) as $k ) {
+		if ( ! in_array( $k, $saved_order, true ) ) {
+			$saved_order[] = $k;
+		}
+	}
+
+	$biblio_items = array();
+	foreach ( $saved_order as $field_key ) {
+		$val = (string) ( $biblio_pool[ $field_key ] ?? '' );
+		if ( '' !== trim( $val ) ) {
+			$biblio_items[ $biblio_labels[ $field_key ] ] = $val;
+		}
+	}
 
 	// Añade campos personalizados extra definidos por el editor en la Ficha Bibliográfica.
 	if ( ! empty( $data['custom_biblio'] ) && is_array( $data['custom_biblio'] ) ) {
@@ -252,45 +265,42 @@ while ( have_posts() ) :
 						<?php endif; ?>
 					</div>
 
-					<!-- Ficha Bibliográfica desplegable en formato lista debajo de los botones -->
+					<!-- Botón para abrir Ficha Bibliográfica en Pop-up (sin texto extra) -->
 					<?php if ( ! empty( $biblio_items ) ) : ?>
-						<details class="bep-specs-band bep-specs-band--inline" <?php echo ! empty( $settings['biblio_default_open'] ) ? 'open' : ''; ?>>
-							<summary class="bep-specs-band-summary">
-								<div class="bep-specs-band-left">
-									<span class="bep-specs-summary-title"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></span>
-									<span class="bep-specs-band-preview">
-										<?php echo esc_html( $data['author'] ); ?>
-										<?php if ( '' !== $data['year'] ) : ?>
-											· <?php echo esc_html( $data['year'] ); ?>
+						<div class="bep-biblio-trigger-wrap">
+							<button type="button" class="bep-biblio-trigger-btn" data-bep-open-biblio>
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+								<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
+							</button>
+						</div>
+
+						<div id="bep-biblio-modal" class="bep-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bep-biblio-modal-title">
+							<div class="bep-modal-backdrop" data-bep-biblio-close></div>
+							<div class="bep-modal-dialog bep-modal-dialog--biblio">
+								<button type="button" class="bep-modal-close" data-bep-biblio-close aria-label="<?php esc_attr_e( 'Cerrar ficha bibliográfica', 'biblioteca-infant' ); ?>">&times;</button>
+								<div class="bep-modal-body">
+									<h2 id="bep-biblio-modal-title" class="bep-biblio-modal-heading"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></h2>
+									<ul class="bep-biblio-list">
+										<?php foreach ( $biblio_items as $label => $value ) : ?>
+											<li class="bep-biblio-list-item">
+												<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>
+												<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
+											</li>
+										<?php endforeach; ?>
+										<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
+											<li class="bep-biblio-list-item">
+												<span class="bep-biblio-key"><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></span>
+												<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></span>
+											</li>
 										<?php endif; ?>
-										<?php if ( '' !== $data['version'] ) : ?>
-											· <?php echo esc_html( $data['version'] ); ?>
-										<?php endif; ?>
-									</span>
+										<li class="bep-biblio-list-item">
+											<span class="bep-biblio-key"><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></span>
+											<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></span>
+										</li>
+									</ul>
 								</div>
-								<span class="bep-specs-toggle-hint"><?php esc_html_e( 'Detalles', 'biblioteca-infant' ); ?></span>
-							</summary>
-							<div class="bep-specs-list-body">
-								<ul class="bep-biblio-list">
-									<?php foreach ( $biblio_items as $label => $value ) : ?>
-										<li class="bep-biblio-list-item">
-											<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>
-											<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
-										</li>
-									<?php endforeach; ?>
-									<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
-										<li class="bep-biblio-list-item">
-											<span class="bep-biblio-key"><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></span>
-											<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></span>
-										</li>
-									<?php endif; ?>
-									<li class="bep-biblio-list-item">
-										<span class="bep-biblio-key"><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></span>
-										<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></span>
-									</li>
-								</ul>
 							</div>
-						</details>
+						</div>
 					<?php endif; ?>
 
 					<!-- Reproductor de Audio HTML5 Integrado -->

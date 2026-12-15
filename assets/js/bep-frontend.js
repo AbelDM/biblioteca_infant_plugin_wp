@@ -802,6 +802,7 @@
 	   ====================================================================== */
 	const lightbox = document.getElementById('bep-lightbox');
 	const lightboxImg = document.getElementById('bep-lightbox-img');
+	const biblioModal = document.getElementById('bep-biblio-modal');
 
 	const closeLightbox = () => {
 		if (!lightbox) return;
@@ -811,7 +812,27 @@
 		document.body.style.overflow = '';
 	};
 
+	const closeBiblioModal = () => {
+		if (!biblioModal) return;
+		biblioModal.classList.remove('is-open');
+		biblioModal.setAttribute('aria-hidden', 'true');
+		document.body.style.overflow = '';
+	};
+
 	document.addEventListener('click', (event) => {
+		if (event.target.closest('[data-bep-open-biblio]') && biblioModal) {
+			event.preventDefault();
+			biblioModal.classList.add('is-open');
+			biblioModal.setAttribute('aria-hidden', 'false');
+			document.body.style.overflow = 'hidden';
+			return;
+		}
+
+		if (event.target.closest('[data-bep-biblio-close]')) {
+			closeBiblioModal();
+			return;
+		}
+
 		const lbTrigger = event.target.closest('[data-bep-lightbox]');
 		if (lbTrigger && lightbox && lightboxImg) {
 			event.preventDefault();
@@ -885,6 +906,8 @@
 		if (event.key === 'Escape') {
 			if (lightbox && lightbox.classList.contains('is-open')) {
 				closeLightbox();
+			} else if (biblioModal && biblioModal.classList.contains('is-open')) {
+				closeBiblioModal();
 			} else if (modal && modal.classList.contains('is-open')) {
 				closeModal();
 			}

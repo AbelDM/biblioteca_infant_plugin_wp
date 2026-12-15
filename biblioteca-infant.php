@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.6.0
+ * Version:           2.7.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.6.0' );
+define( 'BEP_VERSION', '2.7.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -277,17 +277,22 @@ final class BEP_Plugin {
 		$grid_gap           = max( 10, min( 48, absint( $s['grid_gap'] ) ) );
 		$card_padding       = max( 8, min( 32, absint( $s['card_padding'] ) ) );
 
-		$use_theme_colors = ! empty( $s['use_theme_colors'] );
-		$text_color       = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
-		$title_color      = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_title'] ) ?: 'inherit' );
-		$primary_hex      = sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f';
-		$btn_pri_bg       = sanitize_hex_color( $s['color_btn_primary_bg'] ) ?: $primary_hex;
-		$btn_pri_text     = sanitize_hex_color( $s['color_btn_primary_text'] ) ?: '#ffffff';
-		$btn_sec_bg       = sanitize_hex_color( $s['color_btn_secondary_bg'] ) ?: 'transparent';
-		$btn_sec_text     = sanitize_hex_color( $s['color_btn_secondary_text'] ) ?: $primary_hex;
+		$use_theme_colors   = ! empty( $s['use_theme_colors'] );
+		$text_color         = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
+		$card_title_color   = $use_theme_colors && empty( $s['color_card_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_card_title'] ?: $s['color_title'] ) ?: 'inherit' );
+		$single_title_color = $use_theme_colors && empty( $s['color_single_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_single_title'] ?: $s['color_title'] ) ?: 'inherit' );
+		$primary_hex        = sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f';
+		$btn_pri_bg         = sanitize_hex_color( $s['color_btn_primary_bg'] ) ?: $primary_hex;
+		$btn_pri_text       = sanitize_hex_color( $s['color_btn_primary_text'] ) ?: '#ffffff';
+		$btn_sec_bg         = sanitize_hex_color( $s['color_btn_secondary_bg'] ) ?: 'transparent';
+		$btn_sec_text       = sanitize_hex_color( $s['color_btn_secondary_text'] ) ?: $primary_hex;
+		$s_btn_pri_bg       = sanitize_hex_color( $s['single_btn_primary_bg'] ) ?: $btn_pri_bg;
+		$s_btn_pri_text     = sanitize_hex_color( $s['single_btn_primary_text'] ) ?: $btn_pri_text;
+		$s_btn_sec_bg       = sanitize_hex_color( $s['single_btn_secondary_bg'] ) ?: $btn_sec_bg;
+		$s_btn_sec_text     = sanitize_hex_color( $s['single_btn_secondary_text'] ) ?: $btn_sec_text;
 
 		$css = sprintf(
-			':root{--bep-primary:%1$s;--bep-secondary:%2$s;--bep-card-bg:%3$s;--bep-surface:%4$s;--bep-sale-badge:%5$s;--bep-free-badge:%6$s;--bep-text:%7$s;--bep-muted:%8$s;--bep-title-color:%9$s;--bep-font:%10$s;--bep-card-title-size:%11$dpx;--bep-card-subtitle-size:%12$dpx;--bep-single-title-size:%13$dpx;--bep-title-weight:%14$s;--bep-title-align:%15$s;--bep-radius:%16$s;--bep-shadow:%17$s;--bep-grid-gap:%18$dpx;--bep-card-padding:%19$dpx;--bep-cover-ratio:%20$s;--bep-cover-card-height:%21$dpx;--bep-cover-card-width:%22$s;--bep-cover-single-width:%23$dpx;--bep-cover-single-height:%24$s;--bep-btn-primary-bg:%25$s;--bep-btn-primary-text:%26$s;--bep-btn-secondary-bg:%27$s;--bep-btn-secondary-text:%28$s;}',
+			':root{--bep-primary:%1$s;--bep-secondary:%2$s;--bep-card-bg:%3$s;--bep-surface:%4$s;--bep-sale-badge:%5$s;--bep-free-badge:%6$s;--bep-text:%7$s;--bep-muted:%8$s;--bep-title-color:%9$s;--bep-card-title-color:%9$s;--bep-single-title-color:%10$s;--bep-font:%11$s;--bep-card-title-size:%12$dpx;--bep-card-subtitle-size:%13$dpx;--bep-single-title-size:%14$dpx;--bep-title-weight:%15$s;--bep-title-align:%16$s;--bep-radius:%17$s;--bep-shadow:%18$s;--bep-grid-gap:%19$dpx;--bep-card-padding:%20$dpx;--bep-cover-ratio:%21$s;--bep-cover-card-height:%22$dpx;--bep-cover-card-width:%23$s;--bep-cover-single-width:%24$dpx;--bep-cover-single-height:%25$s;--bep-btn-primary-bg:%26$s;--bep-btn-primary-text:%27$s;--bep-btn-secondary-bg:%28$s;--bep-btn-secondary-text:%29$s;--bep-single-btn-primary-bg:%30$s;--bep-single-btn-primary-text:%31$s;--bep-single-btn-secondary-bg:%32$s;--bep-single-btn-secondary-text:%33$s;}',
 			$primary_hex,
 			sanitize_hex_color( $s['color_secondary'] ) ?: '#c89b3c',
 			sanitize_hex_color( $s['color_card_bg'] ) ?: '#ffffff',
@@ -296,7 +301,8 @@ final class BEP_Plugin {
 			sanitize_hex_color( $s['color_free_badge'] ) ?: '#0f766e',
 			$text_color,
 			sanitize_hex_color( $s['color_muted'] ) ?: '#64748b',
-			$title_color,
+			$card_title_color,
+			$single_title_color,
 			$font_stack,
 			$card_title_size,
 			$card_subtitle_size,
@@ -315,7 +321,11 @@ final class BEP_Plugin {
 			$btn_pri_bg,
 			$btn_pri_text,
 			$btn_sec_bg,
-			$btn_sec_text
+			$btn_sec_text,
+			$s_btn_pri_bg,
+			$s_btn_pri_text,
+			$s_btn_sec_bg,
+			$s_btn_sec_text
 		);
 
 		if ( empty( $s['cover_hover_3d'] ) ) {
@@ -371,11 +381,19 @@ final class BEP_Plugin {
 			'color_free_badge'         => '#0f766e',
 			'color_text'               => '#1f2937',
 			'color_muted'              => '#64748b',
-			'color_title'              => '#111827',
-			'color_btn_primary_bg'     => '#1e3a5f',
-			'color_btn_primary_text'   => '#ffffff',
-			'color_btn_secondary_bg'   => '',
-			'color_btn_secondary_text' => '#1e3a5f',
+			'color_title'               => '#111827',
+			'color_card_title'          => '',
+			'color_single_title'        => '',
+			'color_btn_primary_bg'      => '#1e3a5f',
+			'color_btn_primary_text'    => '#ffffff',
+			'color_btn_secondary_bg'    => '',
+			'color_btn_secondary_text'  => '#1e3a5f',
+			'single_btn_primary_bg'     => '#1e3a5f',
+			'single_btn_primary_text'   => '#ffffff',
+			'single_btn_secondary_bg'   => '',
+			'single_btn_secondary_text' => '#1e3a5f',
+			// Orden de la Ficha Bibliográfica.
+			'biblio_order'              => 'author,coauthor,tipo,publisher,year,pages_duration,country,language,dimensions,weight,edition,design,illustration,version,printing,isbn',
 			// Tipografía y títulos.
 			'font_family'              => 'inherit',
 			'card_title_size'          => 18,

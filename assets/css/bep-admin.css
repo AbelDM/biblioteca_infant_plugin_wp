@@ -353,6 +353,61 @@
 	line-height: 1.1;
 }
 
+/* Checkboxes de Líneas de Acción en metabox */
+.bep-lineas-checkboxes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.bep-linea-pill-check {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 12px;
+	border: 1px solid #cbd5e1;
+	border-radius: 999px;
+	background: #ffffff;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.bep-linea-pill-check:hover {
+	border-color: #1e3a5f;
+}
+
+/* Lista arrastrable del orden de Ficha Bibliográfica */
+.bep-sortable-list {
+	margin: 10px 0 0;
+	padding: 0;
+	list-style: none;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.bep-sortable-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 10px;
+	background: #f8fafc;
+	border: 1px solid #cbd5e1;
+	border-radius: 6px;
+	cursor: move;
+	font-size: 13px;
+	font-weight: 600;
+	color: #1e293b;
+}
+
+.bep-sortable-item .dashicons {
+	color: #64748b;
+	font-size: 16px;
+	width: 16px;
+	height: 16px;
+}
+
 /* Campos repetibles de Ficha Bibliográfica */
 .bep-custom-biblio-rows {
 	display: flex;

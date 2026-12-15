@@ -496,18 +496,22 @@
 
 .bep-card-title {
 	margin: 0;
-	font-size: var(--bep-card-title-size);
-	font-weight: var(--bep-title-weight);
+	font-size: var(--bep-card-title-size) !important;
+	font-weight: var(--bep-title-weight) !important;
 	line-height: 1.3;
 }
 
-.bep-card-title a {
-	color: var(--bep-title-color);
-	text-decoration: none;
+.bep-catalog .bep-card-title a,
+.bep-single-wrapper .bep-card-title a {
+	color: var(--bep-card-title-color, var(--bep-title-color)) !important;
+	text-decoration: none !important;
+	font-size: inherit !important;
+	font-weight: inherit !important;
 }
 
-.bep-card-title a:hover {
-	color: var(--bep-primary);
+.bep-catalog .bep-card-title a:hover,
+.bep-single-wrapper .bep-card-title a:hover {
+	color: var(--bep-primary) !important;
 }
 
 .bep-card-subtitle {
@@ -633,7 +637,13 @@
 	width: auto;
 }
 
-/* --- Botones --- */
+/* --- Botones (protegidos contra estilos globales de enlaces del tema WordPress) --- */
+.bep-catalog a.bep-btn,
+.bep-catalog button.bep-btn,
+.bep-single-wrapper a.bep-btn,
+.bep-single-wrapper button.bep-btn,
+.bep-modal a.bep-btn,
+.bep-modal button.bep-btn,
 .bep-btn {
 	display: inline-flex;
 	align-items: center;
@@ -643,7 +653,7 @@
 	border-radius: var(--bep-radius);
 	font-size: 13.5px;
 	font-weight: 600;
-	text-decoration: none;
+	text-decoration: none !important;
 	cursor: pointer;
 	border: 1px solid transparent;
 	transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
@@ -655,25 +665,69 @@
 	height: 15px;
 }
 
+.bep-catalog a.bep-btn--primary,
+.bep-catalog button.bep-btn--primary,
+.bep-modal a.bep-btn--primary,
+.bep-modal button.bep-btn--primary,
 .bep-btn--primary {
-	background: var(--bep-btn-primary-bg);
-	color: var(--bep-btn-primary-text);
+	background-color: var(--bep-btn-primary-bg) !important;
+	color: var(--bep-btn-primary-text) !important;
+	border-color: var(--bep-btn-primary-bg) !important;
 }
 
+.bep-catalog a.bep-btn--primary:hover,
+.bep-catalog button.bep-btn--primary:hover,
+.bep-modal a.bep-btn--primary:hover,
+.bep-modal button.bep-btn--primary:hover,
 .bep-btn--primary:hover {
 	filter: brightness(1.1);
-	color: var(--bep-btn-primary-text);
+	color: var(--bep-btn-primary-text) !important;
 }
 
+.bep-catalog a.bep-btn--outline,
+.bep-catalog button.bep-btn--outline,
+.bep-modal a.bep-btn--outline,
+.bep-modal button.bep-btn--outline,
 .bep-btn--outline {
-	background: var(--bep-btn-secondary-bg);
-	border-color: var(--bep-btn-secondary-text);
-	color: var(--bep-btn-secondary-text);
+	background-color: var(--bep-btn-secondary-bg) !important;
+	border-color: var(--bep-btn-secondary-text) !important;
+	color: var(--bep-btn-secondary-text) !important;
 }
 
+.bep-catalog a.bep-btn--outline:hover,
+.bep-catalog button.bep-btn--outline:hover,
+.bep-modal a.bep-btn--outline:hover,
+.bep-modal button.bep-btn--outline:hover,
 .bep-btn--outline:hover {
-	background: var(--bep-btn-secondary-text);
-	color: #ffffff;
+	background-color: var(--bep-btn-secondary-text) !important;
+	color: #ffffff !important;
+}
+
+/* Colores independientes para botones en Vista Individual */
+.bep-single-wrapper a.bep-btn--primary,
+.bep-single-wrapper button.bep-btn--primary {
+	background-color: var(--bep-single-btn-primary-bg, var(--bep-btn-primary-bg)) !important;
+	color: var(--bep-single-btn-primary-text, var(--bep-btn-primary-text)) !important;
+	border-color: var(--bep-single-btn-primary-bg, var(--bep-btn-primary-bg)) !important;
+}
+
+.bep-single-wrapper a.bep-btn--primary:hover,
+.bep-single-wrapper button.bep-btn--primary:hover {
+	filter: brightness(1.1);
+	color: var(--bep-single-btn-primary-text, var(--bep-btn-primary-text)) !important;
+}
+
+.bep-single-wrapper a.bep-btn--outline,
+.bep-single-wrapper button.bep-btn--outline {
+	background-color: var(--bep-single-btn-secondary-bg, var(--bep-btn-secondary-bg)) !important;
+	border-color: var(--bep-single-btn-secondary-text, var(--bep-btn-secondary-text)) !important;
+	color: var(--bep-single-btn-secondary-text, var(--bep-btn-secondary-text)) !important;
+}
+
+.bep-single-wrapper a.bep-btn--outline:hover,
+.bep-single-wrapper button.bep-btn--outline:hover {
+	background-color: var(--bep-single-btn-secondary-text, var(--bep-btn-secondary-text)) !important;
+	color: #ffffff !important;
 }
 
 .bep-btn--lg {
@@ -1432,11 +1486,11 @@
 	margin-bottom: 12px;
 }
 
-.bep-single-title {
+.bep-single-wrapper .bep-single-title {
 	margin: 0 0 6px;
-	font-size: clamp(24px, 3vw, var(--bep-single-title-size));
-	font-weight: var(--bep-title-weight);
-	color: var(--bep-title-color);
+	font-size: clamp(24px, 3vw, var(--bep-single-title-size)) !important;
+	font-weight: var(--bep-title-weight) !important;
+	color: var(--bep-single-title-color, var(--bep-title-color)) !important;
 	line-height: 1.2;
 }
 
@@ -1697,6 +1751,49 @@
 	padding: 10px 18px 14px;
 	border-top: 1px solid var(--bep-border);
 	background: var(--bep-card-bg);
+}
+
+/* Botón y Pop-up de Ficha Bibliográfica */
+.bep-biblio-trigger-wrap {
+	margin: 18px 0 8px;
+}
+
+.bep-biblio-trigger-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 16px;
+	border-radius: var(--bep-radius);
+	border: 1px solid var(--bep-border);
+	background: var(--bep-surface);
+	color: var(--bep-primary) !important;
+	font-size: 13.5px;
+	font-weight: 700;
+	cursor: pointer;
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.bep-biblio-trigger-btn svg {
+	width: 16px;
+	height: 16px;
+}
+
+.bep-biblio-trigger-btn:hover {
+	border-color: var(--bep-primary);
+	background: #ffffff;
+}
+
+.bep-modal-dialog--biblio {
+	max-width: 580px;
+}
+
+.bep-biblio-modal-heading {
+	margin: 0 0 16px;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--bep-primary);
+	padding-bottom: 10px;
+	border-bottom: 2px solid color-mix(in srgb, var(--bep-primary) 16%, transparent);
 }
 
 /* Aviso solidario sin fines de lucro (publicaciones de pago) */
