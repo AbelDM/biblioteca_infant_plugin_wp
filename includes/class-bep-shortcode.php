@@ -127,62 +127,63 @@ final class BEP_Shortcode {
 			style="--bep-cols: <?php echo esc_attr( (string) $columnas ); ?>;">
 
 			<?php if ( ! empty( $settings['show_search_bar'] ) || ! empty( $settings['show_filters'] ) || ! empty( $settings['show_view_switcher'] ) ) : ?>
-			<!-- Barra de búsqueda y filtros -->
-			<div class="bep-toolbar" role="search">
-				<?php if ( ! empty( $settings['show_search_bar'] ) ) : ?>
-				<div class="bep-search-wrap">
-					<svg class="bep-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-					<input type="search"
-						class="bep-search-input"
-						placeholder="<?php esc_attr_e( 'Buscar por título, subtítulo, autor, editor o código...', 'biblioteca-infant' ); ?>"
-						aria-label="<?php esc_attr_e( 'Buscar publicaciones', 'biblioteca-infant' ); ?>">
-				</div>
-				<?php endif; ?>
+			<!-- Barra minimalista y compacta de búsqueda y filtros -->
+			<div class="bep-toolbar bep-toolbar--minimal" role="search">
+				<div class="bep-toolbar-line">
+					<?php if ( ! empty( $settings['show_search_bar'] ) ) : ?>
+					<div class="bep-search-wrap">
+						<svg class="bep-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+						<input type="search"
+							class="bep-search-input"
+							placeholder="<?php esc_attr_e( 'Buscar título, autor...', 'biblioteca-infant' ); ?>"
+							aria-label="<?php esc_attr_e( 'Buscar publicaciones', 'biblioteca-infant' ); ?>">
+					</div>
+					<?php endif; ?>
 
-				<?php if ( ! empty( $settings['show_filters'] ) || ! empty( $settings['show_view_switcher'] ) ) : ?>
-				<div class="bep-filters-row">
 					<?php if ( ! empty( $settings['show_filters'] ) ) : ?>
-					<select class="bep-filter-select" data-filter="tipo" aria-label="<?php esc_attr_e( 'Filtrar por tipo de material', 'biblioteca-infant' ); ?>">
-						<option value=""><?php esc_html_e( 'Todos los tipos', 'biblioteca-infant' ); ?></option>
-						<?php if ( ! is_wp_error( $tipos ) ) : ?>
-							<?php foreach ( $tipos as $term ) : ?>
-								<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $tipo, $term->slug ); ?>>
-									<?php echo esc_html( $term->name ); ?>
-								</option>
+					<div class="bep-filters-inline">
+						<select class="bep-filter-select" data-filter="tipo" aria-label="<?php esc_attr_e( 'Filtrar por tipo de material', 'biblioteca-infant' ); ?>">
+							<option value=""><?php esc_html_e( 'Tipo', 'biblioteca-infant' ); ?></option>
+							<?php if ( ! is_wp_error( $tipos ) ) : ?>
+								<?php foreach ( $tipos as $term ) : ?>
+									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $tipo, $term->slug ); ?>>
+										<?php echo esc_html( $term->name ); ?>
+									</option>
+								<?php endforeach; ?>
+							<?php endif; ?>
+						</select>
+
+						<select class="bep-filter-select" data-filter="coleccion" aria-label="<?php esc_attr_e( 'Filtrar por colección', 'biblioteca-infant' ); ?>">
+							<option value=""><?php esc_html_e( 'Colección', 'biblioteca-infant' ); ?></option>
+							<?php if ( ! is_wp_error( $colecciones ) ) : ?>
+								<?php foreach ( $colecciones as $term ) : ?>
+									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $coleccion, $term->slug ); ?>>
+										<?php echo esc_html( $term->name ); ?>
+									</option>
+								<?php endforeach; ?>
+							<?php endif; ?>
+						</select>
+
+						<select class="bep-filter-select" data-filter="year" aria-label="<?php esc_attr_e( 'Filtrar por año', 'biblioteca-infant' ); ?>">
+							<option value=""><?php esc_html_e( 'Año', 'biblioteca-infant' ); ?></option>
+							<?php foreach ( $years as $y ) : ?>
+								<option value="<?php echo esc_attr( $y ); ?>"><?php echo esc_html( $y ); ?></option>
 							<?php endforeach; ?>
-						<?php endif; ?>
-					</select>
+						</select>
 
-					<select class="bep-filter-select" data-filter="coleccion" aria-label="<?php esc_attr_e( 'Filtrar por colección', 'biblioteca-infant' ); ?>">
-						<option value=""><?php esc_html_e( 'Todas las colecciones', 'biblioteca-infant' ); ?></option>
-						<?php if ( ! is_wp_error( $colecciones ) ) : ?>
-							<?php foreach ( $colecciones as $term ) : ?>
-								<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $coleccion, $term->slug ); ?>>
-									<?php echo esc_html( $term->name ); ?>
-								</option>
-							<?php endforeach; ?>
-						<?php endif; ?>
-					</select>
+						<select class="bep-filter-select" data-filter="modalidad" aria-label="<?php esc_attr_e( 'Filtrar por modalidad', 'biblioteca-infant' ); ?>">
+							<option value=""><?php esc_html_e( 'Acceso', 'biblioteca-infant' ); ?></option>
+							<option value="free" <?php selected( $modalidad, 'free' ); ?>><?php esc_html_e( 'Gratuitos', 'biblioteca-infant' ); ?></option>
+							<option value="paid" <?php selected( $modalidad, 'paid' ); ?>><?php esc_html_e( 'De pago', 'biblioteca-infant' ); ?></option>
+						</select>
 
-					<select class="bep-filter-select" data-filter="year" aria-label="<?php esc_attr_e( 'Filtrar por año', 'biblioteca-infant' ); ?>">
-						<option value=""><?php esc_html_e( 'Todos los años', 'biblioteca-infant' ); ?></option>
-						<?php foreach ( $years as $y ) : ?>
-							<option value="<?php echo esc_attr( $y ); ?>"><?php echo esc_html( $y ); ?></option>
-						<?php endforeach; ?>
-					</select>
-
-					<select class="bep-filter-select" data-filter="modalidad" aria-label="<?php esc_attr_e( 'Filtrar por modalidad', 'biblioteca-infant' ); ?>">
-						<option value=""><?php esc_html_e( 'Todos (Gratis / Pago)', 'biblioteca-infant' ); ?></option>
-						<option value="free" <?php selected( $modalidad, 'free' ); ?>><?php esc_html_e( 'Solo gratuitos', 'biblioteca-infant' ); ?></option>
-						<option value="paid" <?php selected( $modalidad, 'paid' ); ?>><?php esc_html_e( 'Solo de pago', 'biblioteca-infant' ); ?></option>
-					</select>
-
-					<select class="bep-filter-select" data-filter="orderby" aria-label="<?php esc_attr_e( 'Ordenar publicaciones', 'biblioteca-infant' ); ?>">
-						<option value="recent"><?php esc_html_e( 'Más recientes', 'biblioteca-infant' ); ?></option>
-						<option value="downloads"><?php esc_html_e( 'Más descargados', 'biblioteca-infant' ); ?></option>
-						<option value="title_asc"><?php esc_html_e( 'Alfabético (A-Z)', 'biblioteca-infant' ); ?></option>
-						<option value="price_asc"><?php esc_html_e( 'Menor precio', 'biblioteca-infant' ); ?></option>
-					</select>
+						<select class="bep-filter-select" data-filter="orderby" aria-label="<?php esc_attr_e( 'Ordenar publicaciones', 'biblioteca-infant' ); ?>">
+							<option value="recent"><?php esc_html_e( 'Recientes', 'biblioteca-infant' ); ?></option>
+							<option value="downloads"><?php esc_html_e( 'Más descargados', 'biblioteca-infant' ); ?></option>
+							<option value="title_asc"><?php esc_html_e( 'A-Z', 'biblioteca-infant' ); ?></option>
+							<option value="price_asc"><?php esc_html_e( 'Menor precio', 'biblioteca-infant' ); ?></option>
+						</select>
+					</div>
 					<?php endif; ?>
 
 					<?php if ( ! empty( $settings['show_view_switcher'] ) ) : ?>
@@ -196,19 +197,18 @@ final class BEP_Shortcode {
 					</div>
 					<?php endif; ?>
 				</div>
-				<?php endif; ?>
 
 				<div class="bep-toolbar-meta">
 					<span class="bep-results-count">
 						<?php
 						printf(
-							esc_html( _n( '%s publicación encontrada', '%s publicaciones encontradas', (int) $query->found_posts, 'biblioteca-infant' ) ),
+							esc_html( _n( '%s publicación', '%s publicaciones', (int) $query->found_posts, 'biblioteca-infant' ) ),
 							'<strong>' . esc_html( number_format_i18n( (int) $query->found_posts ) ) . '</strong>'
 						);
 						?>
 					</span>
 					<button type="button" class="bep-reset-filters" style="display:none;">
-						<?php esc_html_e( 'Limpiar filtros', 'biblioteca-infant' ); ?>
+						<?php esc_html_e( 'Limpiar', 'biblioteca-infant' ); ?>
 					</button>
 				</div>
 			</div>
@@ -367,11 +367,9 @@ final class BEP_Shortcode {
 						</div>
 					<?php else : ?>
 						<div class="bep-card-actions bep-card-actions--full">
-							<?php if ( $data['has_gallery'] || $data['is_pdf'] || $data['has_audio'] ) : ?>
-								<button type="button" class="bep-btn bep-btn--outline bep-quickview-trigger" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
-									<?php echo $data['has_audio'] && ! $data['has_file'] && ! $data['has_gallery'] ? esc_html__( 'Escuchar', 'biblioteca-infant' ) : esc_html__( 'Leer', 'biblioteca-infant' ); ?>
-								</button>
-							<?php endif; ?>
+							<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--outline">
+								<?php esc_html_e( 'VER', 'biblioteca-infant' ); ?>
+							</a>
 
 							<?php if ( $data['has_file'] ) : ?>
 								<?php if ( $data['password_protected'] ) : ?>
@@ -384,10 +382,6 @@ final class BEP_Shortcode {
 										<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
 									</a>
 								<?php endif; ?>
-							<?php elseif ( ! $data['has_gallery'] && ! $data['has_audio'] ) : ?>
-								<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--primary">
-									<?php esc_html_e( 'Ver ficha', 'biblioteca-infant' ); ?>
-								</a>
 							<?php endif; ?>
 						</div>
 					<?php endif; ?>

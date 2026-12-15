@@ -684,33 +684,26 @@
 	};
 
 	const renderModalContent = (d, focusPassword = false) => {
-		const hasGallery = Array.isArray(d.gallery) && d.gallery.length > 0;
-		const hasPdf = Boolean(d.pdf_view_url);
-		const hasReader = hasGallery || hasPdf;
-		const biblioRowsHtml = buildBiblioRows(d);
-
 		let actionBlock = '';
 		if (d.modality === 'paid') {
 			const oldPrice = d.discount_percent > 0 ? `<span class="bep-price-old">${escapeHtml(d.price_regular_fmt)}</span>` : '';
 			const buyBtn = d.buy_url
-				? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--primary bep-track-buy" data-post-id="${d.id}">${escapeHtml(d.buy_text)}</a>`
+				? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--outline bep-track-buy" data-post-id="${d.id}">${escapeHtml(d.buy_text)}</a>`
 				: '';
 			actionBlock = `
-				<div class="bep-access-box">
-					<div class="bep-price-block bep-price-block--lg">
-						${oldPrice}
-						<span class="bep-price-current">${escapeHtml(d.effective_price_fmt || 'Consultar')}</span>
-					</div>
-					<div class="bep-action-row">
-						${buyBtn}
-						<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline">Ver ficha completa</a>
-					</div>
+				<div class="bep-price-block bep-price-block--lg" style="margin:14px 0 12px;">
+					${oldPrice}
+					<span class="bep-price-current">${escapeHtml(d.effective_price_fmt || 'Consultar')}</span>
+				</div>
+				<div class="bep-action-row">
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">Ver publicación completa &rarr;</a>
+					${buyBtn}
 				</div>
 			`;
-		} else if (d.password_protected) {
+		} else if (d.password_protected && focusPassword) {
 			actionBlock = `
-				<div class="bep-password-box" data-bep-password-box data-post-id="${d.id}">
-					<p class="bep-password-notice">Esta publicación está protegida con contraseña. Ingrésala para descargar o escuchar el audio.</p>
+				<div class="bep-password-box" data-bep-password-box data-post-id="${d.id}" style="margin:14px 0;">
+					<p class="bep-password-notice">Esta publicación está protegida con contraseña. Ingrésala para descargar.</p>
 					<form class="bep-password-form" data-post-id="${d.id}">
 						<input type="password" name="password" class="bep-input" placeholder="Contraseña..." required>
 						<button type="submit" class="bep-btn bep-btn--primary">Desbloquear</button>
@@ -718,118 +711,46 @@
 					<div class="bep-password-feedback" aria-live="polite"></div>
 					<div class="bep-unlocked-actions" style="display:none;"></div>
 				</div>
+				<div class="bep-action-row">
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline">Ver publicación completa &rarr;</a>
+				</div>
 			`;
 		} else {
 			const dlBtn = d.download_url
-				? `<a href="${escapeHtml(d.download_url)}" class="bep-btn bep-btn--primary">${escapeHtml(i18n.downloadNow)} ${d.file_size ? `(${escapeHtml(d.file_ext)} ${escapeHtml(d.file_size)})` : ''}</a>`
+				? `<a href="${escapeHtml(d.download_url)}" class="bep-btn bep-btn--outline">${escapeHtml(i18n.downloadNow)}</a>`
 				: '';
 			actionBlock = `
-				<div class="bep-action-row" style="margin-bottom:14px;">
+				<div class="bep-action-row" style="margin-top:18px;">
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">Ver publicación completa &rarr;</a>
 					${dlBtn}
-					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline">Ver página completa</a>
 				</div>
 			`;
 		}
 
-		let readerHtml = '';
-		if (hasGallery) {
-			readerHtml = `
-				<div class="bep-gallery-reader" data-bep-gallery-reader data-images='${escapeHtml(JSON.stringify(d.gallery))}'>
-					<div class="bep-reader-toolbar">
-						<div class="bep-reader-nav">
-							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-prev>&laquo; Anterior</button>
-							<span class="bep-reader-counter" data-gallery-counter>1 / ${d.gallery.length}</span>
-							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-next>Siguiente &raquo;</button>
-						</div>
-						<div class="bep-reader-zoom">
-							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-zoom-out>-</button>
-							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-zoom-reset>100%</button>
-							<button type="button" class="bep-btn bep-btn--sm bep-btn--outline" data-gallery-zoom-in>+</button>
-						</div>
-					</div>
-					<div class="bep-reader-stage">
-						<img src="${escapeHtml(d.gallery[0].full)}" alt="${escapeHtml(d.title)}" data-gallery-img>
-					</div>
-				</div>
-			`;
-		} else if (hasPdf) {
-			if (settings && settings.pdf_reader_mode === 'iframe') {
-				readerHtml = `
-					<div class="bep-pdf-frame-wrap">
-						<iframe src="${escapeHtml(d.pdf_view_url)}#toolbar=1&navpanes=0" title="${escapeHtml(d.title)}"></iframe>
-					</div>
-				`;
-			} else {
-				readerHtml = buildPdfJsMarkup(d.pdf_view_url);
-			}
-		}
-
-		const audioSection = d.audio_url
-			? buildAudioPlayerHtml(d.audio_url)
-			: d.has_audio && d.password_protected
-				? '<div data-bep-audio-slot></div>'
-				: '';
-
-		const additionalSection = d.additional_info && d.additional_info.trim() !== ''
-			? `<div class="bep-additional-info-box"><h3>Información adicional</h3><div class="bep-prose">${d.additional_info}</div></div>`
-			: '';
-
-		const apaSection = settings && settings.show_apa_citation
-			? `
-				<div class="bep-cite-box" style="margin-top:14px;">
-					<p class="bep-cite-text">${escapeHtml(d.apa_citation)}</p>
-					<button type="button" class="bep-btn bep-btn--sm bep-btn--outline bep-copy-cite" data-cite="${escapeHtml(d.apa_citation)}">${escapeHtml(i18n.copyCite)}</button>
-				</div>
-			`
-			: '';
+		const quickMeta = [
+			d.year ? `<span class="bep-card-year">${escapeHtml(d.year)}</span>` : '',
+			d.version ? `<span class="bep-pill-version">${escapeHtml(d.version)}</span>` : '',
+			d.pages_duration ? `<span class="bep-meta-chip">${escapeHtml(d.pages_duration)}</span>` : '',
+		].filter(Boolean).join('');
 
 		modalBody.innerHTML = `
-			<div class="bep-modal-tabs">
-				<button type="button" class="bep-modal-tab is-active" data-modal-pane="info">Detalles y Descarga</button>
-				${biblioRowsHtml ? '<button type="button" class="bep-modal-tab" data-modal-pane="biblio">Ficha Bibliográfica</button>' : ''}
-				${hasReader ? '<button type="button" class="bep-modal-tab" data-modal-pane="reader">Leer en línea</button>' : ''}
-			</div>
-
-			<div class="bep-modal-pane is-active" data-pane="info">
-				<div class="bep-modal-layout">
-					<div class="bep-modal-cover">
-						${d.cover_url ? `<img src="${escapeHtml(d.cover_url)}" alt="${escapeHtml(d.title)}">` : `<div class="bep-cover-placeholder"><span>${escapeHtml(d.title)}</span></div>`}
+			<div class="bep-modal-layout bep-modal-layout--simple">
+				<div class="bep-modal-cover">
+					${d.cover_url ? `<img src="${escapeHtml(d.cover_url)}" alt="${escapeHtml(d.title)}">` : `<div class="bep-cover-placeholder"><span>${escapeHtml(d.title)}</span></div>`}
+				</div>
+				<div class="bep-modal-info">
+					<div class="bep-single-tags">
+						${(d.tipos || []).map((t) => `<span class="bep-pill-type">${escapeHtml(t)}</span>`).join('')}
+						${quickMeta}
 					</div>
-					<div class="bep-modal-info">
-						<div class="bep-single-tags">
-							${(d.tipos || []).map((t) => `<span class="bep-pill-type">${escapeHtml(t)}</span>`).join('')}
-							${(d.colecciones || []).map((c) => `<span class="bep-pill-collection">${escapeHtml(c)}</span>`).join('')}
-							${d.version ? `<span class="bep-pill-version">${escapeHtml(d.version)}</span>` : ''}
-						</div>
-						<h2 id="bep-modal-title" class="bep-modal-title">${escapeHtml(d.title)}</h2>
-						${d.subtitle ? `<p class="bep-modal-subtitle">${escapeHtml(d.subtitle)}</p>` : ''}
-						${d.author ? `<p class="bep-card-author" style="margin-bottom:14px;">${escapeHtml(d.author)}${d.coauthor ? ` · ${escapeHtml(d.coauthor)}` : ''}${d.year ? ` · ${escapeHtml(d.year)}` : ''}</p>` : ''}
-						${actionBlock}
-						${audioSection}
-						<div class="bep-prose">${d.content || `<p>${escapeHtml(d.excerpt)}</p>`}</div>
-						${additionalSection}
-						${apaSection}
-					</div>
+					<h2 id="bep-modal-title" class="bep-modal-title">${escapeHtml(d.title)}</h2>
+					${d.subtitle ? `<p class="bep-modal-subtitle">${escapeHtml(d.subtitle)}</p>` : ''}
+					${d.excerpt ? `<p class="bep-modal-excerpt">${escapeHtml(d.excerpt)}</p>` : ''}
+					${actionBlock}
 				</div>
 			</div>
-
-			${biblioRowsHtml ? `<div class="bep-modal-pane" data-pane="biblio"><dl class="bep-specs-list" style="border:1px solid var(--bep-border);border-radius:var(--bep-radius);">${biblioRowsHtml}</dl></div>` : ''}
-			${hasReader ? `<div class="bep-modal-pane" data-pane="reader">${readerHtml}</div>` : ''}
 		`;
 
-		modalBody.querySelectorAll('.bep-modal-tab').forEach((tab) => {
-			tab.addEventListener('click', () => {
-				const target = tab.dataset.modalPane;
-				modalBody.querySelectorAll('.bep-modal-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-				modalBody.querySelectorAll('.bep-modal-pane').forEach((p) => p.classList.toggle('is-active', p.dataset.pane === target));
-				if (target === 'reader') {
-					modalBody.querySelectorAll('[data-bep-pdfjs]').forEach(initPdfJsReader);
-				}
-			});
-		});
-
-		modalBody.querySelectorAll('[data-bep-audio-player]').forEach(initAudioPlayer);
-		modalBody.querySelectorAll('[data-bep-gallery-reader]').forEach(initGalleryReader);
 		bindPasswordForms(modalBody);
 
 		if (focusPassword) {
