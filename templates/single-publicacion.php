@@ -168,10 +168,6 @@ while ( have_posts() ) :
 								<?php endif; ?>
 								<?php if ( 'free' === $data['modality'] ) : ?>
 									<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
-								<?php elseif ( $data['discount_percent'] > 0 ) : ?>
-									<span class="bep-badge bep-badge--sale">
-										<?php echo esc_html( sprintf( __( 'Oferta -%d%%', 'biblioteca-infant' ), $data['discount_percent'] ) ); ?>
-									</span>
 								<?php endif; ?>
 							</div>
 						<?php endif; ?>
@@ -248,6 +244,27 @@ while ( have_posts() ) :
 										<?php esc_html_e( 'Ver muestra (3 págs.)', 'biblioteca-infant' ); ?>
 									</a>
 								<?php endif; ?>
+
+								<div class="bep-single-stats-inline">
+									<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?>">
+										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+										<strong><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></strong>
+									</span>
+									<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Solicitudes / Compras', 'biblioteca-infant' ); ?>">
+										<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+										<strong><?php echo esc_html( number_format_i18n( $data['buy_clicks'] ) ); ?></strong>
+									</span>
+								</div>
+
+								<button type="button"
+									class="bep-share-icon-btn bep-share-icon-btn--lg"
+									data-bep-share-trigger
+									data-share-title="<?php echo esc_attr( $data['title'] ); ?>"
+									data-share-url="<?php echo esc_url( $data['permalink'] ); ?>"
+									title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
+									aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
+									<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</button>
 							</div>
 
 							<?php if ( '' !== trim( (string) $settings['nonprofit_notice_text'] ) ) : ?>
@@ -294,6 +311,19 @@ while ( have_posts() ) :
 										</a>
 									<?php endif; ?>
 
+									<div class="bep-single-stats-inline">
+										<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?>">
+											<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+											<strong><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></strong>
+										</span>
+										<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
+											<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Descargas', 'biblioteca-infant' ); ?>">
+												<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+												<strong><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></strong>
+											</span>
+										<?php endif; ?>
+									</div>
+
 									<button type="button"
 										class="bep-share-icon-btn bep-share-icon-btn--lg"
 										data-bep-share-trigger
@@ -311,7 +341,7 @@ while ( have_posts() ) :
 					<!-- Modal Pop-up de Ficha Bibliográfica (se divide en 2 columnas si tiene más de 7 datos) -->
 					<?php if ( ! empty( $biblio_items ) ) : ?>
 						<?php
-						$total_biblio_rows = count( $biblio_items ) + 1 + ( ! empty( $settings['show_downloads'] ) ? 1 : 0 );
+						$total_biblio_rows = count( $biblio_items );
 						$is_two_cols       = $total_biblio_rows > 7;
 						?>
 						<div id="bep-biblio-modal" class="bep-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bep-biblio-modal-title">
@@ -327,16 +357,6 @@ while ( have_posts() ) :
 												<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
 											</li>
 										<?php endforeach; ?>
-										<?php if ( ! empty( $settings['show_downloads'] ) ) : ?>
-											<li class="bep-biblio-list-item">
-												<span class="bep-biblio-key"><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></span>
-												<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></span>
-											</li>
-										<?php endif; ?>
-										<li class="bep-biblio-list-item">
-											<span class="bep-biblio-key"><?php esc_html_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?></span>
-											<span class="bep-biblio-val"><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></span>
-										</li>
 									</ul>
 								</div>
 							</div>

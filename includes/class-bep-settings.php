@@ -184,6 +184,10 @@ final class BEP_Settings {
 			'biblio_btn_text'                 => sanitize_hex_color( $input['biblio_btn_text'] ?? '' ) ?: $d['biblio_btn_text'],
 			'biblio_btn_hover_bg'             => sanitize_hex_color( $input['biblio_btn_hover_bg'] ?? '' ) ?: $d['biblio_btn_hover_bg'],
 			'biblio_btn_hover_text'           => sanitize_hex_color( $input['biblio_btn_hover_text'] ?? '' ) ?: $d['biblio_btn_hover_text'],
+			'share_btn_bg'                    => sanitize_hex_color( $input['share_btn_bg'] ?? '' ) ?: $d['share_btn_bg'],
+			'share_btn_text'                  => sanitize_hex_color( $input['share_btn_text'] ?? '' ) ?: $d['share_btn_text'],
+			'share_btn_hover_bg'              => sanitize_hex_color( $input['share_btn_hover_bg'] ?? '' ) ?: $d['share_btn_hover_bg'],
+			'share_btn_hover_text'            => sanitize_hex_color( $input['share_btn_hover_text'] ?? '' ) ?: $d['share_btn_hover_text'],
 			'show_btn_icons'                  => $bool( 'show_btn_icons' ),
 			'btn_icon_size'                   => $int_range( 'btn_icon_size', 12, 28 ),
 			'btn_icon_color'                  => sanitize_hex_color( $input['btn_icon_color'] ?? '' ) ?: '',
@@ -565,8 +569,22 @@ final class BEP_Settings {
 										<tr>
 											<th><label><?php esc_html_e( 'Botón Ficha HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
 											<td>
-												<input type="text" name="bep_settings[biblio_btn_hover_bg]" value="<?php echo esc_attr( $s['biblio_btn_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
+												<input type="text" name="bep_settings[biblio_btn_hover_bg]" value="<?php echo esc_attr( $s['biblio_btn_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#4559b3">
 												<input type="text" name="bep_settings[biblio_btn_hover_text]" value="<?php echo esc_attr( $s['biblio_btn_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Botón Compartir (fondo / ícono)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[share_btn_bg]" value="<?php echo esc_attr( $s['share_btn_bg'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+												<input type="text" name="bep_settings[share_btn_text]" value="<?php echo esc_attr( $s['share_btn_text'] ); ?>" class="bep-color-picker" data-default-color="#4559b3">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Botón Compartir HOVER (fondo / ícono)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[share_btn_hover_bg]" value="<?php echo esc_attr( $s['share_btn_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#4559b3">
+												<input type="text" name="bep_settings[share_btn_hover_text]" value="<?php echo esc_attr( $s['share_btn_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
 											</td>
 										</tr>
 										<tr>
@@ -591,21 +609,24 @@ final class BEP_Settings {
 													'icon_back'     => __( 'Botón Volver a publicaciones', 'biblioteca-infant' ),
 												);
 												?>
-												<div class="bep-grid-2" style="gap:8px;margin-top:8px;">
+												<div class="bep-visual-icon-pickers">
 													<?php foreach ( $icon_fields as $icon_key => $icon_label ) : ?>
-														<div>
-															<label style="display:block;font-size:12px;font-weight:600;margin-bottom:3px;"><?php echo esc_html( $icon_label ); ?></label>
-															<select name="bep_settings[<?php echo esc_attr( $icon_key ); ?>]" class="widefat">
+														<div class="bep-icon-picker-group">
+															<span class="bep-icon-picker-label"><?php echo esc_html( $icon_label ); ?></span>
+															<div class="bep-icon-picker-grid">
 																<?php foreach ( $icon_lib as $slug => $meta ) : ?>
-																	<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $s[ $icon_key ], $slug ); ?>>
-																		<?php echo esc_html( $meta['label'] ); ?>
-																	</option>
+																	<label class="bep-icon-tile" title="<?php echo esc_attr( $meta['label'] ); ?>">
+																		<input type="radio" name="bep_settings[<?php echo esc_attr( $icon_key ); ?>]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $s[ $icon_key ], $slug ); ?>>
+																		<span class="bep-icon-tile-box">
+																			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $meta['svg']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></svg>
+																		</span>
+																	</label>
 																<?php endforeach; ?>
-															</select>
+															</div>
 														</div>
 													<?php endforeach; ?>
 												</div>
-												<p class="description"><?php esc_html_e( 'Íconos open-source de Lucide (MIT) integrados localmente. Color vacío hereda el color del botón.', 'biblioteca-infant' ); ?></p>
+												<p class="description"><?php esc_html_e( 'Haz clic directamente en el ícono gráfico deseado para cada botón. Color vacío hereda el color del botón.', 'biblioteca-infant' ); ?></p>
 											</td>
 										</tr>
 										<tr>

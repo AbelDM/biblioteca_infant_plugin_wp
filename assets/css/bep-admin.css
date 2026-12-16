@@ -408,6 +408,79 @@
 	height: 16px;
 }
 
+/* Selector gráfico visual de íconos Lucide */
+.bep-visual-icon-pickers {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 8px;
+}
+
+.bep-icon-picker-group {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 6px;
+	padding: 10px 12px;
+}
+
+.bep-icon-picker-label {
+	display: block;
+	font-size: 12px;
+	font-weight: 700;
+	color: #1e293b;
+	margin-bottom: 8px;
+}
+
+.bep-icon-picker-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.bep-icon-tile {
+	position: relative;
+	cursor: pointer;
+}
+
+.bep-icon-tile input[type="radio"] {
+	position: absolute;
+	opacity: 0;
+	width: 0;
+	height: 0;
+	pointer-events: none;
+}
+
+.bep-icon-tile-box {
+	width: 36px;
+	height: 36px;
+	border-radius: 6px;
+	border: 1px solid #cbd5e1;
+	background: #ffffff;
+	color: #334155;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.bep-icon-tile-box svg {
+	width: 18px;
+	height: 18px;
+}
+
+.bep-icon-tile:hover .bep-icon-tile-box {
+	border-color: #4559b3;
+	color: #4559b3;
+	transform: translateY(-1px);
+}
+
+.bep-icon-tile input[type="radio"]:checked + .bep-icon-tile-box {
+	background: #4559b3;
+	border-color: #4559b3;
+	color: #ffffff;
+	box-shadow: 0 3px 8px rgba(69, 89, 179, 0.35);
+}
+
 /* Campos repetibles de Ficha Bibliográfica */
 .bep-custom-biblio-rows {
 	display: flex;

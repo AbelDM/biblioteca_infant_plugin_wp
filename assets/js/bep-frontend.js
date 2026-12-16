@@ -876,10 +876,11 @@
 		const copyPop = event.target.closest('[data-share-net="copy"]');
 		if (copyPop) {
 			navigator.clipboard?.writeText(currentShareUrl || window.location.href).then(() => {
-				const prev = copyPop.textContent;
-				copyPop.textContent = i18n.copied;
+				const labelEl = copyPop.querySelector('span') || copyPop;
+				const prev = labelEl.textContent;
+				labelEl.textContent = i18n.copied;
 				setTimeout(() => {
-					copyPop.textContent = prev;
+					labelEl.textContent = prev;
 					closeSharePopover();
 				}, 1100);
 			});

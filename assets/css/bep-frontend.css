@@ -618,12 +618,12 @@
 
 .bep-share-icon-btn {
 	margin-left: auto;
-	width: 28px;
-	height: 28px;
+	width: 30px;
+	height: 30px;
 	border-radius: 50%;
-	border: 1px solid var(--bep-border);
-	background: #ffffff;
-	color: var(--bep-primary) !important;
+	border: 1px solid color-mix(in srgb, var(--bep-share-btn-text, var(--bep-primary)) 35%, var(--bep-border));
+	background-color: var(--bep-share-btn-bg, #ffffff) !important;
+	color: var(--bep-share-btn-text, var(--bep-primary)) !important;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -633,9 +633,9 @@
 }
 
 .bep-share-icon-btn:hover {
-	background: var(--bep-primary) !important;
-	border-color: var(--bep-primary) !important;
-	color: #ffffff !important;
+	background-color: var(--bep-share-btn-hover-bg, var(--bep-primary)) !important;
+	border-color: var(--bep-share-btn-hover-bg, var(--bep-primary)) !important;
+	color: var(--bep-share-btn-hover-text, #ffffff) !important;
 }
 
 .bep-share-icon-btn--lg {
@@ -654,7 +654,7 @@
 	z-index: 100001;
 	display: none;
 	flex-direction: column;
-	min-width: 165px;
+	min-width: 180px;
 	background: #ffffff;
 	border: 1px solid var(--bep-border);
 	border-radius: var(--bep-radius);
@@ -667,7 +667,9 @@
 }
 
 .bep-share-pop-item {
-	display: block;
+	display: flex;
+	align-items: center;
+	gap: 9px;
 	width: 100%;
 	text-align: left;
 	padding: 8px 12px;
@@ -675,15 +677,52 @@
 	background: transparent;
 	color: #1f2937 !important;
 	text-decoration: none !important;
-	font-size: 13px;
+	font-size: 13.5px;
 	font-weight: 600;
 	border-radius: 6px;
 	cursor: pointer;
 }
 
+.bep-share-pop-item svg {
+	width: 16px;
+	height: 16px;
+	flex-shrink: 0;
+	color: var(--bep-primary);
+}
+
 .bep-share-pop-item:hover {
 	background: var(--bep-surface);
 	color: var(--bep-primary) !important;
+}
+
+/* Contadores inline de vistas y descargas junto a Leer en línea */
+.bep-single-stats-inline {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.bep-single-stat-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 12px;
+	border-radius: 999px;
+	background: var(--bep-surface);
+	border: 1px solid var(--bep-border);
+	font-size: 13.5px;
+	color: var(--bep-muted);
+}
+
+.bep-single-stat-pill svg {
+	width: 15px;
+	height: 15px;
+	color: var(--bep-primary);
+}
+
+.bep-single-stat-pill strong {
+	color: var(--bep-text);
+	font-weight: 700;
 }
 
 .bep-card-footer {

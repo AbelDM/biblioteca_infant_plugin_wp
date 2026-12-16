@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.11.0
+ * Version:           2.12.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.11.0' );
+define( 'BEP_VERSION', '2.12.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -310,6 +310,10 @@ final class BEP_Plugin {
 		$biblio_text        = sanitize_hex_color( $s['biblio_btn_text'] ) ?: $primary_hex;
 		$biblio_h_bg        = sanitize_hex_color( $s['biblio_btn_hover_bg'] ) ?: $primary_hex;
 		$biblio_h_text      = sanitize_hex_color( $s['biblio_btn_hover_text'] ) ?: '#ffffff';
+		$share_bg           = sanitize_hex_color( $s['share_btn_bg'] ) ?: '#ffffff';
+		$share_text         = sanitize_hex_color( $s['share_btn_text'] ) ?: $primary_hex;
+		$share_h_bg         = sanitize_hex_color( $s['share_btn_hover_bg'] ) ?: $primary_hex;
+		$share_h_text       = sanitize_hex_color( $s['share_btn_hover_text'] ) ?: '#ffffff';
 		$btn_icon_color     = sanitize_hex_color( $s['btn_icon_color'] ) ?: 'currentColor';
 
 		$vars = array(
@@ -374,6 +378,10 @@ final class BEP_Plugin {
 			'--bep-biblio-btn-text'          => $biblio_text,
 			'--bep-biblio-btn-hover-bg'      => $biblio_h_bg,
 			'--bep-biblio-btn-hover-text'    => $biblio_h_text,
+			'--bep-share-btn-bg'             => $share_bg,
+			'--bep-share-btn-text'           => $share_text,
+			'--bep-share-btn-hover-bg'       => $share_h_bg,
+			'--bep-share-btn-hover-text'     => $share_h_text,
 			'--bep-btn-icon-size'            => $btn_icon_size . 'px',
 			'--bep-btn-icon-color'           => $btn_icon_color,
 		);
@@ -471,6 +479,10 @@ final class BEP_Plugin {
 			'biblio_btn_text'                 => '#4559b3',
 			'biblio_btn_hover_bg'             => '#4559b3',
 			'biblio_btn_hover_text'           => '#ffffff',
+			'share_btn_bg'                    => '#ffffff',
+			'share_btn_text'                  => '#4559b3',
+			'share_btn_hover_bg'              => '#4559b3',
+			'share_btn_hover_text'            => '#ffffff',
 			'show_btn_icons'                  => 1,
 			'btn_icon_size'                   => 16,
 			'btn_icon_color'                  => '',
@@ -764,9 +776,6 @@ final class BEP_Plugin {
 
 		if ( $is_external_file && '' === $file_size && '' !== $external_size ) {
 			$file_size = $external_size;
-		}
-		if ( $is_external_file && '' === $file_ext ) {
-			$file_ext = 'ENLACE';
 		}
 		$audio_id    = absint( get_post_meta( $post_id, '_bep_audio_id', true ) );
 		$gallery_raw = (string) get_post_meta( $post_id, '_bep_gallery_ids', true );
