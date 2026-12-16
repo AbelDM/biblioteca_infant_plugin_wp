@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.10.0
+ * Version:           2.11.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.10.0' );
+define( 'BEP_VERSION', '2.11.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -632,6 +632,10 @@ final class BEP_Plugin {
 				'label' => 'Candado',
 				'svg'   => '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 			),
+			'share-2'            => array(
+				'label' => 'Compartir',
+				'svg'   => '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+			),
 		);
 	}
 
@@ -751,9 +755,19 @@ final class BEP_Plugin {
 			return array();
 		}
 
-		$file_id     = absint( get_post_meta( $post_id, '_bep_file_id', true ) );
-		$file_size   = (string) get_post_meta( $post_id, '_bep_file_size', true );
-		$file_ext    = (string) get_post_meta( $post_id, '_bep_file_ext', true );
+		$file_id           = absint( get_post_meta( $post_id, '_bep_file_id', true ) );
+		$file_size         = (string) get_post_meta( $post_id, '_bep_file_size', true );
+		$file_ext          = (string) get_post_meta( $post_id, '_bep_file_ext', true );
+		$external_file_url = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
+		$external_size     = (string) get_post_meta( $post_id, '_bep_external_file_size', true );
+		$is_external_file  = ( 0 === $file_id && '' !== $external_file_url );
+
+		if ( $is_external_file && '' === $file_size && '' !== $external_size ) {
+			$file_size = $external_size;
+		}
+		if ( $is_external_file && '' === $file_ext ) {
+			$file_ext = 'ENLACE';
+		}
 		$audio_id    = absint( get_post_meta( $post_id, '_bep_audio_id', true ) );
 		$gallery_raw = (string) get_post_meta( $post_id, '_bep_gallery_ids', true );
 		$gallery_ids = array_values( array_filter( array_map( 'absint', explode( ',', $gallery_raw ) ) ) );
@@ -844,12 +858,17 @@ final class BEP_Plugin {
 
 		$download_url    = '';
 		$pdf_view_url    = '';
+		$external_embed  = '';
 		$audio_url       = '';
 		$is_preview_only = false;
 
+		if ( $is_external_file && preg_match( '#drive\.google\.com/file/d/([a-zA-Z0-9_-]+)#', $external_file_url, $gd_match ) ) {
+			$external_embed = 'https://drive.google.com/file/d/' . $gd_match[1] . '/preview';
+		}
+
 		if ( 'free' === $modality && ! $password_protected ) {
 			$dl_nonce = wp_create_nonce( 'bep_download_' . $post_id );
-			if ( $file_id > 0 ) {
+			if ( $file_id > 0 || $is_external_file ) {
 				$download_url = add_query_arg(
 					array(
 						'action'   => 'bep_secure_download',
@@ -859,7 +878,7 @@ final class BEP_Plugin {
 					admin_url( 'admin-ajax.php' )
 				);
 
-				if ( 'pdf' === strtolower( $file_ext ) ) {
+				if ( $file_id > 0 && 'pdf' === strtolower( $file_ext ) ) {
 					$pdf_view_url = add_query_arg(
 						array(
 							'action'   => 'bep_secure_download',
@@ -919,7 +938,9 @@ final class BEP_Plugin {
 			'cover_custom_width'  => $cover_custom_width,
 			'cover_custom_height' => $cover_custom_height,
 			'file_id'             => $file_id,
-			'has_file'            => $file_id > 0,
+			'has_file'            => ( $file_id > 0 || $is_external_file ),
+			'is_external_file'    => $is_external_file,
+			'external_embed_url'  => $external_embed,
 			'file_size'           => $file_size,
 			'file_ext'            => strtoupper( $file_ext ),
 			'is_pdf'              => 'pdf' === strtolower( $file_ext ),

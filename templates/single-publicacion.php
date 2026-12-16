@@ -276,7 +276,9 @@ while ( have_posts() ) :
 							<?php else : ?>
 								<div class="bep-action-row">
 									<?php if ( $data['has_file'] && '' !== $data['download_url'] ) : ?>
-										<a href="<?php echo esc_url( $data['download_url'] ); ?>" class="bep-btn bep-btn--primary bep-btn--lg">
+										<a href="<?php echo esc_url( $data['download_url'] ); ?>"
+											<?php echo ! empty( $data['is_external_file'] ) ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
+											class="bep-btn bep-btn--primary bep-btn--download-hero">
 											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 											<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
 											<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
@@ -285,12 +287,22 @@ while ( have_posts() ) :
 										</a>
 									<?php endif; ?>
 
-									<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] ) : ?>
+									<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] || '' !== (string) ( $data['external_embed_url'] ?? '' ) ) : ?>
 										<a href="#bep-single-reader" class="bep-btn bep-btn--outline bep-btn--lg">
 											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_read'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 											<?php esc_html_e( 'Leer en línea', 'biblioteca-infant' ); ?>
 										</a>
 									<?php endif; ?>
+
+									<button type="button"
+										class="bep-share-icon-btn bep-share-icon-btn--lg"
+										data-bep-share-trigger
+										data-share-title="<?php echo esc_attr( $data['title'] ); ?>"
+										data-share-url="<?php echo esc_url( $data['permalink'] ); ?>"
+										title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
+										aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
+										<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									</button>
 								</div>
 							<?php endif; ?>
 						<?php endif; ?>
@@ -461,6 +473,13 @@ while ( have_posts() ) :
 							</div>
 						</div>
 					<?php endif; ?>
+				</section>
+			<?php elseif ( '' !== (string) ( $data['external_embed_url'] ?? '' ) ) : ?>
+				<section id="bep-single-reader" class="bep-reader-section">
+					<h2><?php esc_html_e( 'Visualización de la publicación', 'biblioteca-infant' ); ?></h2>
+					<div class="bep-pdf-frame-wrap">
+						<iframe src="<?php echo esc_url( (string) $data['external_embed_url'] ); ?>" title="<?php echo esc_attr( $data['title'] ); ?>" allow="autoplay" loading="lazy"></iframe>
+					</div>
 				</section>
 			<?php endif; ?>
 

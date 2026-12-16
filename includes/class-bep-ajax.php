@@ -308,13 +308,14 @@ final class BEP_Ajax {
 
 		$file_id  = absint( get_post_meta( $post_id, '_bep_file_id', true ) );
 		$file_ext = strtolower( (string) get_post_meta( $post_id, '_bep_file_ext', true ) );
+		$ext_url  = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
 		$audio_id = absint( get_post_meta( $post_id, '_bep_audio_id', true ) );
 
 		$download_url = '';
 		$pdf_view_url = '';
 		$audio_url    = '';
 
-		if ( $file_id > 0 ) {
+		if ( $file_id > 0 || '' !== $ext_url ) {
 			$download_url = add_query_arg(
 				array(
 					'action'  => 'bep_secure_download',
@@ -324,7 +325,7 @@ final class BEP_Ajax {
 				admin_url( 'admin-ajax.php' )
 			);
 
-			if ( 'pdf' === $file_ext ) {
+			if ( $file_id > 0 && 'pdf' === $file_ext ) {
 				$pdf_view_url = add_query_arg(
 					array(
 						'action'  => 'bep_secure_download',
@@ -410,6 +411,18 @@ final class BEP_Ajax {
 		$attachment_id = ( 'audio' === $media )
 			? absint( get_post_meta( $post_id, '_bep_audio_id', true ) )
 			: absint( get_post_meta( $post_id, '_bep_file_id', true ) );
+
+		// Si no hay archivo local pero sí un enlace externo (Google Drive, Dropbox, OneDrive, MEGA, etc.), cuenta descarga y redirige.
+		if ( 'file' === $media && $attachment_id <= 0 ) {
+			$external_url = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
+			if ( '' !== $external_url ) {
+				if ( ! $inline ) {
+					$this->increment_counter( $post_id, '_bep_downloads' );
+				}
+				wp_redirect( $external_url, 302 );
+				exit;
+			}
+		}
 
 		$allowed_exts = ( 'audio' === $media )
 			? BEP_Plugin::ALLOWED_AUDIO_EXTENSIONS

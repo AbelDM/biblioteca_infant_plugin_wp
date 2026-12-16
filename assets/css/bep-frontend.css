@@ -584,25 +584,106 @@
 .bep-card-meta {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	align-items: center;
+	gap: 5px;
 	margin-top: auto;
-	padding-top: 6px;
+	padding-top: 4px;
 }
 
 .bep-meta-chip {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
-	font-size: 12px;
+	gap: 3px;
+	font-size: 11.5px;
 	color: var(--bep-muted);
 	background: var(--bep-surface);
-	padding: 2px 8px;
+	padding: 2px 7px;
 	border-radius: 6px;
+	white-space: nowrap;
+}
+
+.bep-meta-author {
+	max-width: 150px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: inline-block;
+	vertical-align: middle;
 }
 
 .bep-meta-chip svg {
-	width: 13px;
-	height: 13px;
+	width: 12px;
+	height: 12px;
+	flex-shrink: 0;
+}
+
+.bep-share-icon-btn {
+	margin-left: auto;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	border: 1px solid var(--bep-border);
+	background: #ffffff;
+	color: var(--bep-primary) !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	padding: 0;
+	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bep-share-icon-btn:hover {
+	background: var(--bep-primary) !important;
+	border-color: var(--bep-primary) !important;
+	color: #ffffff !important;
+}
+
+.bep-share-icon-btn--lg {
+	margin-left: 0;
+	width: 44px;
+	height: 44px;
+}
+
+.bep-share-svg {
+	width: 15px;
+	height: 15px;
+}
+
+.bep-share-popover {
+	position: fixed;
+	z-index: 100001;
+	display: none;
+	flex-direction: column;
+	min-width: 165px;
+	background: #ffffff;
+	border: 1px solid var(--bep-border);
+	border-radius: var(--bep-radius);
+	box-shadow: 0 16px 36px -8px rgba(15, 23, 42, 0.24);
+	padding: 6px;
+}
+
+.bep-share-popover.is-open {
+	display: flex;
+}
+
+.bep-share-pop-item {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 8px 12px;
+	border: 0;
+	background: transparent;
+	color: #1f2937 !important;
+	text-decoration: none !important;
+	font-size: 13px;
+	font-weight: 600;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.bep-share-pop-item:hover {
+	background: var(--bep-surface);
+	color: var(--bep-primary) !important;
 }
 
 .bep-card-footer {
@@ -814,6 +895,22 @@
 .bep-btn--lg {
 	padding: 12px 22px;
 	font-size: 15px;
+}
+
+/* Botón de Descargar destacado en vista individual */
+.bep-single-wrapper a.bep-btn--download-hero,
+.bep-single-wrapper button.bep-btn--download-hero {
+	padding: 16px 30px !important;
+	font-size: 17px !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.01em;
+	box-shadow: 0 12px 28px -8px color-mix(in srgb, var(--bep-single-btn-primary-bg, var(--bep-primary)) 62%, transparent);
+}
+
+.bep-single-wrapper a.bep-btn--download-hero:hover,
+.bep-single-wrapper button.bep-btn--download-hero:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 16px 32px -8px color-mix(in srgb, var(--bep-single-btn-primary-h-bg, var(--bep-primary)) 68%, transparent);
 }
 
 .bep-btn--sm {

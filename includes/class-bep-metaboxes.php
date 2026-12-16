@@ -51,6 +51,8 @@ final class BEP_Metaboxes {
 		$file_id             = absint( get_post_meta( $post->ID, '_bep_file_id', true ) );
 		$file_size           = (string) get_post_meta( $post->ID, '_bep_file_size', true );
 		$file_name           = $file_id ? basename( (string) get_attached_file( $file_id ) ) : '';
+		$external_file_url   = (string) get_post_meta( $post->ID, '_bep_external_file_url', true );
+		$external_file_size  = (string) get_post_meta( $post->ID, '_bep_external_file_size', true );
 		$audio_id            = absint( get_post_meta( $post->ID, '_bep_audio_id', true ) );
 		$audio_name          = $audio_id ? basename( (string) get_attached_file( $audio_id ) ) : '';
 		$gallery_raw         = (string) get_post_meta( $post->ID, '_bep_gallery_ids', true );
@@ -188,6 +190,19 @@ final class BEP_Metaboxes {
 							</div>
 						</div>
 						<p class="description"><?php esc_html_e( 'Solo se aceptan archivos locales PDF, EPUB o ZIP validados en la biblioteca de medios.', 'biblioteca-infant' ); ?></p>
+					</div>
+
+					<div class="bep-field-group" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;padding:14px;">
+						<label class="bep-label" for="bep_external_file_url"><?php esc_html_e( 'O enlace externo de la publicación (Google Drive, Dropbox, OneDrive, MEGA, etc.)', 'biblioteca-infant' ); ?></label>
+						<div class="bep-grid-2">
+							<div>
+								<input type="url" id="bep_external_file_url" name="bep_external_file_url" class="widefat" value="<?php echo esc_url( $external_file_url ); ?>" placeholder="https://drive.google.com/file/d/...">
+							</div>
+							<div>
+								<input type="text" id="bep_external_file_size" name="bep_external_file_size" class="widefat" value="<?php echo esc_attr( $external_file_size ); ?>" placeholder="<?php esc_attr_e( 'Peso opcional (ej. 12.4 MB)', 'biblioteca-infant' ); ?>">
+							</div>
+						</div>
+						<p class="description"><?php esc_html_e( 'Si prefieres no subir el archivo a WordPress, pega aquí el enlace directo. Si existe un archivo local subido arriba, tendrá prioridad; si está vacío, se usará este enlace (manteniendo conteo de descargas y protección por contraseña).', 'biblioteca-infant' ); ?></p>
 					</div>
 
 					<hr class="bep-divider">
@@ -581,6 +596,12 @@ final class BEP_Metaboxes {
 		update_post_meta( $post_id, '_bep_file_id', $file_id );
 		update_post_meta( $post_id, '_bep_file_size', sanitize_text_field( $file_size ) );
 		update_post_meta( $post_id, '_bep_file_ext', sanitize_text_field( $file_ext ) );
+
+		// 1B. Enlace externo de descarga (Google Drive, Dropbox, OneDrive, MEGA, etc.).
+		$ext_url  = isset( $_POST['bep_external_file_url'] ) ? esc_url_raw( wp_unslash( $_POST['bep_external_file_url'] ), array( 'http', 'https' ) ) : '';
+		$ext_size = isset( $_POST['bep_external_file_size'] ) ? sanitize_text_field( wp_unslash( $_POST['bep_external_file_size'] ) ) : '';
+		update_post_meta( $post_id, '_bep_external_file_url', $ext_url );
+		update_post_meta( $post_id, '_bep_external_file_size', $ext_size );
 
 		// 2. Archivo de audio validado contra lista blanca.
 		$audio_id = isset( $_POST['bep_audio_id'] ) ? absint( $_POST['bep_audio_id'] ) : 0;

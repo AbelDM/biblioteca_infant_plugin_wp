@@ -340,14 +340,13 @@ final class BEP_Shortcode {
 					<p class="bep-card-excerpt"><?php echo esc_html( $data['excerpt'] ); ?></p>
 				<?php endif; ?>
 
-				<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
-					<p class="bep-card-author">
-						<strong><?php esc_html_e( 'Autor:', 'biblioteca-infant' ); ?></strong>
-						<?php echo esc_html( $data['author'] . ( '' !== $data['coauthor'] ? ' · ' . $data['coauthor'] : '' ) ); ?>
-					</p>
-				<?php endif; ?>
-
 				<div class="bep-card-meta">
+					<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
+						<span class="bep-meta-chip bep-meta-author" title="<?php echo esc_attr( $data['author'] ); ?>">
+							<strong><?php esc_html_e( 'Autor:', 'biblioteca-infant' ); ?></strong>
+							<?php echo esc_html( $data['author'] . ( '' !== $data['coauthor'] ? ' · ' . $data['coauthor'] : '' ) ); ?>
+						</span>
+					<?php endif; ?>
 					<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
 						<span class="bep-meta-chip">
 							<?php echo esc_html( trim( $data['file_ext'] . ' · ' . $data['file_size'], ' ·' ) ); ?>
@@ -368,6 +367,15 @@ final class BEP_Shortcode {
 							<?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?>
 						</span>
 					<?php endif; ?>
+					<button type="button"
+						class="bep-share-icon-btn"
+						data-bep-share-trigger
+						data-share-title="<?php echo esc_attr( $data['title'] ); ?>"
+						data-share-url="<?php echo esc_url( $data['permalink'] ); ?>"
+						title="<?php esc_attr_e( 'Compartir en redes sociales', 'biblioteca-infant' ); ?>"
+						aria-label="<?php esc_attr_e( 'Compartir en redes sociales', 'biblioteca-infant' ); ?>">
+						<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					</button>
 				</div>
 
 				<div class="bep-card-footer">
@@ -479,6 +487,13 @@ final class BEP_Shortcode {
 			<div class="bep-lightbox-backdrop" data-bep-lightbox-close></div>
 			<button type="button" class="bep-lightbox-close" data-bep-lightbox-close aria-label="<?php esc_attr_e( 'Cerrar vista ampliada', 'biblioteca-infant' ); ?>">&times;</button>
 			<img src="" alt="" class="bep-lightbox-img" id="bep-lightbox-img">
+		</div>
+		<div id="bep-share-popover" class="bep-share-popover" aria-hidden="true" role="menu">
+			<a href="#" class="bep-share-pop-item" data-share-net="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+			<a href="#" class="bep-share-pop-item" data-share-net="facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+			<a href="#" class="bep-share-pop-item" data-share-net="x" target="_blank" rel="noopener noreferrer">X (Twitter)</a>
+			<a href="#" class="bep-share-pop-item" data-share-net="linkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+			<button type="button" class="bep-share-pop-item" data-share-net="copy"><?php esc_html_e( 'Copiar enlace', 'biblioteca-infant' ); ?></button>
 		</div>
 		<?php
 	}

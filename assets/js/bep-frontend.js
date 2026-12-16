@@ -814,6 +814,14 @@
 	const lightbox = document.getElementById('bep-lightbox');
 	const lightboxImg = document.getElementById('bep-lightbox-img');
 	const biblioModal = document.getElementById('bep-biblio-modal');
+	const sharePopover = document.getElementById('bep-share-popover');
+	let currentShareUrl = '';
+
+	const closeSharePopover = () => {
+		if (!sharePopover) return;
+		sharePopover.classList.remove('is-open');
+		sharePopover.setAttribute('aria-hidden', 'true');
+	};
 
 	const closeLightbox = () => {
 		if (!lightbox) return;
@@ -831,6 +839,57 @@
 	};
 
 	document.addEventListener('click', (event) => {
+		const shareBtn = event.target.closest('[data-bep-share-trigger]');
+		if (shareBtn && sharePopover) {
+			event.preventDefault();
+			event.stopPropagation();
+			const url = shareBtn.dataset.shareUrl || window.location.href;
+			const title = shareBtn.dataset.shareTitle || document.title;
+			currentShareUrl = url;
+
+			const encUrl = encodeURIComponent(url);
+			const encTitle = encodeURIComponent(title);
+
+			const wa = sharePopover.querySelector('[data-share-net="whatsapp"]');
+			const fb = sharePopover.querySelector('[data-share-net="facebook"]');
+			const x = sharePopover.querySelector('[data-share-net="x"]');
+			const li = sharePopover.querySelector('[data-share-net="linkedin"]');
+
+			if (wa) wa.href = `https://wa.me/?text=${encTitle}%20${encUrl}`;
+			if (fb) fb.href = `https://www.facebook.com/sharer/sharer.php?u=${encUrl}`;
+			if (x) x.href = `https://twitter.com/intent/tweet?text=${encTitle}&url=${encUrl}`;
+			if (li) li.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`;
+
+			sharePopover.classList.add('is-open');
+			sharePopover.setAttribute('aria-hidden', 'false');
+
+			const rect = shareBtn.getBoundingClientRect();
+			const popW = sharePopover.offsetWidth || 170;
+			const popH = sharePopover.offsetHeight || 190;
+			const left = Math.max(10, Math.min(window.innerWidth - popW - 10, rect.right - popW));
+			const top = rect.bottom + popH + 10 > window.innerHeight ? Math.max(10, rect.top - popH - 6) : rect.bottom + 6;
+			sharePopover.style.left = `${left}px`;
+			sharePopover.style.top = `${top}px`;
+			return;
+		}
+
+		const copyPop = event.target.closest('[data-share-net="copy"]');
+		if (copyPop) {
+			navigator.clipboard?.writeText(currentShareUrl || window.location.href).then(() => {
+				const prev = copyPop.textContent;
+				copyPop.textContent = i18n.copied;
+				setTimeout(() => {
+					copyPop.textContent = prev;
+					closeSharePopover();
+				}, 1100);
+			});
+			return;
+		}
+
+		if (sharePopover && sharePopover.classList.contains('is-open') && !event.target.closest('#bep-share-popover')) {
+			closeSharePopover();
+		}
+
 		if (event.target.closest('[data-bep-open-biblio]') && biblioModal) {
 			event.preventDefault();
 			biblioModal.classList.add('is-open');
@@ -915,6 +974,7 @@
 
 	document.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape') {
+			closeSharePopover();
 			if (lightbox && lightbox.classList.contains('is-open')) {
 				closeLightbox();
 			} else if (biblioModal && biblioModal.classList.contains('is-open')) {
