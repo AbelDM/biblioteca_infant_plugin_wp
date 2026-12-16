@@ -154,8 +154,8 @@ final class BEP_Shortcode {
 					<?php if ( ! empty( $settings['show_filters'] ) ) : ?>
 					<div class="bep-filters-inline">
 						<select class="bep-filter-select" data-filter="tipo" aria-label="<?php esc_attr_e( 'Filtrar por tipo de material', 'biblioteca-infant' ); ?>">
-							<option value="" hidden <?php selected( $tipo, '' ); ?>><?php esc_html_e( 'Tipo', 'biblioteca-infant' ); ?></option>
-							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
+							<option value="" disabled hidden <?php selected( $tipo, '' ); ?>><?php esc_html_e( 'Tipo', 'biblioteca-infant' ); ?></option>
+							<option value="__all__"><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
 							<?php if ( ! is_wp_error( $tipos ) ) : ?>
 								<?php foreach ( $tipos as $term ) : ?>
 									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $tipo, $term->slug ); ?>>
@@ -166,8 +166,8 @@ final class BEP_Shortcode {
 						</select>
 
 						<select class="bep-filter-select" data-filter="linea" aria-label="<?php esc_attr_e( 'Filtrar por línea de acción', 'biblioteca-infant' ); ?>">
-							<option value="" hidden <?php selected( $linea, '' ); ?>><?php esc_html_e( 'Línea de acción', 'biblioteca-infant' ); ?></option>
-							<option value=""><?php esc_html_e( 'Todas', 'biblioteca-infant' ); ?></option>
+							<option value="" disabled hidden <?php selected( $linea, '' ); ?>><?php esc_html_e( 'Línea de acción', 'biblioteca-infant' ); ?></option>
+							<option value="__all__"><?php esc_html_e( 'Todas', 'biblioteca-infant' ); ?></option>
 							<?php if ( ! is_wp_error( $lineas ) ) : ?>
 								<?php foreach ( $lineas as $term ) : ?>
 									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $linea, $term->slug ); ?>>
@@ -178,24 +178,24 @@ final class BEP_Shortcode {
 						</select>
 
 						<select class="bep-filter-select" data-filter="autor" aria-label="<?php esc_attr_e( 'Filtrar por autor', 'biblioteca-infant' ); ?>">
-							<option value="" hidden selected><?php esc_html_e( 'Autor', 'biblioteca-infant' ); ?></option>
-							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
+							<option value="" disabled hidden selected><?php esc_html_e( 'Autor', 'biblioteca-infant' ); ?></option>
+							<option value="__all__"><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
 							<?php foreach ( $authors as $a ) : ?>
 								<option value="<?php echo esc_attr( $a ); ?>"><?php echo esc_html( $a ); ?></option>
 							<?php endforeach; ?>
 						</select>
 
 						<select class="bep-filter-select" data-filter="year" aria-label="<?php esc_attr_e( 'Filtrar por año', 'biblioteca-infant' ); ?>">
-							<option value="" hidden selected><?php esc_html_e( 'Año', 'biblioteca-infant' ); ?></option>
-							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
+							<option value="" disabled hidden selected><?php esc_html_e( 'Año', 'biblioteca-infant' ); ?></option>
+							<option value="__all__"><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
 							<?php foreach ( $years as $y ) : ?>
 								<option value="<?php echo esc_attr( $y ); ?>"><?php echo esc_html( $y ); ?></option>
 							<?php endforeach; ?>
 						</select>
 
 						<select class="bep-filter-select" data-filter="modalidad" aria-label="<?php esc_attr_e( 'Filtrar por modalidad', 'biblioteca-infant' ); ?>">
-							<option value="" hidden <?php selected( $modalidad, '' ); ?>><?php esc_html_e( 'Acceso', 'biblioteca-infant' ); ?></option>
-							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
+							<option value="" disabled hidden <?php selected( $modalidad, '' ); ?>><?php esc_html_e( 'Acceso', 'biblioteca-infant' ); ?></option>
+							<option value="__all__"><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
 							<option value="free" <?php selected( $modalidad, 'free' ); ?>><?php esc_html_e( 'Gratuitos', 'biblioteca-infant' ); ?></option>
 							<option value="paid" <?php selected( $modalidad, 'paid' ); ?>><?php esc_html_e( 'De pago', 'biblioteca-infant' ); ?></option>
 						</select>

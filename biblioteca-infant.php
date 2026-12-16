@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.16.0
+ * Version:           2.17.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.16.0' );
+define( 'BEP_VERSION', '2.17.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -583,7 +583,7 @@ final class BEP_Plugin {
 			'catalog_url'                     => '',
 			'back_btn_text'                   => 'Volver a las publicaciones',
 			// Orden de la Ficha Bibliográfica.
-			'biblio_order'                    => 'author,coauthor,tipo,publisher,year,pages_duration,country,language,dimensions,weight,edition,design,illustration,version,printing,isbn',
+			'biblio_order'                    => 'author,coauthor,tipo,publisher,year,pages_duration,country,language,dimensions,weight,edition,edition_care,text_review,executive_direction,design,illustration,photographs,elaboration,presentations,life_stories,transcription,project,project_coordination,research_coordinator,research_team,collaborators_team,with_support,with_sponsorship,version,printing,isbn',
 			// Tipografía y títulos.
 			'font_family'                     => 'inherit',
 			'card_title_size'                 => 18,
@@ -912,9 +912,24 @@ final class BEP_Plugin {
 		$design          = (string) get_post_meta( $post_id, '_bep_design', true );
 		$illustration    = (string) get_post_meta( $post_id, '_bep_illustration', true );
 		$version         = (string) get_post_meta( $post_id, '_bep_version', true ) ?: 'Virtual';
-		$printing        = (string) get_post_meta( $post_id, '_bep_printing', true );
-		$isbn            = (string) get_post_meta( $post_id, '_bep_isbn', true );
-		$additional_info = (string) get_post_meta( $post_id, '_bep_additional_info', true );
+		$printing             = (string) get_post_meta( $post_id, '_bep_printing', true );
+		$isbn                 = (string) get_post_meta( $post_id, '_bep_isbn', true );
+		$text_review          = (string) get_post_meta( $post_id, '_bep_text_review', true );
+		$executive_direction  = (string) get_post_meta( $post_id, '_bep_executive_direction', true );
+		$edition_care         = (string) get_post_meta( $post_id, '_bep_edition_care', true );
+		$with_support         = (string) get_post_meta( $post_id, '_bep_with_support', true );
+		$with_sponsorship     = (string) get_post_meta( $post_id, '_bep_with_sponsorship', true );
+		$project              = (string) get_post_meta( $post_id, '_bep_project', true );
+		$project_coordination = (string) get_post_meta( $post_id, '_bep_project_coordination', true );
+		$research_coordinator = (string) get_post_meta( $post_id, '_bep_research_coordinator', true );
+		$research_team        = (string) get_post_meta( $post_id, '_bep_research_team', true );
+		$collaborators_team   = (string) get_post_meta( $post_id, '_bep_collaborators_team', true );
+		$elaboration          = (string) get_post_meta( $post_id, '_bep_elaboration', true );
+		$presentations        = (string) get_post_meta( $post_id, '_bep_presentations', true );
+		$life_stories         = (string) get_post_meta( $post_id, '_bep_life_stories', true );
+		$photographs          = (string) get_post_meta( $post_id, '_bep_photographs', true );
+		$transcription        = (string) get_post_meta( $post_id, '_bep_transcription', true );
+		$additional_info      = (string) get_post_meta( $post_id, '_bep_additional_info', true );
 
 		$modality           = (string) get_post_meta( $post_id, '_bep_modality', true ) ?: 'free';
 		$has_pw_hash        = '' !== (string) get_post_meta( $post_id, '_bep_download_password_hash', true );
@@ -1089,8 +1104,23 @@ final class BEP_Plugin {
 			'design'              => $design,
 			'illustration'        => $illustration,
 			'version'             => $version,
-			'printing'            => $printing,
-			'isbn'                => $isbn,
+			'printing'             => $printing,
+			'isbn'                 => $isbn,
+			'text_review'          => $text_review,
+			'executive_direction'  => $executive_direction,
+			'edition_care'         => $edition_care,
+			'with_support'         => $with_support,
+			'with_sponsorship'     => $with_sponsorship,
+			'project'              => $project,
+			'project_coordination' => $project_coordination,
+			'research_coordinator' => $research_coordinator,
+			'research_team'        => $research_team,
+			'collaborators_team'   => $collaborators_team,
+			'elaboration'          => $elaboration,
+			'presentations'        => $presentations,
+			'life_stories'         => $life_stories,
+			'photographs'          => $photographs,
+			'transcription'        => $transcription,
 			'modality'            => $modality,
 			'password_protected'  => $password_protected,
 			'price_regular'       => $price_regular,

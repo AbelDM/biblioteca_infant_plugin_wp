@@ -77,8 +77,23 @@ final class BEP_Metaboxes {
 		$design          = (string) get_post_meta( $post->ID, '_bep_design', true );
 		$illustration    = (string) get_post_meta( $post->ID, '_bep_illustration', true );
 		$version         = (string) get_post_meta( $post->ID, '_bep_version', true ) ?: 'Virtual';
-		$printing        = (string) get_post_meta( $post->ID, '_bep_printing', true );
-		$isbn            = (string) get_post_meta( $post->ID, '_bep_isbn', true );
+		$printing             = (string) get_post_meta( $post->ID, '_bep_printing', true );
+		$isbn                 = (string) get_post_meta( $post->ID, '_bep_isbn', true );
+		$text_review          = (string) get_post_meta( $post->ID, '_bep_text_review', true );
+		$executive_direction  = (string) get_post_meta( $post->ID, '_bep_executive_direction', true );
+		$edition_care         = (string) get_post_meta( $post->ID, '_bep_edition_care', true );
+		$with_support         = (string) get_post_meta( $post->ID, '_bep_with_support', true );
+		$with_sponsorship     = (string) get_post_meta( $post->ID, '_bep_with_sponsorship', true );
+		$project              = (string) get_post_meta( $post->ID, '_bep_project', true );
+		$project_coordination = (string) get_post_meta( $post->ID, '_bep_project_coordination', true );
+		$research_coordinator = (string) get_post_meta( $post->ID, '_bep_research_coordinator', true );
+		$research_team        = (string) get_post_meta( $post->ID, '_bep_research_team', true );
+		$collaborators_team   = (string) get_post_meta( $post->ID, '_bep_collaborators_team', true );
+		$elaboration          = (string) get_post_meta( $post->ID, '_bep_elaboration', true );
+		$presentations        = (string) get_post_meta( $post->ID, '_bep_presentations', true );
+		$life_stories         = (string) get_post_meta( $post->ID, '_bep_life_stories', true );
+		$photographs          = (string) get_post_meta( $post->ID, '_bep_photographs', true );
+		$transcription        = (string) get_post_meta( $post->ID, '_bep_transcription', true );
 
 		// Campos personalizados extra de la Ficha Bibliográfica.
 		$custom_biblio = get_post_meta( $post->ID, '_bep_custom_biblio_fields', true );
@@ -307,7 +322,7 @@ final class BEP_Metaboxes {
 						</div>
 
 						<div class="bep-field-group">
-							<label class="bep-label" for="bep_publisher"><?php esc_html_e( 'Editor', 'biblioteca-infant' ); ?></label>
+							<label class="bep-label" for="bep_publisher"><?php esc_html_e( 'Derechos de Edición', 'biblioteca-infant' ); ?></label>
 							<input type="text" id="bep_publisher" name="bep_publisher" class="widefat" value="<?php echo esc_attr( $publisher ); ?>" placeholder="<?php esc_attr_e( 'Ej. INFANT / Fondo Editorial', 'biblioteca-infant' ); ?>">
 						</div>
 
@@ -373,6 +388,81 @@ final class BEP_Metaboxes {
 						<div class="bep-field-group">
 							<label class="bep-label" for="bep_isbn"><?php esc_html_e( 'ISBN / Código interno (opcional)', 'biblioteca-infant' ); ?></label>
 							<input type="text" id="bep_isbn" name="bep_isbn" class="widefat" value="<?php echo esc_attr( $isbn ); ?>" placeholder="<?php esc_attr_e( 'Ej. ISBN 978-612-0000-00-0', 'biblioteca-infant' ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_text_review"><?php esc_html_e( 'Revisión de textos', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_text_review" name="bep_text_review" class="widefat" value="<?php echo esc_attr( $text_review ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_executive_direction"><?php esc_html_e( 'Dirección Ejecutiva', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_executive_direction" name="bep_executive_direction" class="widefat" value="<?php echo esc_attr( $executive_direction ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_edition_care"><?php esc_html_e( 'Cuidado de la Edición', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_edition_care" name="bep_edition_care" class="widefat" value="<?php echo esc_attr( $edition_care ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_with_support"><?php esc_html_e( 'Con el apoyo de', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_with_support" name="bep_with_support" class="widefat" value="<?php echo esc_attr( $with_support ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_with_sponsorship"><?php esc_html_e( 'Con el auspicio de', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_with_sponsorship" name="bep_with_sponsorship" class="widefat" value="<?php echo esc_attr( $with_sponsorship ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_project"><?php esc_html_e( 'Proyecto', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_project" name="bep_project" class="widefat" value="<?php echo esc_attr( $project ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_project_coordination"><?php esc_html_e( 'Coordinación del Proyecto', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_project_coordination" name="bep_project_coordination" class="widefat" value="<?php echo esc_attr( $project_coordination ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_research_coordinator"><?php esc_html_e( 'Coordinadora de la investigación', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_research_coordinator" name="bep_research_coordinator" class="widefat" value="<?php echo esc_attr( $research_coordinator ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_research_team"><?php esc_html_e( 'Equipo de Investigación', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_research_team" name="bep_research_team" class="widefat" value="<?php echo esc_attr( $research_team ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_collaborators_team"><?php esc_html_e( 'Equipo de Colaboradores', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_collaborators_team" name="bep_collaborators_team" class="widefat" value="<?php echo esc_attr( $collaborators_team ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_elaboration"><?php esc_html_e( 'Elaboración', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_elaboration" name="bep_elaboration" class="widefat" value="<?php echo esc_attr( $elaboration ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_presentations"><?php esc_html_e( 'Ponencias', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_presentations" name="bep_presentations" class="widefat" value="<?php echo esc_attr( $presentations ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_life_stories"><?php esc_html_e( 'Historias de vida', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_life_stories" name="bep_life_stories" class="widefat" value="<?php echo esc_attr( $life_stories ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_photographs"><?php esc_html_e( 'Fotografías', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_photographs" name="bep_photographs" class="widefat" value="<?php echo esc_attr( $photographs ); ?>">
+						</div>
+
+						<div class="bep-field-group">
+							<label class="bep-label" for="bep_transcription"><?php esc_html_e( 'Transcripción', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_transcription" name="bep_transcription" class="widefat" value="<?php echo esc_attr( $transcription ); ?>">
 						</div>
 					</div>
 
@@ -673,9 +763,24 @@ final class BEP_Metaboxes {
 			'bep_edition'          => '_bep_edition',
 			'bep_design'           => '_bep_design',
 			'bep_illustration'     => '_bep_illustration',
-			'bep_printing'         => '_bep_printing',
-			'bep_isbn'             => '_bep_isbn',
-			'bep_currency'         => '_bep_currency',
+			'bep_printing'             => '_bep_printing',
+			'bep_isbn'                 => '_bep_isbn',
+			'bep_text_review'          => '_bep_text_review',
+			'bep_executive_direction'  => '_bep_executive_direction',
+			'bep_edition_care'         => '_bep_edition_care',
+			'bep_with_support'         => '_bep_with_support',
+			'bep_with_sponsorship'     => '_bep_with_sponsorship',
+			'bep_project'              => '_bep_project',
+			'bep_project_coordination' => '_bep_project_coordination',
+			'bep_research_coordinator' => '_bep_research_coordinator',
+			'bep_research_team'        => '_bep_research_team',
+			'bep_collaborators_team'   => '_bep_collaborators_team',
+			'bep_elaboration'          => '_bep_elaboration',
+			'bep_presentations'        => '_bep_presentations',
+			'bep_life_stories'         => '_bep_life_stories',
+			'bep_photographs'          => '_bep_photographs',
+			'bep_transcription'        => '_bep_transcription',
+			'bep_currency'             => '_bep_currency',
 			'bep_buy_text'         => '_bep_buy_text',
 			'bep_whatsapp_phone'   => '_bep_whatsapp_phone',
 			'bep_whatsapp_message' => '_bep_whatsapp_message',

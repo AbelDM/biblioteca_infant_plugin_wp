@@ -52,22 +52,37 @@ while ( have_posts() ) :
 	// Ficha bibliográfica completa respetando el orden configurable desde el administrador.
 	$tipos_str   = implode( ', ', wp_list_pluck( $data['tipos'], 'name' ) );
 	$biblio_pool = array(
-		'author'         => $data['author'],
-		'coauthor'       => $data['coauthor'],
-		'tipo'           => $tipos_str,
-		'publisher'      => $data['publisher'],
-		'year'           => ! empty( $settings['show_year'] ) ? $data['year'] : '',
-		'pages_duration' => $data['pages_duration'],
-		'country'        => $data['country'],
-		'language'       => $data['language'],
-		'dimensions'     => $data['dimensions'],
-		'weight'         => $resolved_weight,
-		'edition'        => $data['edition'],
-		'design'         => $data['design'],
-		'illustration'   => $data['illustration'],
-		'version'        => $data['version'],
-		'printing'       => $data['printing'],
-		'isbn'           => $data['isbn'],
+		'author'               => $data['author'],
+		'coauthor'             => $data['coauthor'],
+		'tipo'                 => $tipos_str,
+		'publisher'            => $data['publisher'],
+		'year'                 => ! empty( $settings['show_year'] ) ? $data['year'] : '',
+		'pages_duration'       => $data['pages_duration'],
+		'country'              => $data['country'],
+		'language'             => $data['language'],
+		'dimensions'           => $data['dimensions'],
+		'weight'               => $resolved_weight,
+		'edition'              => $data['edition'],
+		'edition_care'         => $data['edition_care'] ?? '',
+		'text_review'          => $data['text_review'] ?? '',
+		'executive_direction'  => $data['executive_direction'] ?? '',
+		'design'               => $data['design'],
+		'illustration'         => $data['illustration'],
+		'photographs'          => $data['photographs'] ?? '',
+		'elaboration'          => $data['elaboration'] ?? '',
+		'presentations'        => $data['presentations'] ?? '',
+		'life_stories'         => $data['life_stories'] ?? '',
+		'transcription'        => $data['transcription'] ?? '',
+		'project'              => $data['project'] ?? '',
+		'project_coordination' => $data['project_coordination'] ?? '',
+		'research_coordinator' => $data['research_coordinator'] ?? '',
+		'research_team'        => $data['research_team'] ?? '',
+		'collaborators_team'   => $data['collaborators_team'] ?? '',
+		'with_support'         => $data['with_support'] ?? '',
+		'with_sponsorship'     => $data['with_sponsorship'] ?? '',
+		'version'              => $data['version'],
+		'printing'             => $data['printing'],
+		'isbn'                 => $data['isbn'],
 	);
 
 	$biblio_labels = BEP_Settings::get_biblio_field_labels();
@@ -160,17 +175,10 @@ while ( have_posts() ) :
 							</div>
 						<?php endif; ?>
 
-						<?php if ( ! empty( $settings['show_badges'] ) ) : ?>
-							<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
-								<div class="bep-badges-left">
-									<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
-								</div>
-							<?php endif; ?>
-							<?php if ( 'free' === $data['modality'] ) : ?>
-								<div class="bep-badges-bottom-right">
-									<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
-								</div>
-							<?php endif; ?>
+						<?php if ( ! empty( $settings['show_badges'] ) && ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
+							<div class="bep-badges-left">
+								<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
+							</div>
 						<?php endif; ?>
 					</div>
 
@@ -201,7 +209,12 @@ while ( have_posts() ) :
 						<?php endforeach; ?>
 					</div>
 
-					<h1 class="bep-single-title"><?php echo esc_html( $data['title'] ); ?></h1>
+					<div class="bep-single-title-row">
+						<h1 class="bep-single-title"><?php echo esc_html( $data['title'] ); ?></h1>
+						<?php if ( ! empty( $settings['show_badges'] ) && 'free' === $data['modality'] ) : ?>
+							<span class="bep-badge bep-badge--free bep-single-free-inline"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
+						<?php endif; ?>
+					</div>
 
 					<?php if ( '' !== $data['subtitle'] ) : ?>
 						<p class="bep-single-subtitle"><?php echo esc_html( $data['subtitle'] ); ?></p>

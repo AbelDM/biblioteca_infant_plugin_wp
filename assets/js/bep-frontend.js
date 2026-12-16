@@ -73,7 +73,7 @@
 					view: catalog.dataset.view || 'grid',
 				};
 				filterSelects.forEach((sel) => {
-					state[sel.dataset.filter] = sel.value;
+					state[sel.dataset.filter] = sel.value === '__all__' ? '' : sel.value;
 				});
 				return state;
 			};
@@ -117,7 +117,12 @@
 			}
 
 			filterSelects.forEach((sel) => {
-				sel.addEventListener('change', () => fetchCatalog(1));
+				sel.addEventListener('change', () => {
+					if (sel.value === '__all__') {
+						sel.selectedIndex = 0;
+					}
+					fetchCatalog(1);
+				});
 			});
 
 			viewButtons.forEach((btn) => {
@@ -697,7 +702,7 @@
 			['Autor', d.author],
 			['Co-autor', d.coauthor],
 			['Tipo', (d.tipos || []).join(', ')],
-			['Editor', d.publisher],
+			['Derechos de Edición', d.publisher],
 			['Año', d.year],
 			['Páginas', d.pages_duration],
 			['País', d.country],
@@ -705,8 +710,23 @@
 			['Tamaño', d.dimensions],
 			['Peso', d.physical_weight || d.file_size],
 			['Edición', d.edition],
+			['Cuidado de la Edición', d.edition_care],
+			['Revisión de textos', d.text_review],
+			['Dirección Ejecutiva', d.executive_direction],
 			['Diseño', d.design],
 			['Ilustración', d.illustration],
+			['Fotografías', d.photographs],
+			['Elaboración', d.elaboration],
+			['Ponencias', d.presentations],
+			['Historias de vida', d.life_stories],
+			['Transcripción', d.transcription],
+			['Proyecto', d.project],
+			['Coordinación del Proyecto', d.project_coordination],
+			['Coordinadora de la investigación', d.research_coordinator],
+			['Equipo de Investigación', d.research_team],
+			['Equipo de Colaboradores', d.collaborators_team],
+			['Con el apoyo de', d.with_support],
+			['Con el auspicio de', d.with_sponsorship],
 			['Versión', d.version],
 			['Impresión / Imprenta', d.printing],
 			['ISBN / Código', d.isbn],
