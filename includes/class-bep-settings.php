@@ -193,6 +193,16 @@ final class BEP_Settings {
 			'biblio_btn_text'                 => sanitize_hex_color( $input['biblio_btn_text'] ?? '' ) ?: $d['biblio_btn_text'],
 			'biblio_btn_hover_bg'             => sanitize_hex_color( $input['biblio_btn_hover_bg'] ?? '' ) ?: $d['biblio_btn_hover_bg'],
 			'biblio_btn_hover_text'           => sanitize_hex_color( $input['biblio_btn_hover_text'] ?? '' ) ?: $d['biblio_btn_hover_text'],
+			'biblio_btn_label'                => sanitize_text_field( (string) ( $input['biblio_btn_label'] ?? '' ) ) ?: $d['biblio_btn_label'],
+			'biblio_btn_font_size'            => $int_range( 'biblio_btn_font_size', 11, 22 ),
+			'biblio_btn_font_weight'          => $pick( 'biblio_btn_font_weight', $allowed_weights ),
+			'btn_download_text'               => sanitize_text_field( (string) ( $input['btn_download_text'] ?? '' ) ) ?: $d['btn_download_text'],
+			'btn_read_text'                   => sanitize_text_field( (string) ( $input['btn_read_text'] ?? '' ) ) ?: $d['btn_read_text'],
+			'btn_quickview_text'              => sanitize_text_field( (string) ( $input['btn_quickview_text'] ?? '' ) ) ?: $d['btn_quickview_text'],
+			'btn_font_size'                   => $int_range( 'btn_font_size', 11, 22 ),
+			'btn_font_weight'                 => $pick( 'btn_font_weight', $allowed_weights ),
+			'single_btn_font_size'            => $int_range( 'single_btn_font_size', 12, 24 ),
+			'single_btn_font_weight'          => $pick( 'single_btn_font_weight', $allowed_weights ),
 			'share_btn_bg'                    => sanitize_hex_color( $input['share_btn_bg'] ?? '' ) ?: $d['share_btn_bg'],
 			'share_btn_text'                  => sanitize_hex_color( $input['share_btn_text'] ?? '' ) ?: $d['share_btn_text'],
 			'share_btn_hover_bg'              => sanitize_hex_color( $input['share_btn_hover_bg'] ?? '' ) ?: $d['share_btn_hover_bg'],
@@ -213,7 +223,14 @@ final class BEP_Settings {
 			'card_title_size'                 => $int_range( 'card_title_size', 12, 36 ),
 			'modal_title_size'                => $int_range( 'modal_title_size', 16, 42 ),
 			'card_subtitle_size'              => $int_range( 'card_subtitle_size', 11, 22 ),
+			'card_subtitle_weight'            => $pick( 'card_subtitle_weight', $allowed_weights ),
+			'card_excerpt_size'               => $int_range( 'card_excerpt_size', 11, 20 ),
+			'card_excerpt_weight'             => $pick( 'card_excerpt_weight', $allowed_weights ),
 			'single_title_size'               => $int_range( 'single_title_size', 22, 56 ),
+			'single_subtitle_size'            => $int_range( 'single_subtitle_size', 13, 30 ),
+			'single_subtitle_weight'          => $pick( 'single_subtitle_weight', $allowed_weights ),
+			'body_text_size'                  => $int_range( 'body_text_size', 12, 24 ),
+			'body_text_weight'                => $pick( 'body_text_weight', $allowed_weights ),
 			'title_weight'                    => $pick( 'title_weight', $allowed_weights ),
 			'single_title_weight'             => $pick( 'single_title_weight', $allowed_weights ),
 			'title_align'                     => $pick( 'title_align', $allowed_aligns ),
@@ -354,8 +371,30 @@ final class BEP_Settings {
 											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_card_subtitle_size"><?php esc_html_e( 'Tamaño del subtítulo (px)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="number" id="bep_card_subtitle_size" name="bep_settings[card_subtitle_size]" min="11" max="22" value="<?php echo esc_attr( (string) $s['card_subtitle_size'] ); ?>" class="small-text"> px</td>
+											<th><label for="bep_card_subtitle_size"><?php esc_html_e( 'Subtítulo (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_card_subtitle_size" name="bep_settings[card_subtitle_size]" min="11" max="22" value="<?php echo esc_attr( (string) $s['card_subtitle_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[card_subtitle_weight]">
+													<option value="300" <?php selected( $s['card_subtitle_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['card_subtitle_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['card_subtitle_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['card_subtitle_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['card_subtitle_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_card_excerpt_size"><?php esc_html_e( 'Descripción tarjeta (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_card_excerpt_size" name="bep_settings[card_excerpt_size]" min="11" max="20" value="<?php echo esc_attr( (string) $s['card_excerpt_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[card_excerpt_weight]">
+													<option value="300" <?php selected( $s['card_excerpt_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['card_excerpt_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['card_excerpt_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['card_excerpt_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['card_excerpt_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
 										</tr>
 										<tr>
 											<th><label for="bep_title_weight"><?php esc_html_e( 'Grosor de títulos', 'biblioteca-infant' ); ?></label></th>
@@ -461,8 +500,26 @@ final class BEP_Settings {
 											</td>
 										</tr>
 										<tr>
-											<th><label for="bep_card_view_btn_text"><?php esc_html_e( 'Texto botón VER', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="text" id="bep_card_view_btn_text" name="bep_settings[card_view_btn_text]" value="<?php echo esc_attr( $s['card_view_btn_text'] ); ?>" class="regular-text" placeholder="VER MÁS"></td>
+											<th><label for="bep_card_view_btn_text"><?php esc_html_e( 'Textos de botones del listado', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_card_view_btn_text" name="bep_settings[card_view_btn_text]" value="<?php echo esc_attr( $s['card_view_btn_text'] ); ?>" class="regular-text" placeholder="VER MÁS">
+												<input type="text" name="bep_settings[btn_quickview_text]" value="<?php echo esc_attr( $s['btn_quickview_text'] ); ?>" class="regular-text" style="margin-top:6px;" placeholder="Vista rápida">
+												<p class="description"><?php esc_html_e( 'Arriba: botón principal de tarjeta. Abajo: botón flotante de vista rápida.', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_btn_font_size"><?php esc_html_e( 'Tipografía de botones (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_btn_font_size" name="bep_settings[btn_font_size]" min="11" max="22" value="<?php echo esc_attr( (string) $s['btn_font_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[btn_font_weight]">
+													<option value="300" <?php selected( $s['btn_font_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['btn_font_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['btn_font_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['btn_font_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['btn_font_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+													<option value="800" <?php selected( $s['btn_font_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
 										</tr>
 										<tr>
 											<th><label for="bep_color_btn_primary_bg"><?php esc_html_e( 'Botón principal (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
@@ -544,6 +601,51 @@ final class BEP_Settings {
 											</td>
 										</tr>
 										<tr>
+											<th><label for="bep_single_subtitle_size"><?php esc_html_e( 'Subtítulo individual (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_single_subtitle_size" name="bep_settings[single_subtitle_size]" min="13" max="30" value="<?php echo esc_attr( (string) $s['single_subtitle_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[single_subtitle_weight]">
+													<option value="300" <?php selected( $s['single_subtitle_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['single_subtitle_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['single_subtitle_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['single_subtitle_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['single_subtitle_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_body_text_size"><?php esc_html_e( 'Texto descripción (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_body_text_size" name="bep_settings[body_text_size]" min="12" max="24" value="<?php echo esc_attr( (string) $s['body_text_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[body_text_weight]">
+													<option value="300" <?php selected( $s['body_text_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['body_text_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['body_text_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['body_text_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['body_text_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_single_btn_font_size"><?php esc_html_e( 'Botones Vista Individual (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_single_btn_font_size" name="bep_settings[single_btn_font_size]" min="12" max="24" value="<?php echo esc_attr( (string) $s['single_btn_font_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[single_btn_font_weight]">
+													<option value="300" <?php selected( $s['single_btn_font_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['single_btn_font_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['single_btn_font_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['single_btn_font_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['single_btn_font_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+													<option value="800" <?php selected( $s['single_btn_font_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
+												</select>
+												<div style="margin-top:8px;">
+													<input type="text" name="bep_settings[btn_download_text]" value="<?php echo esc_attr( $s['btn_download_text'] ); ?>" class="regular-text" placeholder="Descargar">
+													<input type="text" name="bep_settings[btn_read_text]" value="<?php echo esc_attr( $s['btn_read_text'] ); ?>" class="regular-text" style="margin-top:6px;" placeholder="Leer en línea">
+													<p class="description"><?php esc_html_e( 'Textos personalizables para los botones Descargar y Leer en línea.', 'biblioteca-infant' ); ?></p>
+												</div>
+											</td>
+										</tr>
+										<tr>
 											<th><label for="bep_cover_single_width"><?php esc_html_e( 'Ancho portada individual (px)', 'biblioteca-infant' ); ?></label></th>
 											<td><input type="number" id="bep_cover_single_width" name="bep_settings[cover_single_width]" min="220" max="680" value="<?php echo esc_attr( (string) $s['cover_single_width'] ); ?>" class="small-text"> px</td>
 										</tr>
@@ -577,6 +679,23 @@ final class BEP_Settings {
 											<td>
 												<input type="text" name="bep_settings[single_btn_secondary_hover_bg]" value="<?php echo esc_attr( $s['single_btn_secondary_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#1e3a5f">
 												<input type="text" name="bep_settings[single_btn_secondary_hover_text]" value="<?php echo esc_attr( $s['single_btn_secondary_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_biblio_btn_label"><?php esc_html_e( 'Botón Ficha Bibliográfica (texto / tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" id="bep_biblio_btn_label" name="bep_settings[biblio_btn_label]" value="<?php echo esc_attr( $s['biblio_btn_label'] ); ?>" class="regular-text" placeholder="Ficha Bibliográfica">
+												<div style="margin-top:6px;">
+													<input type="number" name="bep_settings[biblio_btn_font_size]" min="11" max="22" value="<?php echo esc_attr( (string) $s['biblio_btn_font_size'] ); ?>" class="small-text"> px &nbsp;
+													<select name="bep_settings[biblio_btn_font_weight]">
+														<option value="300" <?php selected( $s['biblio_btn_font_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+														<option value="400" <?php selected( $s['biblio_btn_font_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+														<option value="500" <?php selected( $s['biblio_btn_font_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+														<option value="600" <?php selected( $s['biblio_btn_font_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+														<option value="700" <?php selected( $s['biblio_btn_font_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+														<option value="800" <?php selected( $s['biblio_btn_font_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
+													</select>
+												</div>
 											</td>
 										</tr>
 										<tr>

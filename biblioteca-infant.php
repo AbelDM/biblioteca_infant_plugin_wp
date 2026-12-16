@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.13.0
+ * Version:           2.14.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.13.0' );
+define( 'BEP_VERSION', '2.14.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -292,13 +292,19 @@ final class BEP_Plugin {
 		$cover_single_height = max( 0, min( 900, absint( $s['cover_single_height'] ) ) );
 		$single_height_css   = $cover_single_height > 0 ? $cover_single_height . 'px' : 'auto';
 
-		$card_title_size    = max( 12, min( 36, absint( $s['card_title_size'] ) ) );
-		$modal_title_size   = max( 16, min( 42, absint( $s['modal_title_size'] ) ) );
-		$card_subtitle_size = max( 11, min( 22, absint( $s['card_subtitle_size'] ) ) );
-		$single_title_size  = max( 22, min( 56, absint( $s['single_title_size'] ) ) );
-		$grid_gap           = max( 10, min( 48, absint( $s['grid_gap'] ) ) );
-		$card_padding       = max( 8, min( 32, absint( $s['card_padding'] ) ) );
-		$btn_icon_size      = max( 12, min( 28, absint( $s['btn_icon_size'] ) ) );
+		$card_title_size      = max( 12, min( 36, absint( $s['card_title_size'] ) ) );
+		$modal_title_size     = max( 16, min( 42, absint( $s['modal_title_size'] ) ) );
+		$card_subtitle_size   = max( 11, min( 22, absint( $s['card_subtitle_size'] ) ) );
+		$card_excerpt_size    = max( 11, min( 20, absint( $s['card_excerpt_size'] ) ) );
+		$single_title_size    = max( 22, min( 56, absint( $s['single_title_size'] ) ) );
+		$single_subtitle_size = max( 13, min( 30, absint( $s['single_subtitle_size'] ) ) );
+		$body_text_size       = max( 12, min( 24, absint( $s['body_text_size'] ) ) );
+		$btn_font_size        = max( 11, min( 22, absint( $s['btn_font_size'] ) ) );
+		$single_btn_font_size = max( 12, min( 24, absint( $s['single_btn_font_size'] ) ) );
+		$biblio_btn_font_size = max( 11, min( 22, absint( $s['biblio_btn_font_size'] ) ) );
+		$grid_gap             = max( 10, min( 48, absint( $s['grid_gap'] ) ) );
+		$card_padding         = max( 8, min( 32, absint( $s['card_padding'] ) ) );
+		$btn_icon_size        = max( 12, min( 28, absint( $s['btn_icon_size'] ) ) );
 
 		$use_theme_colors   = ! empty( $s['use_theme_colors'] );
 		$text_color         = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
@@ -363,7 +369,20 @@ final class BEP_Plugin {
 			'--bep-card-title-size'          => $card_title_size . 'px',
 			'--bep-modal-title-size'         => $modal_title_size . 'px',
 			'--bep-card-subtitle-size'       => $card_subtitle_size . 'px',
+			'--bep-card-subtitle-weight'     => esc_attr( (string) $s['card_subtitle_weight'] ),
+			'--bep-card-excerpt-size'        => $card_excerpt_size . 'px',
+			'--bep-card-excerpt-weight'      => esc_attr( (string) $s['card_excerpt_weight'] ),
 			'--bep-single-title-size'        => $single_title_size . 'px',
+			'--bep-single-subtitle-size'     => $single_subtitle_size . 'px',
+			'--bep-single-subtitle-weight'   => esc_attr( (string) $s['single_subtitle_weight'] ),
+			'--bep-body-text-size'           => $body_text_size . 'px',
+			'--bep-body-text-weight'         => esc_attr( (string) $s['body_text_weight'] ),
+			'--bep-btn-font-size'            => $btn_font_size . 'px',
+			'--bep-btn-font-weight'          => esc_attr( (string) $s['btn_font_weight'] ),
+			'--bep-single-btn-font-size'     => $single_btn_font_size . 'px',
+			'--bep-single-btn-font-weight'   => esc_attr( (string) $s['single_btn_font_weight'] ),
+			'--bep-biblio-btn-size'          => $biblio_btn_font_size . 'px',
+			'--bep-biblio-btn-weight'        => esc_attr( (string) $s['biblio_btn_font_weight'] ),
 			'--bep-title-weight'             => esc_attr( (string) $s['title_weight'] ),
 			'--bep-single-title-weight'      => esc_attr( (string) $s['single_title_weight'] ),
 			'--bep-title-align'              => esc_attr( (string) $s['title_align'] ),
@@ -497,6 +516,16 @@ final class BEP_Plugin {
 			'biblio_btn_text'                 => '#4559b3',
 			'biblio_btn_hover_bg'             => '#4559b3',
 			'biblio_btn_hover_text'           => '#ffffff',
+			'biblio_btn_label'                => 'Ficha Bibliográfica',
+			'biblio_btn_font_size'            => 14,
+			'biblio_btn_font_weight'          => '400',
+			'btn_download_text'               => 'Descargar',
+			'btn_read_text'                   => 'Leer en línea',
+			'btn_quickview_text'              => 'Vista rápida',
+			'btn_font_size'                   => 14,
+			'btn_font_weight'                 => '400',
+			'single_btn_font_size'            => 15,
+			'single_btn_font_weight'          => '400',
 			'share_btn_bg'                    => '#ffffff',
 			'share_btn_text'                  => '#4559b3',
 			'share_btn_hover_bg'              => '#4559b3',
@@ -520,7 +549,14 @@ final class BEP_Plugin {
 			'card_title_size'                 => 18,
 			'modal_title_size'                => 26,
 			'card_subtitle_size'              => 14,
+			'card_subtitle_weight'            => '400',
+			'card_excerpt_size'               => 13,
+			'card_excerpt_weight'             => '400',
 			'single_title_size'               => 40,
+			'single_subtitle_size'            => 18,
+			'single_subtitle_weight'          => '400',
+			'body_text_size'                  => 15,
+			'body_text_weight'                => '400',
 			'title_weight'                    => '400',
 			'single_title_weight'             => '400',
 			'title_align'                     => 'left',

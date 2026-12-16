@@ -27,7 +27,10 @@ while ( have_posts() ) :
 		$archive_link = get_post_type_archive_link( 'bep_publicacion' );
 		$catalog_url  = is_string( $archive_link ) && '' !== $archive_link ? $archive_link : home_url( '/' );
 	}
-	$back_btn_text = (string) ( $settings['back_btn_text'] ?: __( 'Volver a las publicaciones', 'biblioteca-infant' ) );
+	$back_btn_text   = (string) ( $settings['back_btn_text'] ?: __( 'Volver a las publicaciones', 'biblioteca-infant' ) );
+	$biblio_btn_text = (string) ( $settings['biblio_btn_label'] ?: __( 'Ficha Bibliográfica', 'biblioteca-infant' ) );
+	$dl_btn_text     = (string) ( $settings['btn_download_text'] ?: __( 'Descargar', 'biblioteca-infant' ) );
+	$read_btn_text   = (string) ( $settings['btn_read_text'] ?: __( 'Leer en línea', 'biblioteca-infant' ) );
 
 	$share_url   = rawurlencode( (string) $data['permalink'] );
 	$share_title = rawurlencode( (string) $data['title'] );
@@ -178,7 +181,7 @@ while ( have_posts() ) :
 						<div class="bep-cover-biblio-slot">
 							<button type="button" class="bep-biblio-trigger-btn" data-bep-open-biblio>
 								<?php echo BEP_Plugin::render_icon( (string) $settings['icon_biblio'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-								<?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?>
+								<?php echo esc_html( $biblio_btn_text ); ?>
 							</button>
 						</div>
 					<?php endif; ?>
@@ -261,10 +264,6 @@ while ( have_posts() ) :
 										<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
 										<strong><?php echo esc_html( number_format_i18n( $data['buy_clicks'] ) ); ?></strong>
 									</span>
-									<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Veces compartido', 'biblioteca-infant' ); ?>">
-										<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-stat-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-										<strong data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></strong>
-									</span>
 								</div>
 
 								<button type="button"
@@ -276,6 +275,7 @@ while ( have_posts() ) :
 									title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
 									aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
 									<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
 								</button>
 							</div>
 
@@ -344,7 +344,7 @@ while ( have_posts() ) :
 											<?php echo ! empty( $data['is_external_file'] ) ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
 											class="bep-btn bep-btn--primary bep-btn--download-hero">
 											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-											<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
+											<?php echo esc_html( $dl_btn_text ); ?>
 											<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
 												<small>(<?php echo esc_html( trim( $data['file_ext'] . ' ' . $data['file_size'] ) ); ?>)</small>
 											<?php endif; ?>
@@ -354,7 +354,7 @@ while ( have_posts() ) :
 									<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] || '' !== (string) ( $data['external_embed_url'] ?? '' ) ) : ?>
 										<a href="#bep-single-reader" class="bep-btn bep-btn--outline bep-btn--lg">
 											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_read'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-											<?php esc_html_e( 'Leer en línea', 'biblioteca-infant' ); ?>
+											<?php echo esc_html( $read_btn_text ); ?>
 										</a>
 									<?php endif; ?>
 
@@ -369,10 +369,6 @@ while ( have_posts() ) :
 												<strong><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></strong>
 											</span>
 										<?php endif; ?>
-										<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Veces compartido', 'biblioteca-infant' ); ?>">
-											<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-stat-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-											<strong data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></strong>
-										</span>
 									</div>
 
 									<button type="button"
@@ -384,6 +380,7 @@ while ( have_posts() ) :
 										title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
 										aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
 										<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+										<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
 									</button>
 								</div>
 							<?php endif; ?>
@@ -401,7 +398,7 @@ while ( have_posts() ) :
 							<div class="bep-modal-dialog <?php echo $is_two_cols ? 'bep-modal-dialog--biblio-wide' : 'bep-modal-dialog--biblio'; ?>">
 								<button type="button" class="bep-modal-close" data-bep-biblio-close aria-label="<?php esc_attr_e( 'Cerrar ficha bibliográfica', 'biblioteca-infant' ); ?>">&times;</button>
 								<div class="bep-modal-body">
-									<h2 id="bep-biblio-modal-title" class="bep-biblio-modal-heading"><?php esc_html_e( 'Ficha Bibliográfica', 'biblioteca-infant' ); ?></h2>
+									<h2 id="bep-biblio-modal-title" class="bep-biblio-modal-heading"><?php echo esc_html( $biblio_btn_text ); ?></h2>
 									<ul class="bep-biblio-list <?php echo $is_two_cols ? 'bep-biblio-list--two-cols' : ''; ?>">
 										<?php foreach ( $biblio_items as $label => $value ) : ?>
 											<li class="bep-biblio-list-item">

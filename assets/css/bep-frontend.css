@@ -560,7 +560,7 @@
 .bep-card-subtitle {
 	margin: 0;
 	font-size: var(--bep-card-subtitle-size);
-	font-weight: 500;
+	font-weight: var(--bep-card-subtitle-weight, 400);
 	color: var(--bep-primary);
 	line-height: 1.35;
 }
@@ -573,7 +573,8 @@
 
 .bep-card-excerpt {
 	margin: 2px 0 0;
-	font-size: 13.5px;
+	font-size: var(--bep-card-excerpt-size, 13px);
+	font-weight: var(--bep-card-excerpt-weight, 400);
 	color: var(--bep-muted);
 	display: -webkit-box;
 	-webkit-line-clamp: 2;
@@ -644,11 +645,13 @@
 
 .bep-share-icon-btn--lg {
 	margin-left: 0;
-	width: 44px;
+	width: auto;
 	min-width: 44px;
 	height: 44px;
-	padding: 0;
-	border-radius: 50%;
+	padding: 0 14px;
+	border-radius: 999px;
+	gap: 6px;
+	font-size: 13.5px;
 }
 
 .bep-share-count {
@@ -832,6 +835,25 @@
 	max-width: 210px;
 }
 
+.bep-view-list .bep-card-media .bep-badges-left {
+	top: 10px;
+	left: 10px;
+	z-index: 4;
+}
+
+.bep-view-list .bep-card-media .bep-badges-right {
+	top: auto;
+	bottom: 10px;
+	right: 10px;
+	left: 10px;
+	justify-content: flex-end;
+	z-index: 3;
+}
+
+.bep-view-list .bep-quickview-trigger:not(.bep-btn) {
+	z-index: 5;
+}
+
 .bep-view-list .bep-card--borderless-cover .bep-cover-link {
 	height: 240px;
 }
@@ -862,8 +884,8 @@
 	gap: 6px;
 	padding: 9px 14px;
 	border-radius: var(--bep-radius);
-	font-size: 13.5px;
-	font-weight: 400;
+	font-size: var(--bep-btn-font-size, 14px);
+	font-weight: var(--bep-btn-font-weight, 400);
 	text-decoration: none !important;
 	cursor: pointer;
 	border: 1px solid transparent;
@@ -948,17 +970,23 @@
 	color: var(--bep-single-btn-sec-h-tx, #ffffff) !important;
 }
 
+.bep-single-wrapper a.bep-btn,
+.bep-single-wrapper button.bep-btn {
+	font-size: var(--bep-single-btn-font-size, 15px);
+	font-weight: var(--bep-single-btn-font-weight, 400);
+}
+
 .bep-btn--lg {
 	padding: 12px 22px;
-	font-size: 15px;
+	font-size: var(--bep-single-btn-font-size, 15px);
 }
 
 /* Botón de Descargar / Adquirir destacado en vista individual */
 .bep-single-wrapper a.bep-btn--download-hero,
 .bep-single-wrapper button.bep-btn--download-hero {
 	padding: 16px 32px !important;
-	font-size: 17px !important;
-	font-weight: 400 !important;
+	font-size: calc(var(--bep-single-btn-font-size, 15px) + 2px) !important;
+	font-weight: var(--bep-single-btn-font-weight, 400) !important;
 	letter-spacing: 0.01em;
 	box-shadow: 0 12px 28px -8px color-mix(in srgb, var(--bep-single-btn-primary-bg, var(--bep-primary)) 62%, transparent);
 }
@@ -1776,10 +1804,17 @@
 
 .bep-single-subtitle {
 	margin: 0 0 10px;
-	font-size: clamp(16px, 1.8vw, 20px);
-	font-weight: 500;
+	font-size: var(--bep-single-subtitle-size, 18px) !important;
+	font-weight: var(--bep-single-subtitle-weight, 400) !important;
 	color: var(--bep-primary);
 	line-height: 1.35;
+}
+
+.bep-single-synopsis,
+.bep-single-synopsis .bep-prose,
+.bep-single-synopsis .bep-prose p {
+	font-size: var(--bep-body-text-size, 15px);
+	font-weight: var(--bep-body-text-weight, 400);
 }
 
 .bep-single-author {
@@ -2059,8 +2094,8 @@
 	border: 1px solid color-mix(in srgb, var(--bep-biblio-btn-text, var(--bep-primary)) 35%, var(--bep-border));
 	background-color: var(--bep-biblio-btn-bg, var(--bep-surface)) !important;
 	color: var(--bep-biblio-btn-text, var(--bep-primary)) !important;
-	font-size: 14.5px;
-	font-weight: 600;
+	font-size: var(--bep-biblio-btn-size, 14px) !important;
+	font-weight: var(--bep-biblio-btn-weight, 400) !important;
 	line-height: 1.2;
 	cursor: pointer;
 	transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
@@ -2106,8 +2141,8 @@
 
 .bep-single-wrapper a.bep-btn--back-cta {
 	padding: 15px 34px !important;
-	font-size: 16px !important;
-	font-weight: 700 !important;
+	font-size: calc(var(--bep-single-btn-font-size, 15px) + 1px) !important;
+	font-weight: var(--bep-single-btn-font-weight, 400) !important;
 	border-radius: 999px !important;
 	box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--bep-single-btn-primary-bg, var(--bep-primary)) 55%, transparent);
 	letter-spacing: 0.01em;

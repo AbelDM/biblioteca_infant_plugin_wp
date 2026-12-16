@@ -324,7 +324,7 @@ final class BEP_Shortcode {
 				<?php if ( ! empty( $settings['show_quickview'] ) ) : ?>
 				<button type="button" class="bep-quickview-trigger" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-					<?php esc_html_e( 'Vista rápida', 'biblioteca-infant' ); ?>
+					<?php echo esc_html( (string) ( $settings['btn_quickview_text'] ?: __( 'Vista rápida', 'biblioteca-infant' ) ) ); ?>
 				</button>
 				<?php endif; ?>
 			</div>
