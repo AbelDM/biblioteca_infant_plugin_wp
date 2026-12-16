@@ -377,6 +377,9 @@ final class BEP_Shortcode {
 								<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
 							<?php endif; ?>
 							<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
+							<?php if ( $data['discount_percent'] > 0 ) : ?>
+								<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>%</span>
+							<?php endif; ?>
 						</div>
 						<div class="bep-card-actions">
 							<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--outline">

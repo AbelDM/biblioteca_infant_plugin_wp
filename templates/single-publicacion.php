@@ -220,11 +220,14 @@ while ( have_posts() ) :
 					<!-- Separador sutil entre descripción y botones alineados -->
 					<div class="bep-single-actions-clean bep-desc-divider">
 						<?php if ( 'paid' === $data['modality'] ) : ?>
-							<div class="bep-price-block bep-price-block--lg" style="margin-bottom:14px;">
+							<div class="bep-price-block bep-price-block--lg" style="margin-bottom:16px;">
 								<?php if ( $data['discount_percent'] > 0 ) : ?>
 									<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
 								<?php endif; ?>
 								<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar precio', 'biblioteca-infant' ) ); ?></span>
+								<?php if ( $data['discount_percent'] > 0 ) : ?>
+									<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>% OFF</span>
+								<?php endif; ?>
 							</div>
 
 							<div class="bep-action-row">

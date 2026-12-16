@@ -197,7 +197,8 @@ final class BEP_Settings {
 			'back_btn_text'                   => sanitize_text_field( (string) ( $input['back_btn_text'] ?? '' ) ) ?: $d['back_btn_text'],
 			// Tipografía y títulos.
 			'font_family'                     => $pick( 'font_family', $allowed_fonts ),
-			'card_title_size'                 => $int_range( 'card_title_size', 12, 32 ),
+			'card_title_size'                 => $int_range( 'card_title_size', 12, 36 ),
+			'modal_title_size'                => $int_range( 'modal_title_size', 16, 42 ),
 			'card_subtitle_size'              => $int_range( 'card_subtitle_size', 11, 22 ),
 			'single_title_size'               => $int_range( 'single_title_size', 22, 56 ),
 			'title_weight'                    => $pick( 'title_weight', $allowed_weights ),
@@ -314,8 +315,11 @@ final class BEP_Settings {
 									<h2><span class="dashicons dashicons-editor-textcolor"></span> <?php esc_html_e( 'Títulos y Portadas del Listado', 'biblioteca-infant' ); ?></h2>
 									<table class="form-table">
 										<tr>
-											<th><label for="bep_card_title_size"><?php esc_html_e( 'Tamaño del título en tarjetas (px)', 'biblioteca-infant' ); ?></label></th>
-											<td><input type="number" id="bep_card_title_size" name="bep_settings[card_title_size]" min="12" max="32" value="<?php echo esc_attr( (string) $s['card_title_size'] ); ?>" class="small-text"> px</td>
+											<th><label for="bep_card_title_size"><?php esc_html_e( 'Tamaño título tarjetas / pop-up (px)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_card_title_size" name="bep_settings[card_title_size]" min="12" max="36" value="<?php echo esc_attr( (string) $s['card_title_size'] ); ?>" class="small-text"> px tarjetas &nbsp;
+												<input type="number" id="bep_modal_title_size" name="bep_settings[modal_title_size]" min="16" max="42" value="<?php echo esc_attr( (string) $s['modal_title_size'] ); ?>" class="small-text"> px pop-up
+											</td>
 										</tr>
 										<tr>
 											<th><label for="bep_color_card_title"><?php esc_html_e( 'Color título / Hover', 'biblioteca-infant' ); ?></label></th>

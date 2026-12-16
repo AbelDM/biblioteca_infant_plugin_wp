@@ -710,13 +710,15 @@
 		let actionBlock = '';
 		if (d.modality === 'paid') {
 			const oldPrice = d.discount_percent > 0 ? `<span class="bep-price-old">${escapeHtml(d.price_regular_fmt)}</span>` : '';
+			const savePill = d.discount_percent > 0 ? `<span class="bep-price-save">-${escapeHtml(String(d.discount_percent))}%</span>` : '';
 			const buyBtn = d.buy_url
 				? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--outline bep-track-buy" data-post-id="${d.id}">${buyIcon}${escapeHtml(d.buy_text)}</a>`
 				: '';
 			actionBlock = `
-				<div class="bep-price-block bep-price-block--lg" style="margin:14px 0 12px;">
+				<div class="bep-price-block bep-price-block--lg" style="margin:14px 0 14px;">
 					${oldPrice}
 					<span class="bep-price-current">${escapeHtml(d.effective_price_fmt || 'Consultar')}</span>
+					${savePill}
 				</div>
 				<div class="bep-action-row">
 					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">${viewIcon}Ver publicación completa</a>
@@ -765,7 +767,7 @@
 					${d.cover_url ? `<img src="${escapeHtml(d.cover_url)}" alt="${escapeHtml(d.title)}">` : `<div class="bep-cover-placeholder"><span>${escapeHtml(d.title)}</span></div>`}
 				</div>
 				<div class="bep-modal-info">
-					<div class="bep-single-tags" style="align-items:center;">
+					<div class="bep-modal-tags-row">
 						${yearFirst}
 						${tiposHtml}
 						${lineasHtml}

@@ -617,26 +617,57 @@
 }
 
 .bep-price-block {
-	display: flex;
-	align-items: baseline;
-	gap: 7px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
 	flex-wrap: wrap;
+	padding: 6px 12px;
+	border-radius: var(--bep-radius);
+	background: color-mix(in srgb, var(--bep-primary) 9%, #ffffff);
+	border: 1px solid color-mix(in srgb, var(--bep-primary) 22%, transparent);
 }
 
 .bep-price-old {
-	font-size: 13px;
+	font-size: 13.5px;
 	color: var(--bep-muted);
 	text-decoration: line-through;
+	font-weight: 500;
 }
 
 .bep-price-current {
-	font-size: 17px;
+	font-size: 22px;
 	font-weight: 800;
 	color: var(--bep-primary);
+	letter-spacing: -0.02em;
+	line-height: 1.1;
+}
+
+.bep-price-save {
+	background: var(--bep-sale-badge, #dc2626);
+	color: var(--bep-sale-text, #ffffff);
+	font-size: 11px;
+	font-weight: 800;
+	padding: 2px 7px;
+	border-radius: 999px;
+	letter-spacing: 0.02em;
+}
+
+.bep-price-block--lg {
+	padding: 10px 18px;
+	gap: 12px;
+}
+
+.bep-price-block--lg .bep-price-old {
+	font-size: 17px;
 }
 
 .bep-price-block--lg .bep-price-current {
-	font-size: 28px;
+	font-size: 34px;
+}
+
+.bep-price-block--lg .bep-price-save {
+	font-size: 12.5px;
+	padding: 3px 9px;
 }
 
 .bep-card-actions {
@@ -856,7 +887,7 @@
 	position: relative;
 	z-index: 2;
 	width: 100%;
-	max-width: 740px;
+	max-width: 940px;
 	max-height: 90vh;
 	background: #ffffff;
 	border-radius: calc(var(--bep-radius) + 4px);
@@ -896,26 +927,47 @@
 
 .bep-modal-layout {
 	display: grid;
-	grid-template-columns: 220px 1fr;
-	gap: 24px;
+	grid-template-columns: 310px 1fr;
+	gap: 32px;
 	align-items: center;
+}
+
+.bep-modal-tags-row {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 6px;
+	overflow-x: auto;
+	padding-bottom: 4px;
+	margin-bottom: 10px;
+	scrollbar-width: none;
+}
+
+.bep-modal-tags-row::-webkit-scrollbar {
+	display: none;
+}
+
+.bep-modal-tags-row > * {
+	flex-shrink: 0;
+	white-space: nowrap;
 }
 
 .bep-modal-cover img {
 	width: 100%;
+	max-height: 460px;
 	height: auto;
 	display: block;
 	object-fit: contain;
 	border: 0;
-	filter: drop-shadow(0 14px 24px rgba(15, 23, 42, 0.18));
+	filter: drop-shadow(0 16px 28px rgba(15, 23, 42, 0.2));
 }
 
 .bep-modal-title {
-	margin: 10px 0 4px !important;
-	font-size: 26px !important;
-	font-weight: 700 !important;
+	margin: 8px 0 6px !important;
+	font-size: var(--bep-modal-title-size, 26px) !important;
+	font-weight: var(--bep-title-weight, 600) !important;
 	line-height: 1.2 !important;
-	color: var(--bep-title-color);
+	color: var(--bep-card-title-color, var(--bep-title-color)) !important;
 }
 
 .bep-modal-subtitle {

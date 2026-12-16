@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.9.0
+ * Version:           2.10.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.9.0' );
+define( 'BEP_VERSION', '2.10.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -90,7 +90,6 @@ final class BEP_Plugin {
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_frontend_assets' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
-		add_action( 'wp_head', array( $this, 'output_custom_css_variables' ), 20 );
 		add_filter( 'single_template', array( $this, 'load_single_template' ) );
 		add_filter( 'plugin_action_links_' . BEP_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ) );
 	}
@@ -129,6 +128,9 @@ final class BEP_Plugin {
 			array(),
 			BEP_VERSION
 		);
+
+		// Inyecta las variables CSS SIEMPRE después de bep-frontend.css (evita que el orden del shortcode sobrescriba ajustes).
+		wp_add_inline_style( 'bep-frontend', $this->build_custom_css_variables() );
 
 		wp_register_script(
 			'bep-pdfjs',
@@ -243,9 +245,9 @@ final class BEP_Plugin {
 	}
 
 	/**
-	 * Inyecta todas las variables CSS personalizadas en el <head>.
+	 * Construye las variables CSS personalizadas para adjuntarlas tras bep-frontend.css.
 	 */
-	public function output_custom_css_variables(): void {
+	public function build_custom_css_variables(): string {
 		$s = self::get_settings();
 
 		$shadow_value = ! empty( $s['card_shadow'] )
@@ -272,7 +274,8 @@ final class BEP_Plugin {
 		$cover_single_height = max( 0, min( 900, absint( $s['cover_single_height'] ) ) );
 		$single_height_css   = $cover_single_height > 0 ? $cover_single_height . 'px' : 'auto';
 
-		$card_title_size    = max( 12, min( 32, absint( $s['card_title_size'] ) ) );
+		$card_title_size    = max( 12, min( 36, absint( $s['card_title_size'] ) ) );
+		$modal_title_size   = max( 16, min( 42, absint( $s['modal_title_size'] ) ) );
 		$card_subtitle_size = max( 11, min( 22, absint( $s['card_subtitle_size'] ) ) );
 		$single_title_size  = max( 22, min( 56, absint( $s['single_title_size'] ) ) );
 		$grid_gap           = max( 10, min( 48, absint( $s['grid_gap'] ) ) );
@@ -282,7 +285,7 @@ final class BEP_Plugin {
 		$use_theme_colors   = ! empty( $s['use_theme_colors'] );
 		$text_color         = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
 		$card_title_color   = $use_theme_colors && empty( $s['color_card_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_card_title'] ?: $s['color_title'] ) ?: 'inherit' );
-		$card_title_hover   = sanitize_hex_color( $s['color_card_title_hover'] ) ?: ( sanitize_hex_color( $s['color_primary'] ) ?: '#1e3a5f' );
+		$card_title_hover   = sanitize_hex_color( $s['color_card_title_hover'] ) ?: ( sanitize_hex_color( $s['color_primary'] ) ?: '#4559b3' );
 		$single_title_color = $use_theme_colors && empty( $s['color_single_title'] ) ? 'inherit' : ( sanitize_hex_color( $s['color_single_title'] ?: $s['color_title'] ) ?: 'inherit' );
 		$primary_hex        = sanitize_hex_color( $s['color_primary'] ) ?: '#4559b3';
 		$btn_pri_bg         = sanitize_hex_color( $s['color_btn_primary_bg'] ) ?: $primary_hex;
@@ -318,7 +321,7 @@ final class BEP_Plugin {
 			'--bep-sale-text'                => sanitize_hex_color( $s['badge_sale_text'] ) ?: '#ffffff',
 			'--bep-free-badge'               => sanitize_hex_color( $s['color_free_badge'] ) ?: '#0f766e',
 			'--bep-free-text'                => sanitize_hex_color( $s['badge_free_text'] ) ?: '#ffffff',
-			'--bep-new-badge'                => sanitize_hex_color( $s['badge_new_bg'] ) ?: '#1e3a5f',
+			'--bep-new-badge'                => sanitize_hex_color( $s['badge_new_bg'] ) ?: '#4559b3',
 			'--bep-new-text'                 => sanitize_hex_color( $s['badge_new_text'] ) ?: '#ffffff',
 			'--bep-year-badge'               => sanitize_hex_color( $s['badge_year_bg'] ) ?: '#c89b3c',
 			'--bep-year-text'                => sanitize_hex_color( $s['badge_year_text'] ) ?: '#111827',
@@ -336,6 +339,7 @@ final class BEP_Plugin {
 			'--bep-single-title-color'       => $single_title_color,
 			'--bep-font'                     => $font_stack,
 			'--bep-card-title-size'          => $card_title_size . 'px',
+			'--bep-modal-title-size'         => $modal_title_size . 'px',
 			'--bep-card-subtitle-size'       => $card_subtitle_size . 'px',
 			'--bep-single-title-size'        => $single_title_size . 'px',
 			'--bep-title-weight'             => esc_attr( (string) $s['title_weight'] ),
@@ -380,10 +384,6 @@ final class BEP_Plugin {
 		}
 		$css = ':root{' . implode( ';', $declarations ) . ';}';
 
-		if ( empty( $s['cover_hover_3d'] ) ) {
-			$css .= '.bep-card:hover .bep-cover-img{transform:scale(1.02);}';
-		}
-
 		$title_lines = absint( $s['title_lines'] );
 		if ( $title_lines > 0 ) {
 			$css .= sprintf(
@@ -392,7 +392,7 @@ final class BEP_Plugin {
 			);
 		}
 
-		echo "\n<style id=\"bep-custom-vars\">" . $css . "</style>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		return $css;
 	}
 
 	/**
@@ -488,6 +488,7 @@ final class BEP_Plugin {
 			// Tipografía y títulos.
 			'font_family'                     => 'inherit',
 			'card_title_size'                 => 18,
+			'modal_title_size'                => 26,
 			'card_subtitle_size'              => 14,
 			'single_title_size'               => 40,
 			'title_weight'                    => '600',
