@@ -146,18 +146,13 @@ while ( have_posts() ) :
 
 	<main class="bep-single-wrapper <?php echo $borderless ? 'bep-is-borderless' : ''; ?>" data-bep-single-id="<?php echo esc_attr( (string) $post_id ); ?>">
 		<div class="bep-container">
-			<!-- Migas de pan -->
-			<nav class="bep-breadcrumbs" aria-label="<?php esc_attr_e( 'Ruta de navegación', 'biblioteca-infant' ); ?>">
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Inicio', 'biblioteca-infant' ); ?></a>
-				<span>/</span>
-				<a href="<?php echo esc_url( $catalog_url ); ?>"><?php esc_html_e( 'Publicaciones', 'biblioteca-infant' ); ?></a>
-				<span>/</span>
-				<?php if ( ! empty( $data['tipos'] ) ) : ?>
-					<a href="<?php echo esc_url( get_term_link( $data['tipos'][0] ) ); ?>"><?php echo esc_html( $data['tipos'][0]->name ); ?></a>
-					<span>/</span>
-				<?php endif; ?>
-				<span class="bep-crumb-current"><?php echo esc_html( $data['title'] ); ?></span>
-			</nav>
+			<!-- Enlace superior para volver a las publicaciones (sin breadcrumb) -->
+			<div class="bep-top-back-bar">
+				<a href="<?php echo esc_url( $catalog_url ); ?>" class="bep-top-back-link">
+					<?php echo BEP_Plugin::render_icon( (string) $settings['icon_back'], 'bep-top-back-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+					<span><?php echo esc_html( $back_btn_text ); ?></span>
+				</a>
+			</div>
 
 			<!-- Bloque Hero Editorial -->
 			<section class="bep-single-hero" style="<?php echo esc_attr( $hero_style ); ?>">
@@ -194,6 +189,10 @@ while ( have_posts() ) :
 				</div>
 
 				<div class="bep-single-info-col">
+					<?php
+					$has_base_tags  = ! empty( $data['tipos'] ) || ! empty( $data['colecciones'] ) || '' !== $data['version'];
+					$has_linea_tags = ! empty( $data['lineas_accion'] );
+					?>
 					<div class="bep-single-tags">
 						<?php foreach ( $data['tipos'] as $t ) : ?>
 							<span class="bep-pill-type"><?php echo esc_html( $t->name ); ?></span>
@@ -204,17 +203,15 @@ while ( have_posts() ) :
 						<?php if ( '' !== $data['version'] ) : ?>
 							<span class="bep-pill-version"><?php echo esc_html( $data['version'] ); ?></span>
 						<?php endif; ?>
+						<?php if ( $has_base_tags && $has_linea_tags ) : ?>
+							<span class="bep-tags-sep" aria-hidden="true">|</span>
+						<?php endif; ?>
 						<?php foreach ( $data['lineas_accion'] as $la ) : ?>
 							<span class="bep-pill-linea"><?php echo esc_html( $la->name ); ?></span>
 						<?php endforeach; ?>
 					</div>
 
-					<div class="bep-single-title-row">
-						<h1 class="bep-single-title"><?php echo esc_html( $data['title'] ); ?></h1>
-						<?php if ( ! empty( $settings['show_badges'] ) && 'free' === $data['modality'] ) : ?>
-							<span class="bep-badge bep-badge--free bep-single-free-inline"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
-						<?php endif; ?>
-					</div>
+					<h1 class="bep-single-title"><?php echo esc_html( $data['title'] ); ?></h1>
 
 					<?php if ( '' !== $data['subtitle'] ) : ?>
 						<p class="bep-single-subtitle"><?php echo esc_html( $data['subtitle'] ); ?></p>
@@ -226,6 +223,13 @@ while ( have_posts() ) :
 							<?php the_content(); ?>
 						</div>
 					</div>
+
+					<?php if ( '' !== (string) ( $data['extra_notice'] ?? '' ) ) : ?>
+						<div class="bep-extra-notice">
+							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+							<p><?php echo nl2br( esc_html( (string) $data['extra_notice'] ) ); ?></p>
+						</div>
+					<?php endif; ?>
 
 					<!-- Separador sutil entre descripción y botones alineados -->
 					<div class="bep-single-actions-clean bep-desc-divider">
@@ -259,18 +263,40 @@ while ( have_posts() ) :
 								</button>
 							</div>
 						<?php elseif ( 'paid' === $data['modality'] ) : ?>
-							<div class="bep-price-block bep-price-block--lg" style="margin-bottom:16px;">
-								<?php if ( $data['discount_percent'] > 0 ) : ?>
-									<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
-								<?php endif; ?>
-								<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar precio', 'biblioteca-infant' ) ); ?></span>
-								<?php if ( $data['discount_percent'] > 0 ) : ?>
-									<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>% OFF</span>
+							<div class="bep-price-stock-row" style="margin-bottom:16px;">
+								<div class="bep-price-block bep-price-block--lg">
+									<?php if ( $data['discount_percent'] > 0 ) : ?>
+										<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
+									<?php endif; ?>
+									<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar precio', 'biblioteca-infant' ) ); ?></span>
+									<?php if ( $data['discount_percent'] > 0 ) : ?>
+										<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>% OFF</span>
+									<?php endif; ?>
+								</div>
+								<?php if ( ! empty( $data['has_stock_control'] ) ) : ?>
+									<?php if ( ! empty( $data['is_out_of_stock'] ) ) : ?>
+										<span class="bep-stock-badge bep-stock-badge--out bep-stock-badge--lg"><?php esc_html_e( 'AGOTADO', 'biblioteca-infant' ); ?></span>
+									<?php else : ?>
+										<span class="bep-stock-badge bep-stock-badge--in bep-stock-badge--lg">
+											<?php
+											echo esc_html(
+												sprintf(
+													_n( 'Stock disponible: %d ejemplar', 'Stock disponible: %d ejemplares', (int) $data['stock'], 'biblioteca-infant' ),
+													(int) $data['stock']
+												)
+											);
+											?>
+										</span>
+									<?php endif; ?>
 								<?php endif; ?>
 							</div>
 
 							<div class="bep-action-row">
-								<?php if ( '' !== $data['buy_url'] ) : ?>
+								<?php if ( ! empty( $data['is_out_of_stock'] ) ) : ?>
+									<span class="bep-btn bep-btn--disabled bep-btn--download-hero" aria-disabled="true">
+										<?php esc_html_e( 'Ejemplar agotado', 'biblioteca-infant' ); ?>
+									</span>
+								<?php elseif ( '' !== $data['buy_url'] ) : ?>
 									<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
 										target="_blank"
 										rel="noopener noreferrer"
@@ -361,6 +387,11 @@ while ( have_posts() ) :
 								</div>
 							<?php endif; ?>
 						<?php else : ?>
+							<?php if ( ! empty( $settings['show_badges'] ) ) : ?>
+								<div class="bep-free-price-slot">
+									<span class="bep-badge bep-badge--free bep-badge--free-hero"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
+								</div>
+							<?php endif; ?>
 							<?php if ( $data['password_protected'] ) : ?>
 								<div class="bep-password-box" data-bep-password-box data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 									<p class="bep-password-notice">
@@ -386,8 +417,18 @@ while ( have_posts() ) :
 											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 											<?php echo esc_html( $dl_btn_text ); ?>
 											<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
-												<small>(<?php echo esc_html( trim( $data['file_ext'] . ' ' . $data['file_size'] ) ); ?>)</small>
+												<small>(<?php echo esc_html( $data['file_size'] ); ?>)</small>
 											<?php endif; ?>
+										</a>
+									<?php endif; ?>
+
+									<?php if ( '' !== (string) ( $data['alt_download_url'] ?? '' ) ) : ?>
+										<a href="<?php echo esc_url( (string) $data['alt_download_url'] ); ?>"
+											target="_blank"
+											rel="noopener noreferrer"
+											class="bep-btn bep-btn--outline bep-alt-download-btn">
+											<?php echo BEP_Plugin::render_icon( 'external-link' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+											<?php esc_html_e( 'Descarga alternativa', 'biblioteca-infant' ); ?>
 										</a>
 									<?php endif; ?>
 
@@ -423,6 +464,12 @@ while ( have_posts() ) :
 										<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
 									</button>
 								</div>
+								<?php if ( ! empty( $data['is_heavy_file'] ) ) : ?>
+									<div class="bep-heavy-file-warning">
+										<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+										<span><?php esc_html_e( 'Si tarda un poco en cargar, ¡no te preocupes! El archivo es algo pesado, dale unos segundos.', 'biblioteca-infant' ); ?></span>
+									</div>
+								<?php endif; ?>
 							<?php endif; ?>
 						<?php endif; ?>
 					</div>
@@ -441,9 +488,20 @@ while ( have_posts() ) :
 									<h2 id="bep-biblio-modal-title" class="bep-biblio-modal-heading"><?php echo esc_html( $biblio_btn_text ); ?></h2>
 									<ul class="bep-biblio-list <?php echo $is_two_cols ? 'bep-biblio-list--two-cols' : ''; ?>">
 										<?php foreach ( $biblio_items as $label => $value ) : ?>
+											<?php
+											$parts = array_values( array_filter( array_map( 'trim', explode( ',', (string) $value ) ), static fn( string $v ): bool => '' !== $v ) );
+											?>
 											<li class="bep-biblio-list-item">
 												<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>
-												<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
+												<?php if ( count( $parts ) > 1 ) : ?>
+													<ul class="bep-biblio-val-list">
+														<?php foreach ( $parts as $part ) : ?>
+															<li><?php echo esc_html( $part ); ?></li>
+														<?php endforeach; ?>
+													</ul>
+												<?php else : ?>
+													<span class="bep-biblio-val"><?php echo esc_html( $value ); ?></span>
+												<?php endif; ?>
 											</li>
 										<?php endforeach; ?>
 									</ul>
@@ -545,8 +603,8 @@ while ( have_posts() ) :
 						<div class="bep-pdfjs-reader <?php echo ( ! empty( $settings['pdf_enable_night'] ) && ! empty( $settings['pdf_night_default'] ) ) ? 'is-night' : ''; ?>"
 							data-bep-pdfjs
 							data-pdf-url="<?php echo esc_url( $data['pdf_view_url'] ); ?>"
-							data-backup-url="<?php echo esc_url( (string) ( $data['external_file_url'] ?? '' ) ); ?>"
-							data-backup-embed="<?php echo esc_url( (string) ( $data['external_embed_url'] ?? '' ) ); ?>"
+							data-backup-url="<?php echo 'free' === $data['modality'] ? esc_url( (string) ( $data['external_file_url'] ?? '' ) ) : ''; ?>"
+							data-backup-embed="<?php echo 'free' === $data['modality'] ? esc_url( (string) ( $data['external_embed_url'] ?? '' ) ) : ''; ?>"
 							data-spread="<?php echo ( ! empty( $settings['pdf_enable_spread'] ) && ! empty( $settings['pdf_spread_default'] ) ) ? '1' : '0'; ?>"
 							data-max-pages="<?php echo esc_attr( (string) $data['preview_max_pages'] ); ?>"
 							data-buy-url="<?php echo esc_url( $data['buy_url'] ); ?>"

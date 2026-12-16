@@ -48,6 +48,7 @@ final class BEP_Metaboxes {
 		$subtitle         = (string) get_post_meta( $post->ID, '_bep_subtitle', true );
 		$coming_soon      = '1' === (string) get_post_meta( $post->ID, '_bep_coming_soon', true );
 		$coming_soon_text = (string) get_post_meta( $post->ID, '_bep_coming_soon_text', true );
+		$extra_notice     = (string) get_post_meta( $post->ID, '_bep_extra_notice', true );
 
 		// Pestaña 1: Archivos, Portada y Multimedia.
 		$file_id             = absint( get_post_meta( $post->ID, '_bep_file_id', true ) );
@@ -111,6 +112,7 @@ final class BEP_Metaboxes {
 		$buy_text           = (string) get_post_meta( $post->ID, '_bep_buy_text', true );
 		$buy_type           = (string) get_post_meta( $post->ID, '_bep_buy_type', true ) ?: 'whatsapp';
 		$preview_pages      = (string) get_post_meta( $post->ID, '_bep_preview_pages', true );
+		$stock              = (string) get_post_meta( $post->ID, '_bep_stock', true );
 		$buy_url            = (string) get_post_meta( $post->ID, '_bep_buy_url', true );
 		$whatsapp_phone     = (string) get_post_meta( $post->ID, '_bep_whatsapp_phone', true );
 		$whatsapp_message   = (string) get_post_meta( $post->ID, '_bep_whatsapp_message', true );
@@ -169,6 +171,11 @@ final class BEP_Metaboxes {
 						<textarea id="bep_coming_soon_text" name="bep_coming_soon_text" rows="2" class="widefat" placeholder="<?php echo esc_attr( (string) $settings['coming_soon_default_text'] ); ?>"><?php echo esc_textarea( $coming_soon_text ); ?></textarea>
 						<p class="description"><?php esc_html_e( 'Déjalo vacío para usar el mensaje global definido en Personalización.', 'biblioteca-infant' ); ?></p>
 					</div>
+				</div>
+
+				<div class="bep-field-group" style="margin-top:10px;margin-bottom:0;padding-top:10px;border-top:1px dashed #cbd5e1;">
+					<label class="bep-label" for="bep_extra_notice"><?php esc_html_e( 'Mensaje adicional / Aviso o recomendación (opcional)', 'biblioteca-infant' ); ?></label>
+					<textarea id="bep_extra_notice" name="bep_extra_notice" rows="2" class="widefat" placeholder="<?php esc_attr_e( 'Ej. Recomendado para docentes de primaria, incluye material imprimible, aviso importante...', 'biblioteca-infant' ); ?>"><?php echo esc_textarea( $extra_notice ); ?></textarea>
 				</div>
 			</div>
 
@@ -358,8 +365,8 @@ final class BEP_Metaboxes {
 						</div>
 
 						<div class="bep-field-group">
-							<label class="bep-label" for="bep_edition"><?php esc_html_e( 'Edición', 'biblioteca-infant' ); ?></label>
-							<input type="text" id="bep_edition" name="bep_edition" class="widefat" value="<?php echo esc_attr( $edition ); ?>" placeholder="<?php esc_attr_e( 'Ej. 1.ª edición', 'biblioteca-infant' ); ?>">
+							<label class="bep-label" for="bep_edition"><?php esc_html_e( 'Ejemplares', 'biblioteca-infant' ); ?></label>
+							<input type="text" id="bep_edition" name="bep_edition" class="widefat" value="<?php echo esc_attr( $edition ); ?>" placeholder="<?php esc_attr_e( 'Ej. 1000 ejemplares', 'biblioteca-infant' ); ?>">
 						</div>
 
 						<div class="bep-field-group">
@@ -554,6 +561,12 @@ final class BEP_Metaboxes {
 							</div>
 						</div>
 
+						<div class="bep-field-group" style="max-width:300px;">
+							<label class="bep-label" for="bep_stock"><?php esc_html_e( 'Stock disponible (opcional)', 'biblioteca-infant' ); ?></label>
+							<input type="number" min="0" step="1" id="bep_stock" name="bep_stock" class="widefat" value="<?php echo esc_attr( $stock ); ?>" placeholder="<?php esc_attr_e( 'Vacío = sin límite / 0 = Agotado', 'biblioteca-infant' ); ?>">
+							<p class="description"><?php esc_html_e( 'Indica la cantidad disponible. Si colocas 0, aparecerá la etiqueta AGOTADO.', 'biblioteca-infant' ); ?></p>
+						</div>
+
 						<div class="bep-grid-3">
 							<div class="bep-field-group">
 								<label class="bep-label" for="bep_buy_text"><?php esc_html_e( 'Texto del botón', 'biblioteca-infant' ); ?></label>
@@ -694,6 +707,8 @@ final class BEP_Metaboxes {
 		update_post_meta( $post_id, '_bep_coming_soon', $coming_soon );
 		$coming_soon_text = isset( $_POST['bep_coming_soon_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['bep_coming_soon_text'] ) ) : '';
 		update_post_meta( $post_id, '_bep_coming_soon_text', $coming_soon_text );
+		$extra_notice = isset( $_POST['bep_extra_notice'] ) ? sanitize_textarea_field( wp_unslash( $_POST['bep_extra_notice'] ) ) : '';
+		update_post_meta( $post_id, '_bep_extra_notice', $extra_notice );
 
 		if ( isset( $_POST['bep_lineas_submitted'] ) ) {
 			$selected_lineas = isset( $_POST['bep_lineas_accion'] ) && is_array( $_POST['bep_lineas_accion'] )
@@ -877,6 +892,12 @@ final class BEP_Metaboxes {
 			update_post_meta( $post_id, '_bep_preview_pages', (string) $preview_pages_val );
 		} else {
 			delete_post_meta( $post_id, '_bep_preview_pages' );
+		}
+
+		if ( isset( $_POST['bep_stock'] ) && '' !== trim( (string) wp_unslash( $_POST['bep_stock'] ) ) ) {
+			update_post_meta( $post_id, '_bep_stock', (string) absint( wp_unslash( $_POST['bep_stock'] ) ) );
+		} else {
+			delete_post_meta( $post_id, '_bep_stock' );
 		}
 
 		$buy_url = isset( $_POST['bep_buy_url'] ) ? esc_url_raw( wp_unslash( $_POST['bep_buy_url'] ), array( 'http', 'https' ) ) : '';

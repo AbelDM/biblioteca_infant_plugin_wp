@@ -2244,13 +2244,14 @@
 	border-bottom: 2px solid color-mix(in srgb, var(--bep-primary) 16%, transparent);
 }
 
-/* Aviso solidario sin fines de lucro (publicaciones de pago) */
+/* Aviso solidario sin fines de lucro (publicaciones de pago) — fondo/texto/borde personalizables */
 .bep-nonprofit-notice {
 	margin-top: 16px;
 	padding: 12px 16px;
 	border-radius: var(--bep-radius);
-	background: color-mix(in srgb, var(--bep-secondary) 12%, #fffdf7);
-	border: 1px solid color-mix(in srgb, var(--bep-secondary) 38%, transparent);
+	background: var(--bep-nonprofit-bg, #fffdf7);
+	border: 1px solid var(--bep-nonprofit-border, #e5c98a);
+	color: var(--bep-nonprofit-text, #78350f);
 	display: flex;
 	align-items: flex-start;
 	gap: 10px;
@@ -2470,6 +2471,199 @@
 	font-size: 16px;
 	font-weight: 700;
 	color: var(--bep-primary);
+}
+
+/* Enlace superior Volver a las publicaciones (reemplaza breadcrumb) */
+.bep-top-back-bar {
+	margin-bottom: 22px;
+}
+
+.bep-top-back-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--bep-primary) !important;
+	text-decoration: none !important;
+	padding: 6px 14px;
+	border-radius: 999px;
+	background: var(--bep-surface);
+	border: 1px solid var(--bep-border);
+	transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.bep-top-back-link:hover {
+	background: var(--bep-primary);
+	border-color: var(--bep-primary);
+	color: #ffffff !important;
+}
+
+.bep-top-back-icon {
+	width: 15px !important;
+	height: 15px !important;
+}
+
+/* Separador | entre etiquetas base y Líneas de Acción */
+.bep-tags-sep {
+	color: var(--bep-muted);
+	font-weight: 400;
+	font-size: 15px;
+	line-height: 1;
+	padding: 0 2px;
+	user-select: none;
+}
+
+/* Etiqueta Gratis en posición del precio */
+.bep-free-price-slot {
+	margin-bottom: 14px;
+}
+
+.bep-badge--free-hero {
+	font-size: 14px;
+	padding: 7px 18px;
+	letter-spacing: 0.04em;
+}
+
+/* Stock disponible / Agotado */
+.bep-price-stock-wrap,
+.bep-price-stock-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 14px;
+}
+
+.bep-stock-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.bep-stock-badge--lg {
+	padding: 6px 14px;
+	font-size: 13px;
+}
+
+.bep-stock-badge--in {
+	background: #ecfdf5;
+	color: #065f46;
+	border: 1px solid #a7f3d0;
+}
+
+.bep-stock-badge--out {
+	background: #fef2f2;
+	color: #b91c1c;
+	border: 1px solid #fecaca;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.bep-btn--disabled {
+	background: #e2e8f0 !important;
+	color: #64748b !important;
+	border-color: #cbd5e1 !important;
+	cursor: not-allowed !important;
+	pointer-events: none;
+	box-shadow: none !important;
+}
+
+/* Advertencia archivo pesado (>10 MB) */
+.bep-heavy-file-warning {
+	margin-top: 12px;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 9px 14px;
+	border-radius: var(--bep-radius);
+	background: #eff6ff;
+	border: 1px solid #bfdbfe;
+	color: #1e40af;
+	font-size: 13px;
+	line-height: 1.45;
+}
+
+.bep-heavy-file-warning svg {
+	width: 17px !important;
+	height: 17px !important;
+	flex-shrink: 0;
+}
+
+/* Mensaje adicional opcional por publicación */
+.bep-extra-notice {
+	margin-top: 16px;
+	padding: 12px 16px;
+	border-radius: var(--bep-radius);
+	background: #f0f9ff;
+	border: 1px solid #bae6fd;
+	border-left: 4px solid var(--bep-primary);
+	color: #0c4a6e;
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	font-size: 13.5px;
+	line-height: 1.5;
+}
+
+.bep-extra-notice svg {
+	width: 18px !important;
+	height: 18px !important;
+	flex-shrink: 0;
+	margin-top: 2px;
+	color: var(--bep-primary);
+}
+
+.bep-extra-notice p {
+	margin: 0;
+}
+
+/* Ficha Bibliográfica: valores múltiples separados por coma como lista */
+.bep-biblio-val-list {
+	list-style: disc;
+	margin: 0;
+	padding-left: 18px;
+	text-align: left;
+	flex: 1 1 auto;
+	font-weight: 500;
+}
+
+.bep-biblio-val-list li {
+	margin-bottom: 2px;
+	line-height: 1.4;
+}
+
+/* Datos bibliográficos relevantes en el popup de Vista Rápida */
+.bep-modal-biblio-mini {
+	margin: 12px 0 4px;
+	padding: 10px 14px;
+	background: var(--bep-surface);
+	border: 1px solid var(--bep-border);
+	border-radius: var(--bep-radius);
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 6px 16px;
+	font-size: 12.5px;
+}
+
+.bep-modal-biblio-mini > div {
+	display: flex;
+	gap: 5px;
+	align-items: baseline;
+}
+
+.bep-modal-biblio-mini dt {
+	font-weight: 600;
+	color: var(--bep-muted);
+	white-space: nowrap;
+}
+
+.bep-modal-biblio-mini dd {
+	margin: 0;
+	color: var(--bep-text);
 }
 
 /* Cita APA y Compartir al final, después del lector */

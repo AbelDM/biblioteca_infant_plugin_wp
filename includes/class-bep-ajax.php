@@ -257,6 +257,16 @@ final class BEP_Ajax {
 		$data['colecciones'] = wp_list_pluck( $data['colecciones'], 'name' );
 		$data['etiquetas']   = wp_list_pluck( $data['etiquetas'], 'name' );
 
+		// Seguridad: nunca exponer URLs de archivos, enlaces externos o PDFs en el JSON de publicaciones de pago.
+		if ( 'paid' === (string) ( $data['modality'] ?? '' ) ) {
+			$data['download_url']       = '';
+			$data['alt_download_url']   = '';
+			$data['pdf_view_url']       = '';
+			$data['external_file_url']  = '';
+			$data['external_embed_url'] = '';
+			$data['audio_url']          = '';
+		}
+
 		wp_send_json_success( $data );
 	}
 
@@ -378,6 +388,7 @@ final class BEP_Ajax {
 		$media   = isset( $_GET['media'] ) && 'audio' === $_GET['media'] ? 'audio' : 'file';
 		$inline  = isset( $_GET['inline'] ) && '1' === (string) $_GET['inline'];
 		$preview = isset( $_GET['preview'] ) && '1' === (string) $_GET['preview'];
+		$alt     = isset( $_GET['alt'] ) && '1' === (string) $_GET['alt'];
 		$token   = isset( $_GET['token'] ) ? preg_replace( '/[^a-zA-Z0-9]/', '', sanitize_text_field( wp_unslash( $_GET['token'] ) ) ) : '';
 		$nonce   = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 
@@ -391,9 +402,10 @@ final class BEP_Ajax {
 		$password_protected = ( 'free' === $modality ) && ( '1' === (string) get_post_meta( $post_id, '_bep_password_protected', true ) ) && $has_pw_hash;
 
 		if ( 'paid' === $modality ) {
-			// Solo permite streaming inline de muestra PDF (3 páginas en PDF.js); bloquea descarga directa.
-			if ( ! $inline || ! $preview || 'file' !== $media ) {
-				wp_die( esc_html__( 'Esta publicación requiere compra para descargar el archivo completo.', 'biblioteca-infant' ), 403 );
+			// Seguridad reforzada: solo permite carga desde el lector PDF.js interno (cabecera X-BEP-Reader), bloquea descarga directa o abrir URL en nueva pestaña.
+			$reader_header = isset( $_SERVER['HTTP_X_BEP_READER'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_BEP_READER'] ) ) : '';
+			if ( ! $inline || ! $preview || 'file' !== $media || '1' !== $reader_header ) {
+				wp_die( esc_html__( 'Esta publicación requiere compra para acceder al archivo completo.', 'biblioteca-infant' ), 403 );
 			}
 			if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'bep_download_' . $post_id ) ) {
 				wp_die( esc_html__( 'Enlace de muestra inválido o caducado.', 'biblioteca-infant' ), 403 );
@@ -420,8 +432,8 @@ final class BEP_Ajax {
 			? absint( get_post_meta( $post_id, '_bep_audio_id', true ) )
 			: absint( get_post_meta( $post_id, '_bep_file_id', true ) );
 
-		// Si no hay archivo local pero sí un enlace externo (Google Drive, Dropbox, OneDrive, MEGA, etc.), cuenta descarga y redirige.
-		if ( 'file' === $media && $attachment_id <= 0 ) {
+		// Descarga alternativa explícita (enlace externo) o cuando no hay archivo local (solo publicaciones gratuitas).
+		if ( 'free' === $modality && 'file' === $media && ( $alt || $attachment_id <= 0 ) ) {
 			$external_url = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
 			if ( '' !== $external_url ) {
 				if ( ! $inline ) {
@@ -438,8 +450,8 @@ final class BEP_Ajax {
 
 		$validated = BEP_Plugin::validate_local_attachment( $attachment_id, $allowed_exts );
 		if ( ! $validated['valid'] ) {
-			// Respaldo automático: si el PDF local no existe o falla y hay un enlace externo (Drive/Dropbox/etc.), redirige a él.
-			if ( 'file' === $media ) {
+			// Respaldo automático solo para publicaciones gratuitas (nunca en publicaciones de pago).
+			if ( 'free' === $modality && 'file' === $media ) {
 				$fallback_url = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
 				if ( '' !== $fallback_url ) {
 					if ( ! $inline ) {

@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.18.0
+ * Version:           2.19.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.18.0' );
+define( 'BEP_VERSION', '2.19.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -42,6 +42,11 @@ final class BEP_Plugin {
 	 * Instancia única (Singleton).
 	 */
 	private static ?self $instance = null;
+
+	/**
+	 * Caché en memoria del ID de la publicación más reciente.
+	 */
+	private static ?int $latest_publication_id = null;
 
 	/**
 	 * Submódulos del plugin.
@@ -354,6 +359,9 @@ final class BEP_Plugin {
 		$s_buy_h_bg         = sanitize_hex_color( $s['single_buy_btn_hover_bg'] ) ?: $s_btn_pri_h_bg;
 		$s_buy_h_text       = sanitize_hex_color( $s['single_buy_btn_hover_text'] ) ?: $s_btn_pri_h_text;
 		$btn_icon_color     = sanitize_hex_color( $s['btn_icon_color'] ) ?: 'currentColor';
+		$nonprofit_bg       = sanitize_hex_color( $s['nonprofit_notice_bg'] ) ?: '#fffdf7';
+		$nonprofit_text     = sanitize_hex_color( $s['nonprofit_notice_text_color'] ) ?: '#78350f';
+		$nonprofit_border   = sanitize_hex_color( $s['nonprofit_notice_border'] ) ?: '#e5c98a';
 
 		$vars = array(
 			'--bep-primary'                  => $primary_hex,
@@ -450,6 +458,9 @@ final class BEP_Plugin {
 			'--bep-single-icon-size'         => $single_icon_size . 'px',
 			'--bep-payment-icon-h'           => $payment_icon_h . 'px',
 			'--bep-btn-icon-color'           => $btn_icon_color,
+			'--bep-nonprofit-bg'             => $nonprofit_bg,
+			'--bep-nonprofit-text'           => $nonprofit_text,
+			'--bep-nonprofit-border'         => $nonprofit_border,
 		);
 
 		$declarations = array();
@@ -653,8 +664,11 @@ final class BEP_Plugin {
 			'currency_position'        => 'before',
 			'whatsapp_number'          => '',
 			'whatsapp_message'         => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
-			'show_nonprofit_notice'    => 1,
-			'nonprofit_notice_text'    => 'La venta de nuestras publicaciones tiene como único fin recaudar fondos para sostener nuestras acciones a favor de la niñez y adolescencia. Somos una organización sin fines de lucro; cada ejemplar adquirido impulsa directamente nuestros programas.',
+			'show_nonprofit_notice'       => 1,
+			'nonprofit_notice_text'       => 'La venta de nuestras publicaciones tiene como único fin recaudar fondos para sostener nuestras acciones a favor de la niñez y adolescencia. Somos una organización sin fines de lucro; cada ejemplar adquirido impulsa directamente nuestros programas.',
+			'nonprofit_notice_bg'         => '#fffdf7',
+			'nonprofit_notice_text_color' => '#78350f',
+			'nonprofit_notice_border'     => '#e5c98a',
 			'show_payment_methods'        => 0,
 			'payment_methods_title'       => 'Medios de pago disponibles:',
 			'payment_methods_icons'       => '',
@@ -860,6 +874,60 @@ final class BEP_Plugin {
 	}
 
 	/**
+	 * Devuelve el ID de la publicación más reciente publicada (solo esa lleva la etiqueta NUEVO).
+	 */
+	public static function get_latest_publication_id(): int {
+		if ( null !== self::$latest_publication_id ) {
+			return self::$latest_publication_id;
+		}
+		$latest = get_posts(
+			array(
+				'post_type'      => 'bep_publicacion',
+				'post_status'    => 'publish',
+				'posts_per_page' => 1,
+				'orderby'        => 'date',
+				'order'          => 'DESC',
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+			)
+		);
+		self::$latest_publication_id = ! empty( $latest ) ? absint( $latest[0] ) : 0;
+		return self::$latest_publication_id;
+	}
+
+	/**
+	 * Formatea el campo de páginas agregando "página" o "páginas" cuando es puramente numérico.
+	 */
+	public static function format_pages_label( string $raw ): string {
+		$trimmed = trim( $raw );
+		if ( '' === $trimmed ) {
+			return '';
+		}
+		if ( preg_match( '/^\d+$/', $trimmed ) ) {
+			$num = (int) $trimmed;
+			return $num . ' ' . ( 1 === $num ? __( 'página', 'biblioteca-infant' ) : __( 'páginas', 'biblioteca-infant' ) );
+		}
+		return $trimmed;
+	}
+
+	/**
+	 * Convierte una cadena de tamaño (ej. "12.4 MB") a bytes aproximados para alertas de peso.
+	 */
+	public static function parse_size_to_bytes( string $size_str ): int {
+		if ( ! preg_match( '/([\d.,]+)\s*(B|KB|MB|GB)/i', $size_str, $m ) ) {
+			return 0;
+		}
+		$val  = (float) str_replace( ',', '.', $m[1] );
+		$unit = strtoupper( $m[2] );
+		return match ( $unit ) {
+			'GB' => (int) round( $val * 1024 * 1024 * 1024 ),
+			'MB' => (int) round( $val * 1024 * 1024 ),
+			'KB' => (int) round( $val * 1024 ),
+			default => (int) round( $val ),
+		};
+	}
+
+	/**
 	 * Recopila todos los metadatos estructurados de una publicación.
 	 *
 	 * @return array<string, mixed>
@@ -872,12 +940,20 @@ final class BEP_Plugin {
 			return array();
 		}
 
+		$modality          = (string) get_post_meta( $post_id, '_bep_modality', true ) ?: 'free';
 		$file_id           = absint( get_post_meta( $post_id, '_bep_file_id', true ) );
 		$file_size         = (string) get_post_meta( $post_id, '_bep_file_size', true );
 		$file_ext          = (string) get_post_meta( $post_id, '_bep_file_ext', true );
 		$external_file_url = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
 		$external_size     = (string) get_post_meta( $post_id, '_bep_external_file_size', true );
-		$local_file_valid  = $file_id > 0 && self::validate_local_attachment( $file_id, self::ALLOWED_FILE_EXTENSIONS )['valid'];
+		$local_check       = $file_id > 0 ? self::validate_local_attachment( $file_id, self::ALLOWED_FILE_EXTENSIONS ) : array( 'valid' => false, 'path' => '' );
+		$local_file_valid  = ! empty( $local_check['valid'] );
+
+		// Seguridad estricta: en publicaciones de pago NUNCA exponer enlaces externos (Drive/Dropbox/etc.) ni descarga directa.
+		if ( 'paid' === $modality ) {
+			$external_file_url = '';
+		}
+
 		if ( ! $local_file_valid && '' !== $external_file_url ) {
 			$file_id = 0;
 		}
@@ -886,11 +962,28 @@ final class BEP_Plugin {
 		if ( $is_external_file && '' === $file_size && '' !== $external_size ) {
 			$file_size = $external_size;
 		}
+
+		$file_size_bytes = 0;
+		if ( $local_file_valid && ! empty( $local_check['path'] ) ) {
+			$bytes           = @filesize( $local_check['path'] );
+			$file_size_bytes = false !== $bytes ? (int) $bytes : 0;
+		}
+		if ( 0 === $file_size_bytes && '' !== $file_size ) {
+			$file_size_bytes = self::parse_size_to_bytes( $file_size );
+		}
+		$is_heavy_file = ( $file_size_bytes > ( 10 * 1024 * 1024 ) );
+
 		$coming_soon      = '1' === (string) get_post_meta( $post_id, '_bep_coming_soon', true );
 		$coming_soon_text = trim( (string) get_post_meta( $post_id, '_bep_coming_soon_text', true ) );
 		if ( '' === $coming_soon_text ) {
 			$coming_soon_text = (string) ( $settings['coming_soon_default_text'] ?? '' );
 		}
+		$extra_notice = trim( (string) get_post_meta( $post_id, '_bep_extra_notice', true ) );
+
+		$stock_raw         = trim( (string) get_post_meta( $post_id, '_bep_stock', true ) );
+		$has_stock_control = ( 'paid' === $modality && '' !== $stock_raw && is_numeric( $stock_raw ) );
+		$stock_qty         = $has_stock_control ? absint( $stock_raw ) : 0;
+		$is_out_of_stock   = ( $has_stock_control && 0 === $stock_qty );
 		$audio_id    = absint( get_post_meta( $post_id, '_bep_audio_id', true ) );
 		$gallery_raw = (string) get_post_meta( $post_id, '_bep_gallery_ids', true );
 		$gallery_ids = array_values( array_filter( array_map( 'absint', explode( ',', $gallery_raw ) ) ) );
@@ -934,7 +1027,6 @@ final class BEP_Plugin {
 		$transcription        = (string) get_post_meta( $post_id, '_bep_transcription', true );
 		$additional_info      = (string) get_post_meta( $post_id, '_bep_additional_info', true );
 
-		$modality           = (string) get_post_meta( $post_id, '_bep_modality', true ) ?: 'free';
 		$has_pw_hash        = '' !== (string) get_post_meta( $post_id, '_bep_download_password_hash', true );
 		$password_protected = ( 'free' === $modality ) && ( '1' === (string) get_post_meta( $post_id, '_bep_password_protected', true ) ) && $has_pw_hash;
 
@@ -964,8 +1056,7 @@ final class BEP_Plugin {
 		$buy_clicks = absint( get_post_meta( $post_id, '_bep_buy_clicks', true ) );
 		$shares     = absint( get_post_meta( $post_id, '_bep_shares', true ) );
 
-		$published_ts = (int) get_post_time( 'U', true, $post_id );
-		$is_new       = ( time() - $published_ts ) <= ( 30 * DAY_IN_SECONDS );
+		$is_new = ( $post_id === self::get_latest_publication_id() );
 
 		$tipos         = wp_get_post_terms( $post_id, 'bep_tipo', array( 'fields' => 'all' ) );
 		$colecciones   = wp_get_post_terms( $post_id, 'bep_coleccion', array( 'fields' => 'all' ) );
@@ -995,13 +1086,14 @@ final class BEP_Plugin {
 			}
 		}
 
-		$download_url    = '';
-		$pdf_view_url    = '';
-		$external_embed  = '';
-		$audio_url       = '';
-		$is_preview_only = false;
+		$download_url     = '';
+		$alt_download_url = '';
+		$pdf_view_url     = '';
+		$external_embed   = '';
+		$audio_url        = '';
+		$is_preview_only  = false;
 
-		if ( '' !== $external_file_url && preg_match( '#drive\.google\.com/file/d/([a-zA-Z0-9_-]+)#', $external_file_url, $gd_match ) ) {
+		if ( 'free' === $modality && '' !== $external_file_url && preg_match( '#drive\.google\.com/file/d/([a-zA-Z0-9_-]+)#', $external_file_url, $gd_match ) ) {
 			$external_embed = 'https://drive.google.com/file/d/' . $gd_match[1] . '/preview';
 		}
 
@@ -1023,6 +1115,18 @@ final class BEP_Plugin {
 					),
 					admin_url( 'admin-ajax.php' )
 				);
+
+				if ( $local_file_valid && '' !== $external_file_url ) {
+					$alt_download_url = add_query_arg(
+						array(
+							'action'   => 'bep_secure_download',
+							'post_id'  => $post_id,
+							'alt'      => '1',
+							'_wpnonce' => $dl_nonce,
+						),
+						admin_url( 'admin-ajax.php' )
+					);
+				}
 
 				if ( $file_id > 0 && 'pdf' === strtolower( $file_ext ) ) {
 					$pdf_view_url = add_query_arg(
@@ -1090,8 +1194,15 @@ final class BEP_Plugin {
 			'is_external_file'    => $is_external_file,
 			'external_file_url'   => $external_file_url,
 			'external_embed_url'  => $external_embed,
+			'alt_download_url'    => $alt_download_url,
+			'file_size_bytes'     => $file_size_bytes,
+			'is_heavy_file'       => $is_heavy_file,
 			'coming_soon'         => $coming_soon,
 			'coming_soon_text'    => $coming_soon_text,
+			'extra_notice'        => $extra_notice,
+			'has_stock_control'   => $has_stock_control,
+			'stock'               => $stock_qty,
+			'is_out_of_stock'     => $is_out_of_stock,
 			'file_size'           => $file_size,
 			'file_ext'            => strtoupper( $file_ext ),
 			'is_pdf'              => 'pdf' === strtolower( $file_ext ),
@@ -1103,7 +1214,7 @@ final class BEP_Plugin {
 			'coauthor'            => $coauthor,
 			'publisher'           => $publisher,
 			'year'                => $year,
-			'pages_duration'      => $pages_duration,
+			'pages_duration'      => self::format_pages_label( $pages_duration ),
 			'country'             => $country,
 			'language'            => $language,
 			'dimensions'          => $dimensions,

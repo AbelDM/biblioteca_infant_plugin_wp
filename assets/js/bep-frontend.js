@@ -596,7 +596,7 @@
 		}
 
 		window.pdfjsLib
-			.getDocument({ url: pdfUrl, withCredentials: true })
+			.getDocument({ url: pdfUrl, withCredentials: true, httpHeaders: { 'X-BEP-Reader': '1' } })
 			.promise.then((doc) => {
 				pdfDoc = doc;
 				maxAllowedPages = configuredMaxPages > 0 ? Math.min(doc.numPages, configuredMaxPages) : doc.numPages;
@@ -709,7 +709,7 @@
 			['Idioma', d.language],
 			['Tamaño', d.dimensions],
 			['Peso', d.physical_weight || d.file_size],
-			['Edición', d.edition],
+			['Ejemplares', d.edition],
 			['Cuidado de la Edición', d.edition_care],
 			['Revisión de textos', d.text_review],
 			['Dirección Ejecutiva', d.executive_direction],
@@ -737,27 +737,48 @@
 			.join('');
 	};
 
+	const formatPagesText = (raw) => {
+		const txt = String(raw || '').trim();
+		if (!txt) return '';
+		if (/^\d+$/.test(txt)) {
+			const n = parseInt(txt, 10);
+			return `${n} ${n === 1 ? 'página' : 'páginas'}`;
+		}
+		return txt;
+	};
+
 	const renderModalContent = (d, focusPassword = false) => {
 		const viewIcon = icons.view || '';
 		const dlIcon = icons.download || '';
 		const buyIcon = icons.buy || '';
+		const pagesFormatted = formatPagesText(d.pages_duration);
 
 		let actionBlock = '';
 		if (d.modality === 'paid') {
 			const oldPrice = d.discount_percent > 0 ? `<span class="bep-price-old">${escapeHtml(d.price_regular_fmt)}</span>` : '';
 			const savePill = d.discount_percent > 0 ? `<span class="bep-price-save">-${escapeHtml(String(d.discount_percent))}%</span>` : '';
-			const buyBtn = d.buy_url
-				? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--outline bep-track-buy" data-post-id="${d.id}">${buyIcon}${escapeHtml(d.buy_text)}</a>`
+			const stockBadge = d.has_stock_control
+				? d.is_out_of_stock
+					? `<span class="bep-stock-badge bep-stock-badge--out">Agotado</span>`
+					: `<span class="bep-stock-badge bep-stock-badge--in">Stock disponible: ${escapeHtml(String(d.stock))}</span>`
 				: '';
+			const buyBtn = d.is_out_of_stock
+				? `<span class="bep-btn bep-btn--disabled bep-btn--lg" aria-disabled="true">Agotado</span>`
+				: d.buy_url
+					? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--primary bep-btn--buy bep-btn--lg bep-track-buy" data-post-id="${d.id}">${buyIcon}${escapeHtml(d.buy_text || 'ADQUIRIR')}</a>`
+					: '';
 			actionBlock = `
-				<div class="bep-price-block bep-price-block--lg" style="margin:14px 0 14px;">
-					${oldPrice}
-					<span class="bep-price-current">${escapeHtml(d.effective_price_fmt || 'Consultar')}</span>
-					${savePill}
+				<div class="bep-price-stock-row" style="margin:14px 0;">
+					<div class="bep-price-block bep-price-block--lg">
+						${oldPrice}
+						<span class="bep-price-current">${escapeHtml(d.effective_price_fmt || 'Consultar')}</span>
+						${savePill}
+					</div>
+					${stockBadge}
 				</div>
 				<div class="bep-action-row">
-					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--primary">${viewIcon}Ver publicación completa</a>
 					${buyBtn}
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline bep-btn--sm">${viewIcon}Ver publicación completa</a>
 				</div>
 			`;
 		} else if (d.password_protected && focusPassword) {
@@ -787,13 +808,30 @@
 			`;
 		}
 
+		// Datos relevantes de la ficha bibliográfica para el popup de Vista Rápida.
+		const relevantBiblio = [
+			['Autor', d.author],
+			['Derechos de Edición', d.publisher],
+			['Año', d.year],
+			['Páginas', pagesFormatted],
+			['Idioma', d.language],
+			['Versión', d.version],
+			['Ejemplares', d.edition],
+		].filter(([, val]) => val && String(val).trim() !== '');
+
+		const relevantHtml = relevantBiblio.length
+			? `<dl class="bep-modal-biblio-mini">${relevantBiblio
+					.map(([k, v]) => `<div><dt>${escapeHtml(k)}:</dt><dd>${escapeHtml(v)}</dd></div>`)
+					.join('')}</dl>`
+			: '';
+
 		// Año en primer orden, seguido de Tipo, Líneas de Acción, Versión y Páginas.
 		const yearFirst = d.year ? `<span class="bep-badge bep-badge--year">${escapeHtml(d.year)}</span>` : '';
 		const tiposHtml = (d.tipos || []).map((t) => `<span class="bep-pill-type">${escapeHtml(t)}</span>`).join('');
 		const lineasHtml = (d.lineas_accion || []).map((l) => `<span class="bep-pill-linea">${escapeHtml(l.name || l)}</span>`).join('');
 		const extraMeta = [
 			d.version ? `<span class="bep-pill-version">${escapeHtml(d.version)}</span>` : '',
-			d.pages_duration ? `<span class="bep-meta-chip">${escapeHtml(d.pages_duration)}</span>` : '',
+			pagesFormatted ? `<span class="bep-meta-chip">${escapeHtml(pagesFormatted)}</span>` : '',
 		].filter(Boolean).join('');
 
 		modalBody.innerHTML = `
@@ -811,6 +849,7 @@
 					<h2 id="bep-modal-title" class="bep-modal-title">${escapeHtml(d.title)}</h2>
 					${d.subtitle ? `<p class="bep-modal-subtitle">${escapeHtml(d.subtitle)}</p>` : ''}
 					${d.excerpt ? `<p class="bep-modal-excerpt">${escapeHtml(d.excerpt)}</p>` : ''}
+					${relevantHtml}
 					${actionBlock}
 				</div>
 			</div>

@@ -342,10 +342,6 @@ final class BEP_Shortcode {
 					<p class="bep-card-subtitle"><?php echo esc_html( $data['subtitle'] ); ?></p>
 				<?php endif; ?>
 
-				<?php if ( ! empty( $settings['show_excerpt'] ) && '' !== $data['excerpt'] ) : ?>
-					<p class="bep-card-excerpt"><?php echo esc_html( $data['excerpt'] ); ?></p>
-				<?php endif; ?>
-
 				<div class="bep-card-meta">
 					<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
 						<span class="bep-meta-chip bep-meta-author" title="<?php echo esc_attr( $data['author'] ); ?>">
@@ -388,13 +384,24 @@ final class BEP_Shortcode {
 
 				<div class="bep-card-footer">
 					<?php if ( 'paid' === $data['modality'] ) : ?>
-						<div class="bep-price-block">
-							<?php if ( $data['discount_percent'] > 0 ) : ?>
-								<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
-							<?php endif; ?>
-							<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
-							<?php if ( $data['discount_percent'] > 0 ) : ?>
-								<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>%</span>
+						<div class="bep-price-stock-wrap">
+							<div class="bep-price-block">
+								<?php if ( $data['discount_percent'] > 0 ) : ?>
+									<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
+								<?php endif; ?>
+								<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
+								<?php if ( $data['discount_percent'] > 0 ) : ?>
+									<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>%</span>
+								<?php endif; ?>
+							</div>
+							<?php if ( ! empty( $data['has_stock_control'] ) ) : ?>
+								<?php if ( ! empty( $data['is_out_of_stock'] ) ) : ?>
+									<span class="bep-stock-badge bep-stock-badge--out"><?php esc_html_e( 'Agotado', 'biblioteca-infant' ); ?></span>
+								<?php else : ?>
+									<span class="bep-stock-badge bep-stock-badge--in">
+										<?php echo esc_html( sprintf( __( 'Stock: %d', 'biblioteca-infant' ), (int) $data['stock'] ) ); ?>
+									</span>
+								<?php endif; ?>
 							<?php endif; ?>
 						</div>
 						<div class="bep-card-actions">
@@ -402,7 +409,9 @@ final class BEP_Shortcode {
 								<?php echo BEP_Plugin::render_icon( (string) $settings['icon_view'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 								<?php echo esc_html( (string) ( $settings['card_view_btn_text'] ?: 'VER MÁS' ) ); ?>
 							</a>
-							<?php if ( '' !== $data['buy_url'] ) : ?>
+							<?php if ( ! empty( $data['is_out_of_stock'] ) ) : ?>
+								<span class="bep-btn bep-btn--disabled" aria-disabled="true"><?php esc_html_e( 'Agotado', 'biblioteca-infant' ); ?></span>
+							<?php elseif ( '' !== $data['buy_url'] ) : ?>
 								<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
 									target="_blank"
 									rel="noopener noreferrer"

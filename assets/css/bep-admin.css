@@ -609,6 +609,76 @@
 	margin-bottom: 8px;
 }
 
+/* Diseño compacto y minimalista para el panel de Personalización */
+.bep-settings-form .bep-settings-grid {
+	gap: 14px;
+}
+
+.bep-settings-form .bep-settings-card {
+	padding: 14px 16px;
+	border-radius: 10px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.bep-settings-form .bep-settings-card h2 {
+	font-size: 14.5px;
+	margin: 0 0 10px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #f1f5f9;
+	color: #1e293b;
+}
+
+.bep-settings-form .form-table {
+	margin-top: 0;
+}
+
+.bep-settings-form .form-table th {
+	width: 36%;
+	padding: 8px 10px 8px 0;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: #334155;
+	vertical-align: middle;
+}
+
+.bep-settings-form .form-table td {
+	padding: 7px 0;
+	font-size: 12.5px;
+	vertical-align: middle;
+}
+
+.bep-settings-form .form-table tr {
+	border-bottom: 1px solid #f8fafc;
+}
+
+.bep-settings-form .form-table tr:last-child {
+	border-bottom: 0;
+}
+
+.bep-settings-form .wp-picker-container {
+	display: inline-block;
+	margin-right: 6px;
+	vertical-align: middle;
+}
+
+.bep-settings-form .description {
+	font-size: 11.5px;
+	margin-top: 3px;
+	color: #64748b;
+}
+
+.bep-settings-form .bep-checkbox-stack {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: 4px 12px;
+}
+
+.bep-settings-form .bep-checkbox-stack label {
+	font-size: 12.5px;
+	margin: 0;
+}
+
 @media (max-width: 960px) {
 	.bep-settings-grid,
 	.bep-grid-2,

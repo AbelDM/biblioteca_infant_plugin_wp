@@ -34,7 +34,7 @@ final class BEP_Settings {
 			'language'             => __( 'Idioma', 'biblioteca-infant' ),
 			'dimensions'           => __( 'Tamaño', 'biblioteca-infant' ),
 			'weight'               => __( 'Peso', 'biblioteca-infant' ),
-			'edition'              => __( 'Edición', 'biblioteca-infant' ),
+			'edition'              => __( 'Ejemplares', 'biblioteca-infant' ),
 			'edition_care'         => __( 'Cuidado de la Edición', 'biblioteca-infant' ),
 			'text_review'          => __( 'Revisión de textos', 'biblioteca-infant' ),
 			'executive_direction'  => __( 'Dirección Ejecutiva', 'biblioteca-infant' ),
@@ -314,8 +314,11 @@ final class BEP_Settings {
 			'currency_position'         => $pick( 'currency_position', $allowed_pos ),
 			'whatsapp_number'           => preg_replace( '/[^0-9]/', '', (string) ( $input['whatsapp_number'] ?? '' ) ),
 			'whatsapp_message'          => sanitize_text_field( (string) ( $input['whatsapp_message'] ?? $d['whatsapp_message'] ) ),
-			'show_nonprofit_notice'     => $bool( 'show_nonprofit_notice' ),
-			'nonprofit_notice_text'     => sanitize_textarea_field( (string) ( $input['nonprofit_notice_text'] ?? $d['nonprofit_notice_text'] ) ),
+			'show_nonprofit_notice'       => $bool( 'show_nonprofit_notice' ),
+			'nonprofit_notice_text'       => sanitize_textarea_field( (string) ( $input['nonprofit_notice_text'] ?? $d['nonprofit_notice_text'] ) ),
+			'nonprofit_notice_bg'         => sanitize_hex_color( $input['nonprofit_notice_bg'] ?? '' ) ?: $d['nonprofit_notice_bg'],
+			'nonprofit_notice_text_color' => sanitize_hex_color( $input['nonprofit_notice_text_color'] ?? '' ) ?: $d['nonprofit_notice_text_color'],
+			'nonprofit_notice_border'     => sanitize_hex_color( $input['nonprofit_notice_border'] ?? '' ) ?: $d['nonprofit_notice_border'],
 			'show_payment_methods'        => $bool( 'show_payment_methods' ),
 			'payment_methods_title'       => sanitize_text_field( (string) ( $input['payment_methods_title'] ?? $d['payment_methods_title'] ) ) ?: $d['payment_methods_title'],
 			'payment_methods_icon_height' => $int_range( 'payment_methods_icon_height', 16, 90 ),
@@ -1081,7 +1084,13 @@ final class BEP_Settings {
 													<input type="checkbox" name="bep_settings[show_nonprofit_notice]" value="1" <?php checked( $s['show_nonprofit_notice'], 1 ); ?>>
 													<strong><?php esc_html_e( 'Mostrar mensaje solidario en publicaciones a la venta', 'biblioteca-infant' ); ?></strong>
 												</label>
-												<textarea id="bep_nonprofit_notice_text" name="bep_settings[nonprofit_notice_text]" rows="4" class="large-text"><?php echo esc_textarea( $s['nonprofit_notice_text'] ); ?></textarea>
+												<textarea id="bep_nonprofit_notice_text" name="bep_settings[nonprofit_notice_text]" rows="3" class="large-text"><?php echo esc_textarea( $s['nonprofit_notice_text'] ); ?></textarea>
+												<div style="margin-top:8px;">
+													<span class="description" style="display:block;margin-bottom:4px;"><?php esc_html_e( 'Colores del recuadro solidario (Fondo / Texto / Borde):', 'biblioteca-infant' ); ?></span>
+													<input type="text" name="bep_settings[nonprofit_notice_bg]" value="<?php echo esc_attr( $s['nonprofit_notice_bg'] ); ?>" class="bep-color-picker" data-default-color="#fffdf7">
+													<input type="text" name="bep_settings[nonprofit_notice_text_color]" value="<?php echo esc_attr( $s['nonprofit_notice_text_color'] ); ?>" class="bep-color-picker" data-default-color="#78350f">
+													<input type="text" name="bep_settings[nonprofit_notice_border]" value="<?php echo esc_attr( $s['nonprofit_notice_border'] ); ?>" class="bep-color-picker" data-default-color="#e5c98a">
+												</div>
 											</td>
 										</tr>
 										<tr>
