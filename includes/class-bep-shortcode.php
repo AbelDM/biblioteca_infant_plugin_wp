@@ -199,13 +199,6 @@ final class BEP_Shortcode {
 							<option value="free" <?php selected( $modalidad, 'free' ); ?>><?php esc_html_e( 'Gratuitos', 'biblioteca-infant' ); ?></option>
 							<option value="paid" <?php selected( $modalidad, 'paid' ); ?>><?php esc_html_e( 'De pago', 'biblioteca-infant' ); ?></option>
 						</select>
-
-						<select class="bep-filter-select" data-filter="orderby" aria-label="<?php esc_attr_e( 'Ordenar publicaciones', 'biblioteca-infant' ); ?>">
-							<option value="recent"><?php esc_html_e( 'Recientes', 'biblioteca-infant' ); ?></option>
-							<option value="downloads"><?php esc_html_e( 'Más descargados', 'biblioteca-infant' ); ?></option>
-							<option value="title_asc"><?php esc_html_e( 'A-Z', 'biblioteca-infant' ); ?></option>
-							<option value="price_asc"><?php esc_html_e( 'Menor precio', 'biblioteca-infant' ); ?></option>
-						</select>
 					</div>
 					<?php endif; ?>
 

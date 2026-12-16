@@ -316,9 +316,10 @@ final class BEP_Settings {
 			'whatsapp_message'          => sanitize_text_field( (string) ( $input['whatsapp_message'] ?? $d['whatsapp_message'] ) ),
 			'show_nonprofit_notice'     => $bool( 'show_nonprofit_notice' ),
 			'nonprofit_notice_text'     => sanitize_textarea_field( (string) ( $input['nonprofit_notice_text'] ?? $d['nonprofit_notice_text'] ) ),
-			'show_payment_methods'      => $bool( 'show_payment_methods' ),
-			'payment_methods_title'     => sanitize_text_field( (string) ( $input['payment_methods_title'] ?? $d['payment_methods_title'] ) ) ?: $d['payment_methods_title'],
-			'payment_methods_icons'     => implode(
+			'show_payment_methods'        => $bool( 'show_payment_methods' ),
+			'payment_methods_title'       => sanitize_text_field( (string) ( $input['payment_methods_title'] ?? $d['payment_methods_title'] ) ) ?: $d['payment_methods_title'],
+			'payment_methods_icon_height' => $int_range( 'payment_methods_icon_height', 16, 90 ),
+			'payment_methods_icons'       => implode(
 				',',
 				array_values(
 					array_filter(
@@ -1093,6 +1094,10 @@ final class BEP_Settings {
 												<div style="margin-bottom:10px;">
 													<label for="bep_payment_methods_title" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Etiqueta / título opcional', 'biblioteca-infant' ); ?></label>
 													<input type="text" id="bep_payment_methods_title" name="bep_settings[payment_methods_title]" value="<?php echo esc_attr( $s['payment_methods_title'] ); ?>" class="regular-text" placeholder="Medios de pago disponibles:">
+												</div>
+												<div style="margin-bottom:10px;">
+													<label for="bep_payment_methods_icon_height" style="font-weight:600;"><?php esc_html_e( 'Tamaño (alto) de los íconos / imágenes:', 'biblioteca-infant' ); ?></label>
+													<input type="number" id="bep_payment_methods_icon_height" name="bep_settings[payment_methods_icon_height]" min="16" max="90" value="<?php echo esc_attr( (string) $s['payment_methods_icon_height'] ); ?>" class="small-text"> px
 												</div>
 												<?php
 												$pm_ids = array_values(

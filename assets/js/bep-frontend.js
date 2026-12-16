@@ -409,7 +409,7 @@
 		let maxAllowedPages = 0;
 		const configuredMaxPages = parseInt(container.dataset.maxPages || '0', 10);
 		const buyUrl = container.dataset.buyUrl || '';
-		const buyText = container.dataset.buyText || 'Comprar ahora';
+		const buyText = container.dataset.buyText || 'ADQUIRIR';
 		let zoom = 1.15;
 		let spreadMode = container.dataset.spread === '1' && window.innerWidth >= 900;
 		let rendering = false;

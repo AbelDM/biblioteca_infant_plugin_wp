@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.17.0
+ * Version:           2.18.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.17.0' );
+define( 'BEP_VERSION', '2.18.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -311,6 +311,7 @@ final class BEP_Plugin {
 		$card_padding         = max( 8, min( 32, absint( $s['card_padding'] ) ) );
 		$btn_icon_size        = max( 12, min( 28, absint( $s['btn_icon_size'] ) ) );
 		$single_icon_size     = max( 12, min( 36, absint( $s['single_icon_size'] ) ) );
+		$payment_icon_h       = max( 16, min( 90, absint( $s['payment_methods_icon_height'] ) ) );
 
 		$use_theme_colors   = ! empty( $s['use_theme_colors'] );
 		$text_color         = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
@@ -447,6 +448,7 @@ final class BEP_Plugin {
 			'--bep-share-btn-hover-text'     => $share_h_text,
 			'--bep-btn-icon-size'            => $btn_icon_size . 'px',
 			'--bep-single-icon-size'         => $single_icon_size . 'px',
+			'--bep-payment-icon-h'           => $payment_icon_h . 'px',
 			'--bep-btn-icon-color'           => $btn_icon_color,
 		);
 
@@ -653,9 +655,10 @@ final class BEP_Plugin {
 			'whatsapp_message'         => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
 			'show_nonprofit_notice'    => 1,
 			'nonprofit_notice_text'    => 'La venta de nuestras publicaciones tiene como único fin recaudar fondos para sostener nuestras acciones a favor de la niñez y adolescencia. Somos una organización sin fines de lucro; cada ejemplar adquirido impulsa directamente nuestros programas.',
-			'show_payment_methods'     => 0,
-			'payment_methods_title'    => 'Medios de pago disponibles:',
-			'payment_methods_icons'    => '',
+			'show_payment_methods'        => 0,
+			'payment_methods_title'       => 'Medios de pago disponibles:',
+			'payment_methods_icons'       => '',
+			'payment_methods_icon_height' => 28,
 		);
 	}
 
@@ -950,8 +953,8 @@ final class BEP_Plugin {
 		$effective_price = ( $discount_percent > 0 ) ? $price_sale : $price_regular;
 
 		$buy_text = (string) get_post_meta( $post_id, '_bep_buy_text', true );
-		if ( '' === $buy_text ) {
-			$buy_text = __( 'Comprar ahora', 'biblioteca-infant' );
+		if ( '' === trim( $buy_text ) ) {
+			$buy_text = __( 'ADQUIRIR', 'biblioteca-infant' );
 		}
 
 		$buy_url = self::resolve_buy_url( $post_id, $post->post_title );
@@ -1002,7 +1005,12 @@ final class BEP_Plugin {
 			$external_embed = 'https://drive.google.com/file/d/' . $gd_match[1] . '/preview';
 		}
 
-		$preview_limit = max( 0, min( 20, absint( $settings['paid_preview_pages'] ?? 3 ) ) );
+		$post_preview_meta = get_post_meta( $post_id, '_bep_preview_pages', true );
+		if ( '' !== $post_preview_meta && is_numeric( $post_preview_meta ) ) {
+			$preview_limit = max( 0, min( 50, absint( $post_preview_meta ) ) );
+		} else {
+			$preview_limit = max( 0, min( 50, absint( $settings['paid_preview_pages'] ?? 3 ) ) );
+		}
 
 		if ( 'free' === $modality && ! $password_protected ) {
 			$dl_nonce = wp_create_nonce( 'bep_download_' . $post_id );
@@ -1157,7 +1165,7 @@ final class BEP_Plugin {
 	 */
 	public static function resolve_buy_url( int $post_id, string $title ): string {
 		$settings = self::get_settings();
-		$buy_type = (string) get_post_meta( $post_id, '_bep_buy_type', true ) ?: 'url';
+		$buy_type = (string) get_post_meta( $post_id, '_bep_buy_type', true ) ?: 'whatsapp';
 
 		if ( 'woocommerce' === $buy_type && class_exists( 'WooCommerce' ) ) {
 			$wc_product_id = absint( get_post_meta( $post_id, '_bep_wc_product_id', true ) );

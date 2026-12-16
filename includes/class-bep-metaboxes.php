@@ -109,7 +109,8 @@ final class BEP_Metaboxes {
 		$price_sale         = (string) get_post_meta( $post->ID, '_bep_price_sale', true );
 		$currency           = (string) get_post_meta( $post->ID, '_bep_currency', true );
 		$buy_text           = (string) get_post_meta( $post->ID, '_bep_buy_text', true );
-		$buy_type           = (string) get_post_meta( $post->ID, '_bep_buy_type', true ) ?: 'url';
+		$buy_type           = (string) get_post_meta( $post->ID, '_bep_buy_type', true ) ?: 'whatsapp';
+		$preview_pages      = (string) get_post_meta( $post->ID, '_bep_preview_pages', true );
 		$buy_url            = (string) get_post_meta( $post->ID, '_bep_buy_url', true );
 		$whatsapp_phone     = (string) get_post_meta( $post->ID, '_bep_whatsapp_phone', true );
 		$whatsapp_message   = (string) get_post_meta( $post->ID, '_bep_whatsapp_message', true );
@@ -553,21 +554,27 @@ final class BEP_Metaboxes {
 							</div>
 						</div>
 
-						<div class="bep-grid-2">
+						<div class="bep-grid-3">
 							<div class="bep-field-group">
 								<label class="bep-label" for="bep_buy_text"><?php esc_html_e( 'Texto del botón', 'biblioteca-infant' ); ?></label>
-								<input type="text" id="bep_buy_text" name="bep_buy_text" class="widefat" value="<?php echo esc_attr( $buy_text ); ?>" placeholder="<?php esc_attr_e( 'Comprar ahora', 'biblioteca-infant' ); ?>">
+								<input type="text" id="bep_buy_text" name="bep_buy_text" class="widefat" value="<?php echo esc_attr( $buy_text ); ?>" placeholder="ADQUIRIR">
 							</div>
 
 							<div class="bep-field-group">
 								<label class="bep-label" for="bep_buy_type"><?php esc_html_e( 'Tipo de enlace de compra', 'biblioteca-infant' ); ?></label>
 								<select id="bep_buy_type" name="bep_buy_type" class="widefat">
-									<option value="url" <?php selected( $buy_type, 'url' ); ?>><?php esc_html_e( 'URL de pasarela de pago o tienda externa', 'biblioteca-infant' ); ?></option>
 									<option value="whatsapp" <?php selected( $buy_type, 'whatsapp' ); ?>><?php esc_html_e( 'Enlace directo de WhatsApp con mensaje prellenado', 'biblioteca-infant' ); ?></option>
+									<option value="url" <?php selected( $buy_type, 'url' ); ?>><?php esc_html_e( 'URL de pasarela de pago o tienda externa', 'biblioteca-infant' ); ?></option>
 									<?php if ( $has_wc ) : ?>
 										<option value="woocommerce" <?php selected( $buy_type, 'woocommerce' ); ?>><?php esc_html_e( 'Producto de WooCommerce', 'biblioteca-infant' ); ?></option>
 									<?php endif; ?>
 								</select>
+							</div>
+
+							<div class="bep-field-group">
+								<label class="bep-label" for="bep_preview_pages"><?php esc_html_e( 'Hojas de muestra (individual)', 'biblioteca-infant' ); ?></label>
+								<input type="number" id="bep_preview_pages" name="bep_preview_pages" min="0" max="50" class="widefat" value="<?php echo esc_attr( $preview_pages ); ?>" placeholder="<?php echo esc_attr( sprintf( __( 'Hereda global (%d págs.)', 'biblioteca-infant' ), (int) ( $settings['paid_preview_pages'] ?? 3 ) ) ); ?>">
+								<p class="description"><?php esc_html_e( 'Vacío = hereda global. Usa 0 para ocultar muestra.', 'biblioteca-infant' ); ?></p>
 							</div>
 						</div>
 
@@ -859,11 +866,18 @@ final class BEP_Metaboxes {
 		}
 		update_post_meta( $post_id, '_bep_price_effective', number_format( $effective_price, 2, '.', '' ) );
 
-		$buy_type = isset( $_POST['bep_buy_type'] ) ? sanitize_key( wp_unslash( $_POST['bep_buy_type'] ) ) : 'url';
+		$buy_type = isset( $_POST['bep_buy_type'] ) ? sanitize_key( wp_unslash( $_POST['bep_buy_type'] ) ) : 'whatsapp';
 		if ( ! in_array( $buy_type, array( 'url', 'whatsapp', 'woocommerce' ), true ) ) {
-			$buy_type = 'url';
+			$buy_type = 'whatsapp';
 		}
 		update_post_meta( $post_id, '_bep_buy_type', $buy_type );
+
+		if ( isset( $_POST['bep_preview_pages'] ) && '' !== trim( (string) wp_unslash( $_POST['bep_preview_pages'] ) ) ) {
+			$preview_pages_val = max( 0, min( 50, absint( wp_unslash( $_POST['bep_preview_pages'] ) ) ) );
+			update_post_meta( $post_id, '_bep_preview_pages', (string) $preview_pages_val );
+		} else {
+			delete_post_meta( $post_id, '_bep_preview_pages' );
+		}
 
 		$buy_url = isset( $_POST['bep_buy_url'] ) ? esc_url_raw( wp_unslash( $_POST['bep_buy_url'] ), array( 'http', 'https' ) ) : '';
 		update_post_meta( $post_id, '_bep_buy_url', $buy_url );

@@ -2366,18 +2366,18 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	padding: 4px 8px;
+	padding: 5px 10px;
 	background: var(--bep-surface);
 	border: 1px solid var(--bep-border);
 	border-radius: 6px;
-	height: 36px;
+	height: auto;
 }
 
 .bep-payment-method-badge img {
-	max-height: 26px;
-	max-width: 78px;
+	height: var(--bep-payment-icon-h, 28px);
+	max-height: var(--bep-payment-icon-h, 28px);
+	max-width: none;
 	width: auto;
-	height: auto;
 	object-fit: contain;
 	display: block;
 }
