@@ -342,33 +342,36 @@ final class BEP_Shortcode {
 					<p class="bep-card-subtitle"><?php echo esc_html( $data['subtitle'] ); ?></p>
 				<?php endif; ?>
 
-				<div class="bep-card-meta">
-					<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
-						<span class="bep-meta-chip bep-meta-author" title="<?php echo esc_attr( $data['author'] ); ?>">
-							<strong><?php esc_html_e( 'Autor:', 'biblioteca-infant' ); ?></strong>
-							<?php echo esc_html( $data['author'] . ( '' !== $data['coauthor'] ? ' · ' . $data['coauthor'] : '' ) ); ?>
+				<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
+					<div class="bep-card-author-line">
+						<strong><?php esc_html_e( 'Autor:', 'biblioteca-infant' ); ?></strong>
+						<?php echo esc_html( $data['author'] . ( '' !== $data['coauthor'] ? ' · ' . $data['coauthor'] : '' ) ); ?>
+					</div>
+				<?php endif; ?>
+
+				<div class="bep-card-meta bep-card-stats-row">
+					<div class="bep-card-stats-chips">
+						<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
+							<span class="bep-meta-chip">
+								<?php echo esc_html( trim( $data['file_ext'] . ' · ' . $data['file_size'], ' ·' ) ); ?>
+							</span>
+						<?php endif; ?>
+						<span class="bep-meta-chip" title="<?php esc_attr_e( 'Vistas', 'biblioteca-infant' ); ?>">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+							<?php echo esc_html( number_format_i18n( $data['views'] ) ); ?>
 						</span>
-					<?php endif; ?>
-					<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
-						<span class="bep-meta-chip">
-							<?php echo esc_html( trim( $data['file_ext'] . ' · ' . $data['file_size'], ' ·' ) ); ?>
-						</span>
-					<?php endif; ?>
-					<span class="bep-meta-chip" title="<?php esc_attr_e( 'Vistas', 'biblioteca-infant' ); ?>">
-						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-						<?php echo esc_html( number_format_i18n( $data['views'] ) ); ?>
-					</span>
-					<?php if ( 'paid' === $data['modality'] ) : ?>
-						<span class="bep-meta-chip" title="<?php esc_attr_e( 'Solicitudes / Compras', 'biblioteca-infant' ); ?>">
-							<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-							<?php echo esc_html( number_format_i18n( $data['buy_clicks'] ) ); ?>
-						</span>
-					<?php elseif ( ! empty( $settings['show_downloads'] ) ) : ?>
-						<span class="bep-meta-chip" title="<?php esc_attr_e( 'Descargas', 'biblioteca-infant' ); ?>">
-							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-							<?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?>
-						</span>
-					<?php endif; ?>
+						<?php if ( 'paid' === $data['modality'] ) : ?>
+							<span class="bep-meta-chip" title="<?php esc_attr_e( 'Solicitudes / Compras', 'biblioteca-infant' ); ?>">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+								<?php echo esc_html( number_format_i18n( $data['buy_clicks'] ) ); ?>
+							</span>
+						<?php elseif ( ! empty( $settings['show_downloads'] ) ) : ?>
+							<span class="bep-meta-chip" title="<?php esc_attr_e( 'Descargas', 'biblioteca-infant' ); ?>">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+								<?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?>
+							</span>
+						<?php endif; ?>
+					</div>
 					<button type="button"
 						class="bep-share-icon-btn"
 						data-bep-share-trigger

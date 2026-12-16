@@ -440,26 +440,29 @@ while ( have_posts() ) :
 								</div>
 							<?php else : ?>
 								<div class="bep-action-row">
+									<?php
+									$has_alt_download = ( '' !== (string) ( $data['alt_download_url'] ?? '' ) );
+									?>
 									<?php if ( $data['has_file'] && '' !== $data['download_url'] ) : ?>
-										<a href="<?php echo esc_url( $data['download_url'] ); ?>"
-											<?php echo ! empty( $data['is_external_file'] ) ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
-											class="bep-btn bep-btn--primary bep-btn--download-hero">
-											<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-											<?php echo esc_html( $dl_btn_text ); ?>
-											<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
-												<small>(<?php echo esc_html( $data['file_size'] ); ?>)</small>
-											<?php endif; ?>
-										</a>
-									<?php endif; ?>
-
-									<?php if ( '' !== (string) ( $data['alt_download_url'] ?? '' ) ) : ?>
-										<a href="<?php echo esc_url( (string) $data['alt_download_url'] ); ?>"
-											target="_blank"
-											rel="noopener noreferrer"
-											class="bep-btn bep-btn--outline bep-alt-download-btn">
-											<?php echo BEP_Plugin::render_icon( 'external-link' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-											<?php esc_html_e( 'Descarga alternativa', 'biblioteca-infant' ); ?>
-										</a>
+										<?php if ( $has_alt_download ) : ?>
+											<button type="button" class="bep-btn bep-btn--primary bep-btn--download-hero" data-bep-open-dl-modal>
+												<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+												<?php echo esc_html( $dl_btn_text ); ?>
+												<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
+													<small>(<?php echo esc_html( $data['file_size'] ); ?>)</small>
+												<?php endif; ?>
+											</button>
+										<?php else : ?>
+											<a href="<?php echo esc_url( $data['download_url'] ); ?>"
+												<?php echo ! empty( $data['is_external_file'] ) ? 'target="_blank" rel="noopener noreferrer"' : ''; ?>
+												class="bep-btn bep-btn--primary bep-btn--download-hero">
+												<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+												<?php echo esc_html( $dl_btn_text ); ?>
+												<?php if ( ! empty( $settings['show_file_size'] ) && '' !== $data['file_size'] ) : ?>
+													<small>(<?php echo esc_html( $data['file_size'] ); ?>)</small>
+												<?php endif; ?>
+											</a>
+										<?php endif; ?>
 									<?php endif; ?>
 
 									<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] || '' !== (string) ( $data['external_embed_url'] ?? '' ) ) : ?>
@@ -504,6 +507,44 @@ while ( have_posts() ) :
 							<?php endif; ?>
 						<?php endif; ?>
 					</div>
+
+					<!-- Modal Pop-up de Opciones de Descarga (Principal + Enlace externo con pesos) -->
+					<?php if ( 'free' === $data['modality'] && ! $data['password_protected'] && $data['has_file'] && '' !== $data['download_url'] && '' !== (string) ( $data['alt_download_url'] ?? '' ) ) : ?>
+						<?php
+						$main_dl_size = '' !== trim( (string) ( $data['local_file_size'] ?? '' ) ) ? (string) $data['local_file_size'] : ( (string) $data['file_size'] ?: __( 'Sin datos', 'biblioteca-infant' ) );
+						$ext_dl_size  = '' !== trim( (string) ( $data['external_file_size'] ?? '' ) ) ? (string) $data['external_file_size'] : __( 'Sin datos', 'biblioteca-infant' );
+						?>
+						<div id="bep-download-modal" class="bep-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="bep-dl-modal-title">
+							<div class="bep-modal-backdrop" data-bep-dl-close></div>
+							<div class="bep-modal-dialog bep-modal-dialog--dl">
+								<button type="button" class="bep-modal-close" data-bep-dl-close aria-label="<?php esc_attr_e( 'Cerrar opciones de descarga', 'biblioteca-infant' ); ?>">&times;</button>
+								<div class="bep-modal-body bep-dl-modal-body">
+									<h2 id="bep-dl-modal-title" class="bep-biblio-modal-heading"><?php esc_html_e( 'Elige una opción de descarga', 'biblioteca-infant' ); ?></h2>
+									<p class="bep-dl-modal-subtitle"><?php echo esc_html( $data['title'] ); ?></p>
+									<div class="bep-dl-options-list">
+										<a href="<?php echo esc_url( $data['download_url'] ); ?>" class="bep-dl-option-card bep-dl-option-card--primary">
+											<div class="bep-dl-option-icon">
+												<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'], 'bep-dl-opt-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+											</div>
+											<div class="bep-dl-option-info">
+												<strong><?php esc_html_e( 'Descarga directa (Servidor principal)', 'biblioteca-infant' ); ?></strong>
+												<span><?php echo esc_html( sprintf( __( 'Peso del archivo: %s', 'biblioteca-infant' ), $main_dl_size ) ); ?></span>
+											</div>
+										</a>
+										<a href="<?php echo esc_url( (string) $data['alt_download_url'] ); ?>" target="_blank" rel="noopener noreferrer" class="bep-dl-option-card">
+											<div class="bep-dl-option-icon">
+												<?php echo BEP_Plugin::render_icon( 'external-link', 'bep-dl-opt-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+											</div>
+											<div class="bep-dl-option-info">
+												<strong><?php esc_html_e( 'Enlace externo (Descarga alternativa)', 'biblioteca-infant' ); ?></strong>
+												<span><?php echo esc_html( sprintf( __( 'Peso del archivo: %s', 'biblioteca-infant' ), $ext_dl_size ) ); ?></span>
+											</div>
+										</a>
+									</div>
+								</div>
+							</div>
+						</div>
+					<?php endif; ?>
 
 					<!-- Modal Pop-up de Ficha Bibliográfica (se divide en 2 columnas si tiene más de 7 datos) -->
 					<?php if ( ! empty( $biblio_items ) ) : ?>

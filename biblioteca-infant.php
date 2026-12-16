@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.20.0
+ * Version:           2.21.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.20.0' );
+define( 'BEP_VERSION', '2.21.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -1233,6 +1233,8 @@ final class BEP_Plugin {
 			'stock'               => $stock_qty,
 			'is_out_of_stock'     => $is_out_of_stock,
 			'file_size'           => $file_size,
+			'local_file_size'     => $local_file_size,
+			'external_file_size'  => $ext_size_clean,
 			'resolved_weight'     => $resolved_weight,
 			'file_ext'            => strtoupper( $file_ext ),
 			'is_pdf'              => 'pdf' === strtolower( $file_ext ),

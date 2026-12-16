@@ -588,6 +588,36 @@
 	overflow: hidden;
 }
 
+.bep-card-author-line {
+	font-size: 12.5px;
+	color: var(--bep-muted);
+	line-height: 1.4;
+	margin: 2px 0 0;
+}
+
+.bep-card-stats-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: nowrap;
+	gap: 6px;
+	margin-top: auto;
+	padding-top: 6px;
+}
+
+.bep-card-stats-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 5px;
+	min-width: 0;
+}
+
+.bep-card-stats-row .bep-share-icon-btn {
+	margin-left: auto;
+	flex-shrink: 0;
+}
+
 .bep-card-meta {
 	display: flex;
 	flex-wrap: wrap;
@@ -2269,7 +2299,88 @@
 	padding-bottom: 10px;
 	margin-bottom: 12px;
 	border-bottom: 2px solid color-mix(in srgb, var(--bep-primary) 16%, transparent);
-	padding-right: 34px;
+	padding-right: 58px;
+}
+
+/* Modal de opciones de descarga (Principal + Externo) */
+.bep-modal-dialog--dl {
+	max-width: 520px;
+	width: 94%;
+}
+
+.bep-dl-modal-body {
+	padding: 24px 26px !important;
+}
+
+.bep-dl-modal-subtitle {
+	margin: -6px 0 16px;
+	font-size: 13.5px;
+	color: var(--bep-muted);
+	line-height: 1.4;
+}
+
+.bep-dl-options-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.bep-dl-option-card {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 16px;
+	border-radius: var(--bep-radius);
+	border: 1.5px solid var(--bep-border);
+	background: #ffffff;
+	color: var(--bep-text) !important;
+	text-decoration: none !important;
+	transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.12s ease;
+}
+
+.bep-dl-option-card:hover {
+	border-color: var(--bep-primary);
+	background: var(--bep-surface);
+	transform: translateY(-1px);
+}
+
+.bep-dl-option-card--primary {
+	border-color: color-mix(in srgb, var(--bep-primary) 45%, var(--bep-border));
+	background: color-mix(in srgb, var(--bep-primary) 5%, #ffffff);
+}
+
+.bep-dl-option-icon {
+	width: 42px;
+	height: 42px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--bep-primary) 12%, #ffffff);
+	color: var(--bep-primary);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+
+.bep-dl-opt-svg {
+	width: 20px !important;
+	height: 20px !important;
+}
+
+.bep-dl-option-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.bep-dl-option-info strong {
+	font-size: 14.5px;
+	font-weight: 600;
+	color: var(--bep-text);
+}
+
+.bep-dl-option-info span {
+	font-size: 12.5px;
+	color: var(--bep-muted);
 }
 
 .bep-biblio-modal-header .bep-biblio-modal-heading {

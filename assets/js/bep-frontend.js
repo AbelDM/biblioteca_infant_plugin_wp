@@ -886,6 +886,7 @@
 	const lightbox = document.getElementById('bep-lightbox');
 	const lightboxImg = document.getElementById('bep-lightbox-img');
 	const biblioModal = document.getElementById('bep-biblio-modal');
+	const downloadModal = document.getElementById('bep-download-modal');
 	const sharePopover = document.getElementById('bep-share-popover');
 	let currentShareUrl = '';
 	let currentSharePostId = '';
@@ -921,6 +922,13 @@
 		if (!biblioModal) return;
 		biblioModal.classList.remove('is-open');
 		biblioModal.setAttribute('aria-hidden', 'true');
+		document.body.style.overflow = '';
+	};
+
+	const closeDownloadModal = () => {
+		if (!downloadModal) return;
+		downloadModal.classList.remove('is-open');
+		downloadModal.setAttribute('aria-hidden', 'true');
 		document.body.style.overflow = '';
 	};
 
@@ -984,6 +992,19 @@
 
 		if (sharePopover && sharePopover.classList.contains('is-open') && !event.target.closest('#bep-share-popover')) {
 			closeSharePopover();
+		}
+
+		if (event.target.closest('[data-bep-open-dl-modal]') && downloadModal) {
+			event.preventDefault();
+			downloadModal.classList.add('is-open');
+			downloadModal.setAttribute('aria-hidden', 'false');
+			document.body.style.overflow = 'hidden';
+			return;
+		}
+
+		if (event.target.closest('[data-bep-dl-close]')) {
+			closeDownloadModal();
+			return;
 		}
 
 		if (event.target.closest('[data-bep-open-biblio]') && biblioModal) {
@@ -1120,6 +1141,8 @@
 			closeSharePopover();
 			if (lightbox && lightbox.classList.contains('is-open')) {
 				closeLightbox();
+			} else if (downloadModal && downloadModal.classList.contains('is-open')) {
+				closeDownloadModal();
 			} else if (biblioModal && biblioModal.classList.contains('is-open')) {
 				closeBiblioModal();
 			} else if (modal && modal.classList.contains('is-open')) {
