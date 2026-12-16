@@ -601,7 +601,17 @@
 				renderView();
 			})
 			.catch(() => {
-				if (statusEl) statusEl.textContent = i18n.pdfError || 'No se pudo cargar el PDF.';
+				const backupEmbed = container.dataset.backupEmbed || '';
+				const backupUrl = container.dataset.backupUrl || '';
+				if (backupEmbed && pagesEl) {
+					if (statusEl) statusEl.style.display = 'none';
+					pagesEl.style.width = '100%';
+					pagesEl.innerHTML = `<iframe src="${escapeHtml(backupEmbed)}" style="width:100%;height:70vh;min-height:460px;border:0;border-radius:6px;background:#fff;" allow="autoplay" loading="lazy"></iframe>`;
+				} else if (backupUrl && statusEl) {
+					statusEl.innerHTML = `<p style="margin:0 0 10px;">${escapeHtml(i18n.pdfError || 'No se pudo cargar el PDF local.')}</p><a href="${escapeHtml(backupUrl)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--primary">Abrir documento desde servidor de respaldo</a>`;
+				} else if (statusEl) {
+					statusEl.textContent = i18n.pdfError || 'No se pudo cargar el PDF.';
+				}
 			});
 	};
 

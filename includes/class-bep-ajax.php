@@ -438,6 +438,17 @@ final class BEP_Ajax {
 
 		$validated = BEP_Plugin::validate_local_attachment( $attachment_id, $allowed_exts );
 		if ( ! $validated['valid'] ) {
+			// Respaldo automático: si el PDF local no existe o falla y hay un enlace externo (Drive/Dropbox/etc.), redirige a él.
+			if ( 'file' === $media ) {
+				$fallback_url = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
+				if ( '' !== $fallback_url ) {
+					if ( ! $inline ) {
+						$this->increment_counter( $post_id, '_bep_downloads' );
+					}
+					wp_redirect( $fallback_url, 302 );
+					exit;
+				}
+			}
 			wp_die( esc_html__( 'Archivo no encontrado o tipo de archivo no permitido.', 'biblioteca-infant' ), 404 );
 		}
 

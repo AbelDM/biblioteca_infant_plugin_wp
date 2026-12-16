@@ -45,7 +45,9 @@ final class BEP_Metaboxes {
 		wp_nonce_field( 'bep_save_publication_meta', 'bep_meta_nonce' );
 
 		// Subtítulo opcional.
-		$subtitle = (string) get_post_meta( $post->ID, '_bep_subtitle', true );
+		$subtitle         = (string) get_post_meta( $post->ID, '_bep_subtitle', true );
+		$coming_soon      = '1' === (string) get_post_meta( $post->ID, '_bep_coming_soon', true );
+		$coming_soon_text = (string) get_post_meta( $post->ID, '_bep_coming_soon_text', true );
 
 		// Pestaña 1: Archivos, Portada y Multimedia.
 		$file_id             = absint( get_post_meta( $post->ID, '_bep_file_id', true ) );
@@ -141,6 +143,17 @@ final class BEP_Metaboxes {
 					<input type="hidden" name="bep_lineas_submitted" value="1">
 				</div>
 				<?php endif; ?>
+
+				<div class="bep-field-group" style="margin-top:12px;margin-bottom:0;padding-top:10px;border-top:1px dashed #cbd5e1;">
+					<label class="bep-checkbox-label" style="font-weight:600;color:#92400e;">
+						<input type="checkbox" id="bep_coming_soon" name="bep_coming_soon" value="1" <?php checked( $coming_soon ); ?>>
+						<span><?php esc_html_e( 'Publicación en proceso / Próximamente (mostrar aviso de advertencia en la vista individual)', 'biblioteca-infant' ); ?></span>
+					</label>
+					<div id="bep_coming_soon_wrap" style="margin-top:8px;<?php echo $coming_soon ? '' : 'display:none;'; ?>">
+						<textarea id="bep_coming_soon_text" name="bep_coming_soon_text" rows="2" class="widefat" placeholder="<?php echo esc_attr( (string) $settings['coming_soon_default_text'] ); ?>"><?php echo esc_textarea( $coming_soon_text ); ?></textarea>
+						<p class="description"><?php esc_html_e( 'Déjalo vacío para usar el mensaje global definido en Personalización.', 'biblioteca-infant' ); ?></p>
+					</div>
+				</div>
 			</div>
 
 			<nav class="bep-tabs-nav" role="tablist">
@@ -579,7 +592,12 @@ final class BEP_Metaboxes {
 			return;
 		}
 
-		// 0. Sincroniza Líneas de Acción seleccionadas en el metabox.
+		// 0. Sincroniza Líneas de Acción y estado Próximamente / En proceso.
+		$coming_soon = isset( $_POST['bep_coming_soon'] ) ? '1' : '0';
+		update_post_meta( $post_id, '_bep_coming_soon', $coming_soon );
+		$coming_soon_text = isset( $_POST['bep_coming_soon_text'] ) ? sanitize_textarea_field( wp_unslash( $_POST['bep_coming_soon_text'] ) ) : '';
+		update_post_meta( $post_id, '_bep_coming_soon_text', $coming_soon_text );
+
 		if ( isset( $_POST['bep_lineas_submitted'] ) ) {
 			$selected_lineas = isset( $_POST['bep_lineas_accion'] ) && is_array( $_POST['bep_lineas_accion'] )
 				? array_values( array_filter( array_map( 'absint', wp_unslash( $_POST['bep_lineas_accion'] ) ) ) )

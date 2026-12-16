@@ -279,6 +279,9 @@ final class BEP_Settings {
 			'show_year'                 => $bool( 'show_year' ),
 			'show_apa_citation'         => $bool( 'show_apa_citation' ),
 			'show_related'              => $bool( 'show_related' ),
+			'related_count'             => $int_range( 'related_count', 2, 4 ),
+			'enable_coming_soon_notice' => $bool( 'enable_coming_soon_notice' ),
+			'coming_soon_default_text'  => sanitize_textarea_field( (string) ( $input['coming_soon_default_text'] ?? $d['coming_soon_default_text'] ) ),
 			'biblio_default_open'       => $bool( 'biblio_default_open' ),
 			'biblio_order'              => implode( ',', $parsed_order ),
 			// Lector PDF.js.
@@ -854,6 +857,25 @@ final class BEP_Settings {
 													<label><input type="checkbox" name="bep_settings[show_apa_citation]" value="1" <?php checked( $s['show_apa_citation'], 1 ); ?>> <?php esc_html_e( 'Mostrar botón "Citar esta publicación (APA)"', 'biblioteca-infant' ); ?></label>
 													<label><input type="checkbox" name="bep_settings[show_related]" value="1" <?php checked( $s['show_related'], 1 ); ?>> <?php esc_html_e( 'Mostrar sección "Publicaciones relacionadas"', 'biblioteca-infant' ); ?></label>
 												</fieldset>
+												<div style="margin-top:8px;">
+													<label for="bep_related_count" style="font-weight:600;"><?php esc_html_e( 'Cantidad de publicaciones relacionadas:', 'biblioteca-infant' ); ?></label>
+													<select id="bep_related_count" name="bep_settings[related_count]">
+														<option value="2" <?php selected( (int) $s['related_count'], 2 ); ?>><?php esc_html_e( '2 publicaciones', 'biblioteca-infant' ); ?></option>
+														<option value="3" <?php selected( (int) $s['related_count'], 3 ); ?>><?php esc_html_e( '3 publicaciones (recomendado)', 'biblioteca-infant' ); ?></option>
+														<option value="4" <?php selected( (int) $s['related_count'], 4 ); ?>><?php esc_html_e( '4 publicaciones', 'biblioteca-infant' ); ?></option>
+													</select>
+												</div>
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_coming_soon_default_text"><?php esc_html_e( 'Aviso "Próximamente / En proceso"', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<label style="display:block;margin-bottom:8px;">
+													<input type="checkbox" name="bep_settings[enable_coming_soon_notice]" value="1" <?php checked( $s['enable_coming_soon_notice'], 1 ); ?>>
+													<strong><?php esc_html_e( 'Activar aviso de advertencia para publicaciones marcadas "En proceso"', 'biblioteca-infant' ); ?></strong>
+												</label>
+												<textarea id="bep_coming_soon_default_text" name="bep_settings[coming_soon_default_text]" rows="3" class="large-text"><?php echo esc_textarea( $s['coming_soon_default_text'] ); ?></textarea>
+												<p class="description"><?php esc_html_e( 'Texto por defecto que se muestra con ícono de advertencia cuando una publicación se marca "En proceso / Próximamente". Puede personalizarse por publicación.', 'biblioteca-infant' ); ?></p>
 											</td>
 										</tr>
 									</table>

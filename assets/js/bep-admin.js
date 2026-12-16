@@ -284,5 +284,10 @@
 			$(this).closest('.bep-payment-icon-item').remove();
 			syncPaymentIconsInput();
 		});
+
+		// 11. Mostrar/ocultar campo de mensaje personalizado para publicación "Próximamente / En proceso".
+		$('#bep_coming_soon').on('change', function () {
+			$('#bep_coming_soon_wrap').toggle(this.checked);
+		});
 	});
 })(jQuery);

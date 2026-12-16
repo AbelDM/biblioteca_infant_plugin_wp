@@ -114,10 +114,11 @@ while ( have_posts() ) :
 		);
 	}
 
-	$related_args = array(
+	$related_count = max( 2, min( 4, absint( $settings['related_count'] ?? 3 ) ) );
+	$related_args  = array(
 		'post_type'      => 'bep_publicacion',
 		'post_status'    => 'publish',
-		'posts_per_page' => 4,
+		'posts_per_page' => $related_count,
 		'post__not_in'   => array( $post_id ),
 		'orderby'        => 'date',
 		'order'          => 'DESC',
@@ -215,7 +216,36 @@ while ( have_posts() ) :
 
 					<!-- Separador sutil entre descripción y botones alineados -->
 					<div class="bep-single-actions-clean bep-desc-divider">
-						<?php if ( 'paid' === $data['modality'] ) : ?>
+						<?php if ( ! empty( $data['coming_soon'] ) && ! empty( $settings['enable_coming_soon_notice'] ) ) : ?>
+							<div class="bep-coming-soon-notice" role="alert">
+								<div class="bep-coming-soon-icon" aria-hidden="true">
+									<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+								</div>
+								<div class="bep-coming-soon-content">
+									<strong class="bep-coming-soon-badge"><?php esc_html_e( 'ADVERTENCIA — PRÓXIMAMENTE', 'biblioteca-infant' ); ?></strong>
+									<p><?php echo esc_html( (string) $data['coming_soon_text'] ); ?></p>
+								</div>
+							</div>
+							<div class="bep-action-row" style="margin-top:14px;">
+								<div class="bep-single-stats-inline">
+									<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Vistas / Lecturas', 'biblioteca-infant' ); ?>">
+										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+										<strong><?php echo esc_html( number_format_i18n( $data['views'] ) ); ?></strong>
+									</span>
+								</div>
+								<button type="button"
+									class="bep-share-icon-btn bep-share-icon-btn--lg"
+									data-bep-share-trigger
+									data-post-id="<?php echo esc_attr( (string) $post_id ); ?>"
+									data-share-title="<?php echo esc_attr( $data['title'] ); ?>"
+									data-share-url="<?php echo esc_url( $data['permalink'] ); ?>"
+									title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
+									aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
+									<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
+								</button>
+							</div>
+						<?php elseif ( 'paid' === $data['modality'] ) : ?>
 							<div class="bep-price-block bep-price-block--lg" style="margin-bottom:16px;">
 								<?php if ( $data['discount_percent'] > 0 ) : ?>
 									<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
@@ -446,7 +476,8 @@ while ( have_posts() ) :
 				</div>
 			</section>
 
-			<!-- Visualización de la publicación (Galería de páginas o PDF.js Local; muestra de 3 págs. si es de pago) -->
+			<!-- Visualización de la publicación (Galería de páginas o PDF.js Local; muestra configurable si es de pago) -->
+			<?php if ( empty( $data['coming_soon'] ) || empty( $settings['enable_coming_soon_notice'] ) ) : ?>
 			<?php if ( $data['has_gallery'] ) : ?>
 				<section id="bep-single-reader" class="bep-reader-section">
 					<h2>
@@ -501,6 +532,8 @@ while ( have_posts() ) :
 						<div class="bep-pdfjs-reader <?php echo ( ! empty( $settings['pdf_enable_night'] ) && ! empty( $settings['pdf_night_default'] ) ) ? 'is-night' : ''; ?>"
 							data-bep-pdfjs
 							data-pdf-url="<?php echo esc_url( $data['pdf_view_url'] ); ?>"
+							data-backup-url="<?php echo esc_url( (string) ( $data['external_file_url'] ?? '' ) ); ?>"
+							data-backup-embed="<?php echo esc_url( (string) ( $data['external_embed_url'] ?? '' ) ); ?>"
 							data-spread="<?php echo ( ! empty( $settings['pdf_enable_spread'] ) && ! empty( $settings['pdf_spread_default'] ) ) ? '1' : '0'; ?>"
 							data-max-pages="<?php echo esc_attr( (string) $data['preview_max_pages'] ); ?>"
 							data-buy-url="<?php echo esc_url( $data['buy_url'] ); ?>"
@@ -576,6 +609,7 @@ while ( have_posts() ) :
 					</div>
 				</section>
 			<?php endif; ?>
+			<?php endif; ?>
 
 			<!-- Cita APA y Compartir al final, después del lector -->
 			<section class="bep-single-footer-tools">
@@ -612,16 +646,16 @@ while ( have_posts() ) :
 				</a>
 			</div>
 
-			<!-- Publicaciones Relacionadas -->
+			<!-- Publicaciones Relacionadas (compactas, solo info relevante, 2, 3 o 4 columnas) -->
 			<?php if ( ! empty( $settings['show_related'] ) && $related_query->have_posts() ) : ?>
 				<section class="bep-related-section">
 					<h2><?php esc_html_e( 'Publicaciones relacionadas', 'biblioteca-infant' ); ?></h2>
-					<div class="bep-grid bep-view-grid" style="--bep-cols: 4;">
+					<div class="bep-grid bep-view-grid bep-related-grid" style="--bep-cols: <?php echo esc_attr( (string) $related_count ); ?>;">
 						<?php
 						$shortcode = BEP_Plugin::instance()->shortcode;
 						while ( $related_query->have_posts() ) :
 							$related_query->the_post();
-							echo $shortcode->render_card( get_the_ID(), 'grid' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+							echo $shortcode->render_related_card( get_the_ID() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 						endwhile;
 						wp_reset_postdata();
 						?>

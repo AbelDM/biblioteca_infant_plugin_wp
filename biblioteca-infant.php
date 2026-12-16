@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.15.0
+ * Version:           2.16.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.15.0' );
+define( 'BEP_VERSION', '2.16.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -632,6 +632,9 @@ final class BEP_Plugin {
 			'show_year'                => 1,
 			'show_apa_citation'        => 1,
 			'show_related'             => 1,
+			'related_count'            => 3,
+			'enable_coming_soon_notice' => 1,
+			'coming_soon_default_text' => 'LA PRESENTE PUBLICACIÓN SE ENCUENTRA EN PROCESO DE SER INCORPORADO EN ESTE SITIO WEB. NOS DISCULPAMOS POR LAS INCONVENIENCIAS, ¡VUELVA PRONTO!',
 			'biblio_default_open'      => 0,
 			// Lector PDF.js local.
 			'pdf_reader_mode'          => 'pdfjs',
@@ -871,10 +874,19 @@ final class BEP_Plugin {
 		$file_ext          = (string) get_post_meta( $post_id, '_bep_file_ext', true );
 		$external_file_url = esc_url_raw( (string) get_post_meta( $post_id, '_bep_external_file_url', true ), array( 'http', 'https' ) );
 		$external_size     = (string) get_post_meta( $post_id, '_bep_external_file_size', true );
+		$local_file_valid  = $file_id > 0 && self::validate_local_attachment( $file_id, self::ALLOWED_FILE_EXTENSIONS )['valid'];
+		if ( ! $local_file_valid && '' !== $external_file_url ) {
+			$file_id = 0;
+		}
 		$is_external_file  = ( 0 === $file_id && '' !== $external_file_url );
 
 		if ( $is_external_file && '' === $file_size && '' !== $external_size ) {
 			$file_size = $external_size;
+		}
+		$coming_soon      = '1' === (string) get_post_meta( $post_id, '_bep_coming_soon', true );
+		$coming_soon_text = trim( (string) get_post_meta( $post_id, '_bep_coming_soon_text', true ) );
+		if ( '' === $coming_soon_text ) {
+			$coming_soon_text = (string) ( $settings['coming_soon_default_text'] ?? '' );
 		}
 		$audio_id    = absint( get_post_meta( $post_id, '_bep_audio_id', true ) );
 		$gallery_raw = (string) get_post_meta( $post_id, '_bep_gallery_ids', true );
@@ -971,7 +983,7 @@ final class BEP_Plugin {
 		$audio_url       = '';
 		$is_preview_only = false;
 
-		if ( $is_external_file && preg_match( '#drive\.google\.com/file/d/([a-zA-Z0-9_-]+)#', $external_file_url, $gd_match ) ) {
+		if ( '' !== $external_file_url && preg_match( '#drive\.google\.com/file/d/([a-zA-Z0-9_-]+)#', $external_file_url, $gd_match ) ) {
 			$external_embed = 'https://drive.google.com/file/d/' . $gd_match[1] . '/preview';
 		}
 
@@ -1053,7 +1065,10 @@ final class BEP_Plugin {
 			'file_id'             => $file_id,
 			'has_file'            => ( $file_id > 0 || $is_external_file ),
 			'is_external_file'    => $is_external_file,
+			'external_file_url'   => $external_file_url,
 			'external_embed_url'  => $external_embed,
+			'coming_soon'         => $coming_soon,
+			'coming_soon_text'    => $coming_soon_text,
 			'file_size'           => $file_size,
 			'file_ext'            => strtoupper( $file_ext ),
 			'is_pdf'              => 'pdf' === strtolower( $file_ext ),

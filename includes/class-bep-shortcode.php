@@ -451,6 +451,73 @@ final class BEP_Shortcode {
 	}
 
 	/**
+	 * Renderiza una tarjeta limpia y compacta con solo información relevante para "Publicaciones relacionadas".
+	 */
+	public function render_related_card( int $post_id ): string {
+		$data     = BEP_Plugin::get_publication_data( $post_id );
+		$settings = BEP_Plugin::get_settings();
+
+		if ( empty( $data ) ) {
+			return '';
+		}
+
+		$primary_type = ! empty( $data['tipos'] ) ? $data['tipos'][0]->name : '';
+		$borderless   = ! empty( $settings['cover_borderless'] );
+
+		ob_start();
+		?>
+		<article class="bep-card bep-related-card <?php echo $borderless ? 'bep-card--borderless-cover' : ''; ?>" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
+			<div class="bep-card-media">
+				<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-cover-link" aria-label="<?php echo esc_attr( $data['title'] ); ?>">
+					<?php if ( '' !== $data['cover_url'] ) : ?>
+						<img src="<?php echo esc_url( $data['cover_url'] ); ?>" alt="<?php echo esc_attr( $data['title'] ); ?>" loading="lazy" class="bep-cover-img">
+					<?php else : ?>
+						<div class="bep-cover-placeholder">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+							<span><?php echo esc_html( $primary_type ?: __( 'Publicación', 'biblioteca-infant' ) ); ?></span>
+						</div>
+					<?php endif; ?>
+				</a>
+				<?php if ( ! empty( $settings['show_year'] ) && '' !== $data['year'] ) : ?>
+					<div class="bep-badges-left">
+						<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
+					</div>
+				<?php endif; ?>
+			</div>
+
+			<div class="bep-card-body">
+				<?php if ( '' !== $primary_type ) : ?>
+					<div class="bep-card-tax">
+						<span class="bep-pill-type"><?php echo esc_html( $primary_type ); ?></span>
+					</div>
+				<?php endif; ?>
+
+				<h3 class="bep-card-title">
+					<a href="<?php echo esc_url( $data['permalink'] ); ?>"><?php echo esc_html( $data['title'] ); ?></a>
+				</h3>
+
+				<?php if ( ! empty( $settings['show_author'] ) && '' !== $data['author'] ) : ?>
+					<p class="bep-related-author"><?php echo esc_html( $data['author'] ); ?></p>
+				<?php endif; ?>
+
+				<div class="bep-card-footer bep-related-footer">
+					<?php if ( 'paid' === $data['modality'] ) : ?>
+						<span class="bep-related-price"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
+					<?php else : ?>
+						<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
+					<?php endif; ?>
+					<a href="<?php echo esc_url( $data['permalink'] ); ?>" class="bep-btn bep-btn--outline bep-btn--sm">
+						<?php echo BEP_Plugin::render_icon( (string) $settings['icon_view'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<?php echo esc_html( (string) ( $settings['card_view_btn_text'] ?: 'VER MÁS' ) ); ?>
+					</a>
+				</div>
+			</div>
+		</article>
+		<?php
+		return (string) ob_get_clean();
+	}
+
+	/**
 	 * Renderiza los botones de paginación AJAX.
 	 */
 	public function render_pagination( int $current_page, int $max_pages ): string {
