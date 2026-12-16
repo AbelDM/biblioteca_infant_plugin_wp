@@ -165,14 +165,11 @@ while ( have_posts() ) :
 									<span class="bep-badge bep-badge--year"><?php echo esc_html( $data['year'] ); ?></span>
 								</div>
 							<?php endif; ?>
-							<div class="bep-badges-bottom-right">
-								<?php if ( $data['is_new'] ) : ?>
-									<span class="bep-badge bep-badge--new"><?php esc_html_e( 'Nuevo', 'biblioteca-infant' ); ?></span>
-								<?php endif; ?>
-								<?php if ( 'free' === $data['modality'] ) : ?>
+							<?php if ( 'free' === $data['modality'] ) : ?>
+								<div class="bep-badges-bottom-right">
 									<span class="bep-badge bep-badge--free"><?php esc_html_e( 'Gratis', 'biblioteca-infant' ); ?></span>
-								<?php endif; ?>
-							</div>
+								</div>
+							<?php endif; ?>
 						<?php endif; ?>
 					</div>
 
@@ -234,7 +231,7 @@ while ( have_posts() ) :
 									<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
 										target="_blank"
 										rel="noopener noreferrer"
-										class="bep-btn bep-btn--primary bep-btn--download-hero bep-track-buy"
+										class="bep-btn bep-btn--primary bep-btn--buy bep-btn--download-hero bep-track-buy"
 										data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 										<?php echo BEP_Plugin::render_icon( (string) $settings['icon_buy'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										<?php echo esc_html( $data['buy_text'] ); ?>
@@ -279,7 +276,7 @@ while ( have_posts() ) :
 								</button>
 							</div>
 
-							<?php if ( '' !== trim( (string) $settings['nonprofit_notice_text'] ) ) : ?>
+							<?php if ( ! empty( $settings['show_nonprofit_notice'] ) && '' !== trim( (string) $settings['nonprofit_notice_text'] ) ) : ?>
 								<div class="bep-nonprofit-notice">
 									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
 									<p><?php echo esc_html( (string) $settings['nonprofit_notice_text'] ); ?></p>

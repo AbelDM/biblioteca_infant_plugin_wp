@@ -203,12 +203,25 @@ final class BEP_Settings {
 			'btn_font_weight'                 => $pick( 'btn_font_weight', $allowed_weights ),
 			'single_btn_font_size'            => $int_range( 'single_btn_font_size', 12, 24 ),
 			'single_btn_font_weight'          => $pick( 'single_btn_font_weight', $allowed_weights ),
+			'buy_btn_bg'                      => sanitize_hex_color( $input['buy_btn_bg'] ?? '' ) ?: $d['buy_btn_bg'],
+			'buy_btn_text'                    => sanitize_hex_color( $input['buy_btn_text'] ?? '' ) ?: $d['buy_btn_text'],
+			'buy_btn_hover_bg'                => sanitize_hex_color( $input['buy_btn_hover_bg'] ?? '' ) ?: $d['buy_btn_hover_bg'],
+			'buy_btn_hover_text'              => sanitize_hex_color( $input['buy_btn_hover_text'] ?? '' ) ?: $d['buy_btn_hover_text'],
+			'buy_btn_font_size'               => $int_range( 'buy_btn_font_size', 11, 24 ),
+			'buy_btn_font_weight'             => $pick( 'buy_btn_font_weight', $allowed_weights ),
+			'single_buy_btn_bg'               => sanitize_hex_color( $input['single_buy_btn_bg'] ?? '' ) ?: $d['single_buy_btn_bg'],
+			'single_buy_btn_text'             => sanitize_hex_color( $input['single_buy_btn_text'] ?? '' ) ?: $d['single_buy_btn_text'],
+			'single_buy_btn_hover_bg'         => sanitize_hex_color( $input['single_buy_btn_hover_bg'] ?? '' ) ?: $d['single_buy_btn_hover_bg'],
+			'single_buy_btn_hover_text'       => sanitize_hex_color( $input['single_buy_btn_hover_text'] ?? '' ) ?: $d['single_buy_btn_hover_text'],
+			'single_buy_btn_font_size'        => $int_range( 'single_buy_btn_font_size', 12, 28 ),
+			'single_buy_btn_font_weight'      => $pick( 'single_buy_btn_font_weight', $allowed_weights ),
 			'share_btn_bg'                    => sanitize_hex_color( $input['share_btn_bg'] ?? '' ) ?: $d['share_btn_bg'],
 			'share_btn_text'                  => sanitize_hex_color( $input['share_btn_text'] ?? '' ) ?: $d['share_btn_text'],
 			'share_btn_hover_bg'              => sanitize_hex_color( $input['share_btn_hover_bg'] ?? '' ) ?: $d['share_btn_hover_bg'],
 			'share_btn_hover_text'            => sanitize_hex_color( $input['share_btn_hover_text'] ?? '' ) ?: $d['share_btn_hover_text'],
 			'show_btn_icons'                  => $bool( 'show_btn_icons' ),
 			'btn_icon_size'                   => $int_range( 'btn_icon_size', 12, 28 ),
+			'single_icon_size'                => $int_range( 'single_icon_size', 12, 36 ),
 			'btn_icon_color'                  => sanitize_hex_color( $input['btn_icon_color'] ?? '' ) ?: '',
 			'icon_download'                   => $pick( 'icon_download', $allowed_icons ),
 			'icon_read'                       => $pick( 'icon_read', $allowed_icons ),
@@ -283,6 +296,7 @@ final class BEP_Settings {
 			'currency_position'         => $pick( 'currency_position', $allowed_pos ),
 			'whatsapp_number'           => preg_replace( '/[^0-9]/', '', (string) ( $input['whatsapp_number'] ?? '' ) ),
 			'whatsapp_message'          => sanitize_text_field( (string) ( $input['whatsapp_message'] ?? $d['whatsapp_message'] ) ),
+			'show_nonprofit_notice'     => $bool( 'show_nonprofit_notice' ),
 			'nonprofit_notice_text'     => sanitize_textarea_field( (string) ( $input['nonprofit_notice_text'] ?? $d['nonprofit_notice_text'] ) ),
 			'show_payment_methods'      => $bool( 'show_payment_methods' ),
 			'payment_methods_title'     => sanitize_text_field( (string) ( $input['payment_methods_title'] ?? $d['payment_methods_title'] ) ) ?: $d['payment_methods_title'],
@@ -549,6 +563,34 @@ final class BEP_Settings {
 												<input type="text" name="bep_settings[color_btn_secondary_hover_text]" value="<?php echo esc_attr( $s['color_btn_secondary_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
 											</td>
 										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Botón Adquirir lista (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[buy_btn_bg]" value="<?php echo esc_attr( $s['buy_btn_bg'] ); ?>" class="bep-color-picker" data-default-color="#4559b3">
+												<input type="text" name="bep_settings[buy_btn_text]" value="<?php echo esc_attr( $s['buy_btn_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Botón Adquirir lista HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[buy_btn_hover_bg]" value="<?php echo esc_attr( $s['buy_btn_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#354694">
+												<input type="text" name="bep_settings[buy_btn_hover_text]" value="<?php echo esc_attr( $s['buy_btn_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_buy_btn_font_size"><?php esc_html_e( 'Botón Adquirir lista (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_buy_btn_font_size" name="bep_settings[buy_btn_font_size]" min="11" max="24" value="<?php echo esc_attr( (string) $s['buy_btn_font_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[buy_btn_font_weight]">
+													<option value="300" <?php selected( $s['buy_btn_font_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['buy_btn_font_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['buy_btn_font_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['buy_btn_font_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['buy_btn_font_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+													<option value="800" <?php selected( $s['buy_btn_font_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
 									</table>
 
 									<h3 style="margin:14px 0 8px;"><?php esc_html_e( 'Elementos visibles en el listado', 'biblioteca-infant' ); ?></h3>
@@ -682,6 +724,34 @@ final class BEP_Settings {
 											</td>
 										</tr>
 										<tr>
+											<th><label><?php esc_html_e( 'Botón Adquirir individual (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[single_buy_btn_bg]" value="<?php echo esc_attr( $s['single_buy_btn_bg'] ); ?>" class="bep-color-picker" data-default-color="#4559b3">
+												<input type="text" name="bep_settings[single_buy_btn_text]" value="<?php echo esc_attr( $s['single_buy_btn_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label><?php esc_html_e( 'Botón Adquirir individual HOVER (fondo / texto)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="text" name="bep_settings[single_buy_btn_hover_bg]" value="<?php echo esc_attr( $s['single_buy_btn_hover_bg'] ); ?>" class="bep-color-picker" data-default-color="#354694">
+												<input type="text" name="bep_settings[single_buy_btn_hover_text]" value="<?php echo esc_attr( $s['single_buy_btn_hover_text'] ); ?>" class="bep-color-picker" data-default-color="#ffffff">
+											</td>
+										</tr>
+										<tr>
+											<th><label for="bep_single_buy_btn_font_size"><?php esc_html_e( 'Botón Adquirir individual (tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_single_buy_btn_font_size" name="bep_settings[single_buy_btn_font_size]" min="12" max="28" value="<?php echo esc_attr( (string) $s['single_buy_btn_font_size'] ); ?>" class="small-text"> px &nbsp;
+												<select name="bep_settings[single_buy_btn_font_weight]">
+													<option value="300" <?php selected( $s['single_buy_btn_font_weight'], '300' ); ?>><?php esc_html_e( 'Delgado (300)', 'biblioteca-infant' ); ?></option>
+													<option value="400" <?php selected( $s['single_buy_btn_font_weight'], '400' ); ?>><?php esc_html_e( 'Normal (400)', 'biblioteca-infant' ); ?></option>
+													<option value="500" <?php selected( $s['single_buy_btn_font_weight'], '500' ); ?>><?php esc_html_e( 'Medio (500)', 'biblioteca-infant' ); ?></option>
+													<option value="600" <?php selected( $s['single_buy_btn_font_weight'], '600' ); ?>><?php esc_html_e( 'Semi-negrita (600)', 'biblioteca-infant' ); ?></option>
+													<option value="700" <?php selected( $s['single_buy_btn_font_weight'], '700' ); ?>><?php esc_html_e( 'Negrita (700)', 'biblioteca-infant' ); ?></option>
+													<option value="800" <?php selected( $s['single_buy_btn_font_weight'], '800' ); ?>><?php esc_html_e( 'Extra-negrita (800)', 'biblioteca-infant' ); ?></option>
+												</select>
+											</td>
+										</tr>
+										<tr>
 											<th><label for="bep_biblio_btn_label"><?php esc_html_e( 'Botón Ficha Bibliográfica (texto / tamaño / grosor)', 'biblioteca-infant' ); ?></label></th>
 											<td>
 												<input type="text" id="bep_biblio_btn_label" name="bep_settings[biblio_btn_label]" value="<?php echo esc_attr( $s['biblio_btn_label'] ); ?>" class="regular-text" placeholder="Ficha Bibliográfica">
@@ -734,7 +804,8 @@ final class BEP_Settings {
 													<?php esc_html_e( 'Mostrar íconos en todos los botones', 'biblioteca-infant' ); ?>
 												</label>
 												<div style="margin-bottom:10px;">
-													<input type="number" name="bep_settings[btn_icon_size]" min="12" max="28" value="<?php echo esc_attr( (string) $s['btn_icon_size'] ); ?>" class="small-text"> px &nbsp;
+													<input type="number" name="bep_settings[btn_icon_size]" min="12" max="28" value="<?php echo esc_attr( (string) $s['btn_icon_size'] ); ?>" class="small-text"> px botones lista &nbsp;
+													<input type="number" name="bep_settings[single_icon_size]" min="12" max="36" value="<?php echo esc_attr( (string) $s['single_icon_size'] ); ?>" class="small-text"> px íconos vista individual &nbsp;
 													<input type="text" name="bep_settings[btn_icon_color]" value="<?php echo esc_attr( $s['btn_icon_color'] ); ?>" class="bep-color-picker" data-default-color="">
 												</div>
 												<?php
@@ -967,7 +1038,13 @@ final class BEP_Settings {
 										</tr>
 										<tr>
 											<th><label for="bep_nonprofit_notice_text"><?php esc_html_e( 'Mensaje solidario (publicaciones de pago)', 'biblioteca-infant' ); ?></label></th>
-											<td><textarea id="bep_nonprofit_notice_text" name="bep_settings[nonprofit_notice_text]" rows="4" class="large-text"><?php echo esc_textarea( $s['nonprofit_notice_text'] ); ?></textarea></td>
+											<td>
+												<label style="display:block;margin-bottom:8px;">
+													<input type="checkbox" name="bep_settings[show_nonprofit_notice]" value="1" <?php checked( $s['show_nonprofit_notice'], 1 ); ?>>
+													<strong><?php esc_html_e( 'Mostrar mensaje solidario en publicaciones a la venta', 'biblioteca-infant' ); ?></strong>
+												</label>
+												<textarea id="bep_nonprofit_notice_text" name="bep_settings[nonprofit_notice_text]" rows="4" class="large-text"><?php echo esc_textarea( $s['nonprofit_notice_text'] ); ?></textarea>
+											</td>
 										</tr>
 										<tr>
 											<th><?php esc_html_e( 'Opciones de pago (debajo del mensaje solidario)', 'biblioteca-infant' ); ?></th>

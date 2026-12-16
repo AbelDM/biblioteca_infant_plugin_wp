@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.14.0
+ * Version:           2.15.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.14.0' );
+define( 'BEP_VERSION', '2.15.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -139,11 +139,14 @@ final class BEP_Plugin {
 	 * Registra los estilos y scripts del frontend (incluyendo PDF.js local).
 	 */
 	public function register_frontend_assets(): void {
+		// Hash opaco para cache-busting tras actualizaciones sin exponer el número de versión real del plugin.
+		$asset_ver = substr( md5( BEP_VERSION . 'bep-assets' ), 0, 8 );
+
 		wp_register_style(
 			'bep-frontend',
 			BEP_PLUGIN_URL . 'assets/css/bep-frontend.css',
 			array(),
-			null
+			$asset_ver
 		);
 
 		// Inyecta las variables CSS SIEMPRE después de bep-frontend.css (evita que el orden del shortcode sobrescriba ajustes).
@@ -161,7 +164,7 @@ final class BEP_Plugin {
 			'bep-frontend',
 			BEP_PLUGIN_URL . 'assets/js/bep-frontend.js',
 			array( 'bep-pdfjs' ),
-			null,
+			$asset_ver,
 			true
 		);
 
@@ -302,9 +305,12 @@ final class BEP_Plugin {
 		$btn_font_size        = max( 11, min( 22, absint( $s['btn_font_size'] ) ) );
 		$single_btn_font_size = max( 12, min( 24, absint( $s['single_btn_font_size'] ) ) );
 		$biblio_btn_font_size = max( 11, min( 22, absint( $s['biblio_btn_font_size'] ) ) );
+		$buy_btn_font_size    = max( 11, min( 24, absint( $s['buy_btn_font_size'] ) ) );
+		$s_buy_btn_font_size  = max( 12, min( 28, absint( $s['single_buy_btn_font_size'] ) ) );
 		$grid_gap             = max( 10, min( 48, absint( $s['grid_gap'] ) ) );
 		$card_padding         = max( 8, min( 32, absint( $s['card_padding'] ) ) );
 		$btn_icon_size        = max( 12, min( 28, absint( $s['btn_icon_size'] ) ) );
+		$single_icon_size     = max( 12, min( 36, absint( $s['single_icon_size'] ) ) );
 
 		$use_theme_colors   = ! empty( $s['use_theme_colors'] );
 		$text_color         = $use_theme_colors ? 'inherit' : ( sanitize_hex_color( $s['color_text'] ) ?: 'inherit' );
@@ -338,6 +344,14 @@ final class BEP_Plugin {
 		$share_text         = sanitize_hex_color( $s['share_btn_text'] ) ?: $primary_hex;
 		$share_h_bg         = sanitize_hex_color( $s['share_btn_hover_bg'] ) ?: $primary_hex;
 		$share_h_text       = sanitize_hex_color( $s['share_btn_hover_text'] ) ?: '#ffffff';
+		$buy_bg             = sanitize_hex_color( $s['buy_btn_bg'] ) ?: $btn_pri_bg;
+		$buy_text           = sanitize_hex_color( $s['buy_btn_text'] ) ?: $btn_pri_text;
+		$buy_h_bg           = sanitize_hex_color( $s['buy_btn_hover_bg'] ) ?: $btn_pri_h_bg;
+		$buy_h_text         = sanitize_hex_color( $s['buy_btn_hover_text'] ) ?: $btn_pri_h_text;
+		$s_buy_bg           = sanitize_hex_color( $s['single_buy_btn_bg'] ) ?: $s_btn_pri_bg;
+		$s_buy_text         = sanitize_hex_color( $s['single_buy_btn_text'] ) ?: $s_btn_pri_text;
+		$s_buy_h_bg         = sanitize_hex_color( $s['single_buy_btn_hover_bg'] ) ?: $s_btn_pri_h_bg;
+		$s_buy_h_text       = sanitize_hex_color( $s['single_buy_btn_hover_text'] ) ?: $s_btn_pri_h_text;
 		$btn_icon_color     = sanitize_hex_color( $s['btn_icon_color'] ) ?: 'currentColor';
 
 		$vars = array(
@@ -383,6 +397,18 @@ final class BEP_Plugin {
 			'--bep-single-btn-font-weight'   => esc_attr( (string) $s['single_btn_font_weight'] ),
 			'--bep-biblio-btn-size'          => $biblio_btn_font_size . 'px',
 			'--bep-biblio-btn-weight'        => esc_attr( (string) $s['biblio_btn_font_weight'] ),
+			'--bep-buy-btn-bg'               => $buy_bg,
+			'--bep-buy-btn-text'             => $buy_text,
+			'--bep-buy-btn-hover-bg'         => $buy_h_bg,
+			'--bep-buy-btn-hover-text'       => $buy_h_text,
+			'--bep-buy-btn-size'             => $buy_btn_font_size . 'px',
+			'--bep-buy-btn-weight'           => esc_attr( (string) $s['buy_btn_font_weight'] ),
+			'--bep-single-buy-btn-bg'        => $s_buy_bg,
+			'--bep-single-buy-btn-text'      => $s_buy_text,
+			'--bep-single-buy-btn-hover-bg'  => $s_buy_h_bg,
+			'--bep-single-buy-btn-hover-tx'  => $s_buy_h_text,
+			'--bep-single-buy-btn-size'      => $s_buy_btn_font_size . 'px',
+			'--bep-single-buy-btn-weight'    => esc_attr( (string) $s['single_buy_btn_font_weight'] ),
 			'--bep-title-weight'             => esc_attr( (string) $s['title_weight'] ),
 			'--bep-single-title-weight'      => esc_attr( (string) $s['single_title_weight'] ),
 			'--bep-title-align'              => esc_attr( (string) $s['title_align'] ),
@@ -420,6 +446,7 @@ final class BEP_Plugin {
 			'--bep-share-btn-hover-bg'       => $share_h_bg,
 			'--bep-share-btn-hover-text'     => $share_h_text,
 			'--bep-btn-icon-size'            => $btn_icon_size . 'px',
+			'--bep-single-icon-size'         => $single_icon_size . 'px',
 			'--bep-btn-icon-color'           => $btn_icon_color,
 		);
 
@@ -526,12 +553,25 @@ final class BEP_Plugin {
 			'btn_font_weight'                 => '400',
 			'single_btn_font_size'            => 15,
 			'single_btn_font_weight'          => '400',
+			'buy_btn_bg'                      => '#4559b3',
+			'buy_btn_text'                    => '#ffffff',
+			'buy_btn_hover_bg'                => '#354694',
+			'buy_btn_hover_text'              => '#ffffff',
+			'buy_btn_font_size'               => 14,
+			'buy_btn_font_weight'             => '400',
+			'single_buy_btn_bg'               => '#4559b3',
+			'single_buy_btn_text'             => '#ffffff',
+			'single_buy_btn_hover_bg'         => '#354694',
+			'single_buy_btn_hover_text'       => '#ffffff',
+			'single_buy_btn_font_size'        => 17,
+			'single_buy_btn_font_weight'      => '400',
 			'share_btn_bg'                    => '#ffffff',
 			'share_btn_text'                  => '#4559b3',
 			'share_btn_hover_bg'              => '#4559b3',
 			'share_btn_hover_text'            => '#ffffff',
 			'show_btn_icons'                  => 1,
 			'btn_icon_size'                   => 16,
+			'single_icon_size'                => 16,
 			'btn_icon_color'                  => '',
 			'icon_download'                   => 'download',
 			'icon_read'                       => 'book-open',
@@ -608,6 +648,7 @@ final class BEP_Plugin {
 			'currency_position'        => 'before',
 			'whatsapp_number'          => '',
 			'whatsapp_message'         => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
+			'show_nonprofit_notice'    => 1,
 			'nonprofit_notice_text'    => 'La venta de nuestras publicaciones tiene como único fin recaudar fondos para sostener nuestras acciones a favor de la niñez y adolescencia. Somos una organización sin fines de lucro; cada ejemplar adquirido impulsa directamente nuestros programas.',
 			'show_payment_methods'     => 0,
 			'payment_methods_title'    => 'Medios de pago disponibles:',

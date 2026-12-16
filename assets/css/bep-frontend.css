@@ -831,27 +831,30 @@
 }
 
 .bep-view-list .bep-card-media {
-	flex: 0 0 210px;
-	max-width: 210px;
+	flex: 0 0 230px;
+	max-width: 230px;
 }
 
 .bep-view-list .bep-card-media .bep-badges-left {
-	top: 10px;
-	left: 10px;
-	z-index: 4;
+	top: 8px !important;
+	left: 8px !important;
+	right: auto !important;
+	bottom: auto !important;
+	z-index: 6 !important;
 }
 
 .bep-view-list .bep-card-media .bep-badges-right {
-	top: auto;
-	bottom: 10px;
-	right: 10px;
-	left: 10px;
-	justify-content: flex-end;
-	z-index: 3;
+	top: auto !important;
+	bottom: 8px !important;
+	right: 8px !important;
+	left: 8px !important;
+	justify-content: flex-end !important;
+	z-index: 4 !important;
 }
 
 .bep-view-list .bep-quickview-trigger:not(.bep-btn) {
-	z-index: 5;
+	bottom: 44px;
+	z-index: 7;
 }
 
 .bep-view-list .bep-card--borderless-cover .bep-cover-link {
@@ -995,6 +998,52 @@
 .bep-single-wrapper button.bep-btn--download-hero:hover {
 	transform: translateY(-2px);
 	box-shadow: 0 16px 32px -8px color-mix(in srgb, var(--bep-single-btn-primary-h-bg, var(--bep-primary)) 68%, transparent);
+}
+
+/* Botón Adquirir / Comprar independiente (Listado y Vista Individual) */
+.bep-catalog a.bep-btn--buy,
+.bep-catalog button.bep-btn--buy,
+.bep-modal a.bep-btn--buy {
+	background-color: var(--bep-buy-btn-bg, var(--bep-btn-primary-bg)) !important;
+	border-color: var(--bep-buy-btn-bg, var(--bep-btn-primary-bg)) !important;
+	color: var(--bep-buy-btn-text, var(--bep-btn-primary-text)) !important;
+	font-size: var(--bep-buy-btn-size, var(--bep-btn-font-size, 14px)) !important;
+	font-weight: var(--bep-buy-btn-weight, var(--bep-btn-font-weight, 400)) !important;
+}
+
+.bep-catalog a.bep-btn--buy:hover,
+.bep-catalog button.bep-btn--buy:hover,
+.bep-modal a.bep-btn--buy:hover {
+	background-color: var(--bep-buy-btn-hover-bg, var(--bep-btn-primary-hover-bg)) !important;
+	border-color: var(--bep-buy-btn-hover-bg, var(--bep-btn-primary-hover-bg)) !important;
+	color: var(--bep-buy-btn-hover-text, var(--bep-btn-primary-hover-text)) !important;
+}
+
+.bep-single-wrapper a.bep-btn--buy,
+.bep-single-wrapper button.bep-btn--buy {
+	background-color: var(--bep-single-buy-btn-bg, var(--bep-single-btn-primary-bg)) !important;
+	border-color: var(--bep-single-buy-btn-bg, var(--bep-single-btn-primary-bg)) !important;
+	color: var(--bep-single-buy-btn-text, var(--bep-single-btn-primary-text)) !important;
+	font-size: var(--bep-single-buy-btn-size, 17px) !important;
+	font-weight: var(--bep-single-buy-btn-weight, 400) !important;
+}
+
+.bep-single-wrapper a.bep-btn--buy:hover,
+.bep-single-wrapper button.bep-btn--buy:hover {
+	background-color: var(--bep-single-buy-btn-hover-bg, var(--bep-single-btn-primary-h-bg)) !important;
+	border-color: var(--bep-single-buy-btn-hover-bg, var(--bep-single-btn-primary-h-bg)) !important;
+	color: var(--bep-single-buy-btn-hover-tx, var(--bep-single-btn-primary-h-tx)) !important;
+}
+
+/* Tamaño personalizable para todos los íconos en Vista Individual */
+.bep-single-wrapper .bep-btn svg,
+.bep-single-wrapper .bep-btn-icon,
+.bep-single-wrapper .bep-biblio-trigger-btn svg,
+.bep-single-wrapper .bep-single-stat-pill svg,
+.bep-single-wrapper .bep-share-icon-btn--lg svg,
+.bep-single-wrapper .bep-nonprofit-notice svg {
+	width: var(--bep-single-icon-size, 16px) !important;
+	height: var(--bep-single-icon-size, 16px) !important;
 }
 
 .bep-btn--sm {
@@ -2084,6 +2133,8 @@
 }
 
 /* Botón y Pop-up de Ficha Bibliográfica */
+.bep-single-wrapper button.bep-biblio-trigger-btn,
+.bep-single-wrapper .bep-biblio-trigger-btn,
 .bep-biblio-trigger-btn {
 	display: inline-flex;
 	align-items: center;
@@ -2094,6 +2145,7 @@
 	border: 1px solid color-mix(in srgb, var(--bep-biblio-btn-text, var(--bep-primary)) 35%, var(--bep-border));
 	background-color: var(--bep-biblio-btn-bg, var(--bep-surface)) !important;
 	color: var(--bep-biblio-btn-text, var(--bep-primary)) !important;
+	font-family: inherit !important;
 	font-size: var(--bep-biblio-btn-size, 14px) !important;
 	font-weight: var(--bep-biblio-btn-weight, 400) !important;
 	line-height: 1.2;

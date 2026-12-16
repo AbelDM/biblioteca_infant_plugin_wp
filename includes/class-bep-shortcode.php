@@ -413,7 +413,7 @@ final class BEP_Shortcode {
 								<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
 									target="_blank"
 									rel="noopener noreferrer"
-									class="bep-btn bep-btn--primary bep-track-buy"
+									class="bep-btn bep-btn--primary bep-btn--buy bep-track-buy"
 									data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 									<?php echo BEP_Plugin::render_icon( (string) $settings['icon_buy'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									<?php echo esc_html( $data['buy_text'] ); ?>
@@ -428,15 +428,16 @@ final class BEP_Shortcode {
 							</a>
 
 							<?php if ( $data['has_file'] ) : ?>
+								<?php $card_dl_text = (string) ( $settings['btn_download_text'] ?: __( 'Descargar', 'biblioteca-infant' ) ); ?>
 								<?php if ( $data['password_protected'] ) : ?>
 									<button type="button" class="bep-btn bep-btn--primary bep-quickview-trigger" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>" data-focus-password="1">
 										<?php echo BEP_Plugin::render_icon( 'lock' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-										<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
+										<?php echo esc_html( $card_dl_text ); ?>
 									</button>
 								<?php else : ?>
 									<a href="<?php echo esc_url( $data['download_url'] ); ?>" class="bep-btn bep-btn--primary">
 										<?php echo BEP_Plugin::render_icon( (string) $settings['icon_download'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-										<?php esc_html_e( 'Descargar', 'biblioteca-infant' ); ?>
+										<?php echo esc_html( $card_dl_text ); ?>
 									</a>
 								<?php endif; ?>
 							<?php endif; ?>
