@@ -251,6 +251,9 @@ final class BEP_Updater {
 				}
 			}
 		}
+		if ( empty( $icons ) ) {
+			$icons['svg'] = BEP_PLUGIN_URL . 'assets/images/plugin-icon.svg';
+		}
 
 		$sanitized = array(
 			'name'         => sanitize_text_field( (string) ( $data['name'] ?? 'Biblioteca INFANT' ) ),

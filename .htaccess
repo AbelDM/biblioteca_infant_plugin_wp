@@ -1,0 +1,12 @@
+# Protección anti-listado y anti-descarga directa de archivos fuente del plugin
+Options -Indexes
+
+<FilesMatch "\.(php|zip|md|json|log|txt|sql|sh|git|gitignore)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

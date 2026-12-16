@@ -15,7 +15,7 @@
 	--bep-card-title-size: 18px;
 	--bep-card-subtitle-size: 14px;
 	--bep-single-title-size: 40px;
-	--bep-title-weight: 600;
+	--bep-title-weight: 400;
 	--bep-title-align: left;
 	--bep-border: #e2e8f0;
 	--bep-surface: #f8fafc;
@@ -618,17 +618,21 @@
 
 .bep-share-icon-btn {
 	margin-left: auto;
-	width: 30px;
+	min-width: 30px;
 	height: 30px;
-	border-radius: 50%;
+	padding: 0 8px;
+	border-radius: 999px;
 	border: 1px solid color-mix(in srgb, var(--bep-share-btn-text, var(--bep-primary)) 35%, var(--bep-border));
 	background-color: var(--bep-share-btn-bg, #ffffff) !important;
 	color: var(--bep-share-btn-text, var(--bep-primary)) !important;
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
+	gap: 4px;
+	font-size: 11.5px;
+	font-weight: 400;
+	line-height: 1;
 	cursor: pointer;
-	padding: 0;
 	transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -641,7 +645,20 @@
 .bep-share-icon-btn--lg {
 	margin-left: 0;
 	width: 44px;
+	min-width: 44px;
 	height: 44px;
+	padding: 0;
+	border-radius: 50%;
+}
+
+.bep-share-count {
+	font-variant-numeric: tabular-nums;
+}
+
+.bep-stat-svg {
+	width: 15px;
+	height: 15px;
+	color: var(--bep-primary);
 }
 
 .bep-share-svg {
@@ -846,7 +863,7 @@
 	padding: 9px 14px;
 	border-radius: var(--bep-radius);
 	font-size: 13.5px;
-	font-weight: 600;
+	font-weight: 400;
 	text-decoration: none !important;
 	cursor: pointer;
 	border: 1px solid transparent;
@@ -936,12 +953,12 @@
 	font-size: 15px;
 }
 
-/* Botón de Descargar destacado en vista individual */
+/* Botón de Descargar / Adquirir destacado en vista individual */
 .bep-single-wrapper a.bep-btn--download-hero,
 .bep-single-wrapper button.bep-btn--download-hero {
-	padding: 16px 30px !important;
+	padding: 16px 32px !important;
 	font-size: 17px !important;
-	font-weight: 700 !important;
+	font-weight: 400 !important;
 	letter-spacing: 0.01em;
 	box-shadow: 0 12px 28px -8px color-mix(in srgb, var(--bep-single-btn-primary-bg, var(--bep-primary)) 62%, transparent);
 }
@@ -1410,19 +1427,40 @@
 .bep-pdfjs-page-info {
 	display: inline-flex;
 	align-items: center;
-	gap: 5px;
+	gap: 6px;
 	font-size: 13px;
+	color: #f8fafc;
+}
+
+.bep-pdfjs-page-label,
+.bep-pdfjs-page-sep {
+	color: #e2e8f0;
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+.bep-pdfjs-page-sep strong {
+	color: #ffffff;
+	font-weight: 700;
 }
 
 .bep-pdfjs-page-input {
-	width: 54px;
-	padding: 4px 6px;
-	border-radius: 6px;
-	border: 1px solid rgba(255, 255, 255, 0.25);
-	background: rgba(15, 23, 42, 0.7);
-	color: #ffffff;
-	text-align: center;
-	font-size: 13px;
+	width: 58px !important;
+	min-width: 56px !important;
+	height: 32px !important;
+	padding: 4px 6px !important;
+	margin: 0 !important;
+	border-radius: 6px !important;
+	border: 1px solid #94a3b8 !important;
+	background: #ffffff !important;
+	color: #0f172a !important;
+	-webkit-text-fill-color: #0f172a !important;
+	text-align: center !important;
+	font-size: 13.5px !important;
+	font-weight: 700 !important;
+	line-height: 1.2 !important;
+	box-sizing: border-box !important;
+	opacity: 1 !important;
 }
 
 .bep-pdfjs-search-input {
@@ -2177,6 +2215,53 @@
 	height: auto;
 	object-fit: contain;
 	filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.55));
+}
+
+/* Medios de pago personalizados debajo del Mensaje Solidario */
+.bep-payment-methods {
+	margin-top: 12px;
+	padding: 12px 16px;
+	background: #ffffff;
+	border: 1px solid var(--bep-border);
+	border-radius: var(--bep-radius);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 14px;
+}
+
+.bep-payment-methods-title {
+	font-size: 12.5px;
+	color: var(--bep-muted);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.bep-payment-methods-list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.bep-payment-method-badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 4px 8px;
+	background: var(--bep-surface);
+	border: 1px solid var(--bep-border);
+	border-radius: 6px;
+	height: 36px;
+}
+
+.bep-payment-method-badge img {
+	max-height: 26px;
+	max-width: 78px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	display: block;
 }
 
 /* Cita APA y Compartir al final, después del lector */

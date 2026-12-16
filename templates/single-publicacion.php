@@ -189,15 +189,15 @@ while ( have_posts() ) :
 						<?php foreach ( $data['tipos'] as $t ) : ?>
 							<span class="bep-pill-type"><?php echo esc_html( $t->name ); ?></span>
 						<?php endforeach; ?>
-						<?php foreach ( $data['lineas_accion'] as $la ) : ?>
-							<span class="bep-pill-linea"><?php echo esc_html( $la->name ); ?></span>
-						<?php endforeach; ?>
 						<?php foreach ( $data['colecciones'] as $c ) : ?>
 							<span class="bep-pill-collection"><?php echo esc_html( $c->name ); ?></span>
 						<?php endforeach; ?>
 						<?php if ( '' !== $data['version'] ) : ?>
 							<span class="bep-pill-version"><?php echo esc_html( $data['version'] ); ?></span>
 						<?php endif; ?>
+						<?php foreach ( $data['lineas_accion'] as $la ) : ?>
+							<span class="bep-pill-linea"><?php echo esc_html( $la->name ); ?></span>
+						<?php endforeach; ?>
 					</div>
 
 					<h1 class="bep-single-title"><?php echo esc_html( $data['title'] ); ?></h1>
@@ -231,17 +231,24 @@ while ( have_posts() ) :
 									<a href="<?php echo esc_url( $data['buy_url'] ); ?>"
 										target="_blank"
 										rel="noopener noreferrer"
-										class="bep-btn bep-btn--primary bep-btn--lg bep-track-buy"
+										class="bep-btn bep-btn--primary bep-btn--download-hero bep-track-buy"
 										data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 										<?php echo BEP_Plugin::render_icon( (string) $settings['icon_buy'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 										<?php echo esc_html( $data['buy_text'] ); ?>
 									</a>
 								<?php endif; ?>
 
-								<?php if ( $data['has_gallery'] || '' !== $data['pdf_view_url'] ) : ?>
+								<?php if ( $data['preview_max_pages'] > 0 && ( $data['has_gallery'] || '' !== $data['pdf_view_url'] ) ) : ?>
 									<a href="#bep-single-reader" class="bep-btn bep-btn--outline bep-btn--lg">
 										<?php echo BEP_Plugin::render_icon( (string) $settings['icon_read'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-										<?php esc_html_e( 'Ver muestra (3 págs.)', 'biblioteca-infant' ); ?>
+										<?php
+										echo esc_html(
+											sprintf(
+												_n( 'Ver muestra (%d pág.)', 'Ver muestra (%d págs.)', (int) $data['preview_max_pages'], 'biblioteca-infant' ),
+												(int) $data['preview_max_pages']
+											)
+										);
+										?>
 									</a>
 								<?php endif; ?>
 
@@ -254,11 +261,16 @@ while ( have_posts() ) :
 										<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" fill="none" stroke="currentColor" stroke-width="2"/></svg>
 										<strong><?php echo esc_html( number_format_i18n( $data['buy_clicks'] ) ); ?></strong>
 									</span>
+									<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Veces compartido', 'biblioteca-infant' ); ?>">
+										<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-stat-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+										<strong data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></strong>
+									</span>
 								</div>
 
 								<button type="button"
 									class="bep-share-icon-btn bep-share-icon-btn--lg"
 									data-bep-share-trigger
+									data-post-id="<?php echo esc_attr( (string) $post_id ); ?>"
 									data-share-title="<?php echo esc_attr( $data['title'] ); ?>"
 									data-share-url="<?php echo esc_url( $data['permalink'] ); ?>"
 									title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
@@ -273,6 +285,41 @@ while ( have_posts() ) :
 									<p><?php echo esc_html( (string) $settings['nonprofit_notice_text'] ); ?></p>
 								</div>
 							<?php endif; ?>
+
+							<?php
+							if ( ! empty( $settings['show_payment_methods'] ) && '' !== trim( (string) ( $settings['payment_methods_icons'] ?? '' ) ) ) :
+								$pm_ids = array_values(
+									array_filter(
+										array_map( 'absint', explode( ',', (string) $settings['payment_methods_icons'] ) )
+									)
+								);
+								if ( ! empty( $pm_ids ) ) :
+									?>
+									<div class="bep-payment-methods">
+										<?php if ( '' !== trim( (string) ( $settings['payment_methods_title'] ?? '' ) ) ) : ?>
+											<span class="bep-payment-methods-title"><?php echo esc_html( (string) $settings['payment_methods_title'] ); ?></span>
+										<?php endif; ?>
+										<div class="bep-payment-methods-list">
+											<?php foreach ( $pm_ids as $pm_id ) : ?>
+												<?php
+												$pm_url = wp_get_attachment_image_url( $pm_id, 'medium' );
+												$pm_alt = (string) get_post_meta( $pm_id, '_wp_attachment_image_alt', true );
+												if ( '' === $pm_alt ) {
+													$pm_alt = (string) get_the_title( $pm_id );
+												}
+												?>
+												<?php if ( $pm_url ) : ?>
+													<span class="bep-payment-method-badge" title="<?php echo esc_attr( $pm_alt ); ?>">
+														<img src="<?php echo esc_url( $pm_url ); ?>" alt="<?php echo esc_attr( $pm_alt ); ?>" loading="lazy">
+													</span>
+												<?php endif; ?>
+											<?php endforeach; ?>
+										</div>
+									</div>
+									<?php
+								endif;
+							endif;
+							?>
 						<?php else : ?>
 							<?php if ( $data['password_protected'] ) : ?>
 								<div class="bep-password-box" data-bep-password-box data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
@@ -322,11 +369,16 @@ while ( have_posts() ) :
 												<strong><?php echo esc_html( number_format_i18n( $data['downloads'] ) ); ?></strong>
 											</span>
 										<?php endif; ?>
+										<span class="bep-single-stat-pill" title="<?php esc_attr_e( 'Veces compartido', 'biblioteca-infant' ); ?>">
+											<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-stat-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+											<strong data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></strong>
+										</span>
 									</div>
 
 									<button type="button"
 										class="bep-share-icon-btn bep-share-icon-btn--lg"
 										data-bep-share-trigger
+										data-post-id="<?php echo esc_attr( (string) $post_id ); ?>"
 										data-share-title="<?php echo esc_attr( $data['title'] ); ?>"
 										data-share-url="<?php echo esc_url( $data['permalink'] ); ?>"
 										title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
@@ -404,7 +456,16 @@ while ( have_posts() ) :
 			<?php if ( $data['has_gallery'] ) : ?>
 				<section id="bep-single-reader" class="bep-reader-section">
 					<h2>
-						<?php echo $data['is_preview_only'] ? esc_html__( 'Muestra gratuita (primeras 3 páginas)', 'biblioteca-infant' ) : esc_html__( 'Visualización de la publicación', 'biblioteca-infant' ); ?>
+						<?php
+						echo $data['is_preview_only']
+							? esc_html(
+								sprintf(
+									_n( 'Muestra gratuita (primera %d página)', 'Muestra gratuita (primeras %d páginas)', (int) $data['preview_max_pages'], 'biblioteca-infant' ),
+									(int) $data['preview_max_pages']
+								)
+							)
+							: esc_html__( 'Visualización de la publicación', 'biblioteca-infant' );
+						?>
 					</h2>
 					<div class="bep-gallery-reader" data-bep-gallery-reader data-images="<?php echo esc_attr( wp_json_encode( $data['gallery'] ) ); ?>">
 						<div class="bep-reader-toolbar">
@@ -427,7 +488,16 @@ while ( have_posts() ) :
 			<?php elseif ( '' !== $data['pdf_view_url'] ) : ?>
 				<section id="bep-single-reader" class="bep-reader-section">
 					<h2>
-						<?php echo $data['is_preview_only'] ? esc_html__( 'Muestra gratuita (primeras 3 páginas)', 'biblioteca-infant' ) : esc_html__( 'Visualización de la publicación', 'biblioteca-infant' ); ?>
+						<?php
+						echo $data['is_preview_only']
+							? esc_html(
+								sprintf(
+									_n( 'Muestra gratuita (primera %d página)', 'Muestra gratuita (primeras %d páginas)', (int) $data['preview_max_pages'], 'biblioteca-infant' ),
+									(int) $data['preview_max_pages']
+								)
+							)
+							: esc_html__( 'Visualización de la publicación', 'biblioteca-infant' );
+						?>
 					</h2>
 					<?php if ( 'iframe' === (string) $settings['pdf_reader_mode'] && ! $data['is_preview_only'] ) : ?>
 						<div class="bep-pdf-frame-wrap">
@@ -443,7 +513,16 @@ while ( have_posts() ) :
 							data-buy-text="<?php echo esc_attr( $data['buy_text'] ); ?>">
 							<?php if ( $data['is_preview_only'] ) : ?>
 								<div class="bep-preview-banner">
-									<span><?php esc_html_e( 'Vista previa gratuita limitada a las primeras 3 páginas.', 'biblioteca-infant' ); ?></span>
+									<span>
+										<?php
+										echo esc_html(
+											sprintf(
+												_n( 'Vista previa gratuita limitada a la primera %d página.', 'Vista previa gratuita limitada a las primeras %d páginas.', (int) $data['preview_max_pages'], 'biblioteca-infant' ),
+												(int) $data['preview_max_pages']
+											)
+										);
+										?>
+									</span>
 									<?php if ( '' !== $data['buy_url'] ) : ?>
 										<a href="<?php echo esc_url( $data['buy_url'] ); ?>" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--sm bep-btn--primary bep-track-buy" data-post-id="<?php echo esc_attr( (string) $post_id ); ?>">
 											<?php echo esc_html( $data['buy_text'] ); ?>
@@ -455,8 +534,9 @@ while ( have_posts() ) :
 								<div class="bep-pdfjs-group">
 									<button type="button" class="bep-pdfjs-btn" data-pdf-prev title="<?php esc_attr_e( 'Página anterior', 'biblioteca-infant' ); ?>">&laquo;</button>
 									<span class="bep-pdfjs-page-info">
+										<span class="bep-pdfjs-page-label"><?php esc_html_e( 'Pág.', 'biblioteca-infant' ); ?></span>
 										<input type="number" class="bep-pdfjs-page-input" data-pdf-page-input min="1" value="1" aria-label="<?php esc_attr_e( 'Ir a página', 'biblioteca-infant' ); ?>">
-										<span>/ <strong data-pdf-total>1</strong></span>
+										<span class="bep-pdfjs-page-sep">/ <strong data-pdf-total>1</strong></span>
 									</span>
 									<button type="button" class="bep-pdfjs-btn" data-pdf-next title="<?php esc_attr_e( 'Página siguiente', 'biblioteca-infant' ); ?>">&raquo;</button>
 								</div>
@@ -522,11 +602,11 @@ while ( have_posts() ) :
 
 				<div class="bep-share-row">
 					<span><?php esc_html_e( 'Compartir:', 'biblioteca-infant' ); ?></span>
-					<a class="bep-share-btn" href="<?php echo esc_url( 'https://wa.me/?text=' . $share_title . '%20' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-					<a class="bep-share-btn" href="<?php echo esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">Facebook</a>
-					<a class="bep-share-btn" href="<?php echo esc_url( 'https://twitter.com/intent/tweet?text=' . $share_title . '&url=' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">X</a>
-					<a class="bep-share-btn" href="<?php echo esc_url( 'https://www.linkedin.com/sharing/share-offsite/?url=' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-					<button type="button" class="bep-share-btn bep-copy-link" data-url="<?php echo esc_url( $data['permalink'] ); ?>"><?php esc_html_e( 'Copiar enlace', 'biblioteca-infant' ); ?></button>
+					<a class="bep-share-btn" data-bep-share-track="<?php echo esc_attr( (string) $post_id ); ?>" href="<?php echo esc_url( 'https://wa.me/?text=' . $share_title . '%20' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+					<a class="bep-share-btn" data-bep-share-track="<?php echo esc_attr( (string) $post_id ); ?>" href="<?php echo esc_url( 'https://www.facebook.com/sharer/sharer.php?u=' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">Facebook</a>
+					<a class="bep-share-btn" data-bep-share-track="<?php echo esc_attr( (string) $post_id ); ?>" href="<?php echo esc_url( 'https://twitter.com/intent/tweet?text=' . $share_title . '&url=' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">X</a>
+					<a class="bep-share-btn" data-bep-share-track="<?php echo esc_attr( (string) $post_id ); ?>" href="<?php echo esc_url( 'https://www.linkedin.com/sharing/share-offsite/?url=' . $share_url ); ?>" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+					<button type="button" class="bep-share-btn bep-copy-link" data-bep-share-track="<?php echo esc_attr( (string) $post_id ); ?>" data-url="<?php echo esc_url( $data['permalink'] ); ?>"><?php esc_html_e( 'Copiar enlace', 'biblioteca-infant' ); ?></button>
 				</div>
 			</section>
 

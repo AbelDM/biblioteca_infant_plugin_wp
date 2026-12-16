@@ -77,6 +77,7 @@ final class BEP_Shortcode {
 			)
 		);
 		$years       = $this->get_available_years();
+		$authors     = $this->get_available_authors();
 
 		$query_args = array(
 			'post_type'      => 'bep_publicacion',
@@ -153,7 +154,8 @@ final class BEP_Shortcode {
 					<?php if ( ! empty( $settings['show_filters'] ) ) : ?>
 					<div class="bep-filters-inline">
 						<select class="bep-filter-select" data-filter="tipo" aria-label="<?php esc_attr_e( 'Filtrar por tipo de material', 'biblioteca-infant' ); ?>">
-							<option value=""><?php esc_html_e( 'Tipo', 'biblioteca-infant' ); ?></option>
+							<option value="" hidden <?php selected( $tipo, '' ); ?>><?php esc_html_e( 'Tipo', 'biblioteca-infant' ); ?></option>
+							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
 							<?php if ( ! is_wp_error( $tipos ) ) : ?>
 								<?php foreach ( $tipos as $term ) : ?>
 									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $tipo, $term->slug ); ?>>
@@ -164,7 +166,8 @@ final class BEP_Shortcode {
 						</select>
 
 						<select class="bep-filter-select" data-filter="linea" aria-label="<?php esc_attr_e( 'Filtrar por línea de acción', 'biblioteca-infant' ); ?>">
-							<option value=""><?php esc_html_e( 'Línea de acción', 'biblioteca-infant' ); ?></option>
+							<option value="" hidden <?php selected( $linea, '' ); ?>><?php esc_html_e( 'Línea de acción', 'biblioteca-infant' ); ?></option>
+							<option value=""><?php esc_html_e( 'Todas', 'biblioteca-infant' ); ?></option>
 							<?php if ( ! is_wp_error( $lineas ) ) : ?>
 								<?php foreach ( $lineas as $term ) : ?>
 									<option value="<?php echo esc_attr( $term->slug ); ?>" <?php selected( $linea, $term->slug ); ?>>
@@ -174,15 +177,25 @@ final class BEP_Shortcode {
 							<?php endif; ?>
 						</select>
 
+						<select class="bep-filter-select" data-filter="autor" aria-label="<?php esc_attr_e( 'Filtrar por autor', 'biblioteca-infant' ); ?>">
+							<option value="" hidden selected><?php esc_html_e( 'Autor', 'biblioteca-infant' ); ?></option>
+							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
+							<?php foreach ( $authors as $a ) : ?>
+								<option value="<?php echo esc_attr( $a ); ?>"><?php echo esc_html( $a ); ?></option>
+							<?php endforeach; ?>
+						</select>
+
 						<select class="bep-filter-select" data-filter="year" aria-label="<?php esc_attr_e( 'Filtrar por año', 'biblioteca-infant' ); ?>">
-							<option value=""><?php esc_html_e( 'Año', 'biblioteca-infant' ); ?></option>
+							<option value="" hidden selected><?php esc_html_e( 'Año', 'biblioteca-infant' ); ?></option>
+							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
 							<?php foreach ( $years as $y ) : ?>
 								<option value="<?php echo esc_attr( $y ); ?>"><?php echo esc_html( $y ); ?></option>
 							<?php endforeach; ?>
 						</select>
 
 						<select class="bep-filter-select" data-filter="modalidad" aria-label="<?php esc_attr_e( 'Filtrar por modalidad', 'biblioteca-infant' ); ?>">
-							<option value=""><?php esc_html_e( 'Acceso', 'biblioteca-infant' ); ?></option>
+							<option value="" hidden <?php selected( $modalidad, '' ); ?>><?php esc_html_e( 'Acceso', 'biblioteca-infant' ); ?></option>
+							<option value=""><?php esc_html_e( 'Todos', 'biblioteca-infant' ); ?></option>
 							<option value="free" <?php selected( $modalidad, 'free' ); ?>><?php esc_html_e( 'Gratuitos', 'biblioteca-infant' ); ?></option>
 							<option value="paid" <?php selected( $modalidad, 'paid' ); ?>><?php esc_html_e( 'De pago', 'biblioteca-infant' ); ?></option>
 						</select>
@@ -370,11 +383,13 @@ final class BEP_Shortcode {
 					<button type="button"
 						class="bep-share-icon-btn"
 						data-bep-share-trigger
+						data-post-id="<?php echo esc_attr( (string) $post_id ); ?>"
 						data-share-title="<?php echo esc_attr( $data['title'] ); ?>"
 						data-share-url="<?php echo esc_url( $data['permalink'] ); ?>"
 						title="<?php esc_attr_e( 'Compartir en redes sociales', 'biblioteca-infant' ); ?>"
 						aria-label="<?php esc_attr_e( 'Compartir en redes sociales', 'biblioteca-infant' ); ?>">
 						<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+						<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
 					</button>
 				</div>
 
@@ -538,5 +553,32 @@ final class BEP_Shortcode {
 		);
 
 		return is_array( $results ) ? array_values( array_filter( array_map( 'strval', $results ) ) ) : array();
+	}
+
+	/**
+	 * Obtiene los autores distintos existentes en publicaciones activas.
+	 *
+	 * @return array<int, string>
+	 */
+	private function get_available_authors(): array {
+		global $wpdb;
+
+		$results = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT DISTINCT pm.meta_value
+				FROM {$wpdb->postmeta} pm
+				INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id
+				WHERE pm.meta_key = %s
+				AND pm.meta_value != ''
+				AND p.post_type = %s
+				AND p.post_status = %s
+				ORDER BY pm.meta_value ASC",
+				'_bep_author',
+				'bep_publicacion',
+				'publish'
+			)
+		);
+
+		return is_array( $results ) ? array_values( array_filter( array_map( 'trim', array_map( 'strval', $results ) ) ) ) : array();
 	}
 }

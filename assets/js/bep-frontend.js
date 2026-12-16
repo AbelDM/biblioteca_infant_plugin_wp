@@ -63,6 +63,7 @@
 					tipo: '',
 					coleccion: '',
 					linea: '',
+					autor: '',
 					year: '',
 					modalidad: '',
 					orderby: 'recent',
@@ -80,7 +81,7 @@
 			const toggleResetButton = (state) => {
 				if (!resetBtn) return;
 				const hasFilters = Boolean(
-					state.search || state.tipo || state.coleccion || state.linea || state.year || state.modalidad || state.orderby !== 'recent'
+					state.search || state.tipo || state.coleccion || state.linea || state.autor || state.year || state.modalidad || state.orderby !== 'recent'
 				);
 				resetBtn.style.display = hasFilters ? 'inline-block' : 'none';
 			};
@@ -133,7 +134,11 @@
 				resetBtn.addEventListener('click', () => {
 					if (searchInput) searchInput.value = '';
 					filterSelects.forEach((sel) => {
-						sel.value = sel.dataset.filter === 'orderby' ? 'recent' : '';
+						if (sel.dataset.filter === 'orderby') {
+							sel.value = 'recent';
+						} else {
+							sel.selectedIndex = 0;
+						}
 					});
 					fetchCatalog(1);
 				});
@@ -816,6 +821,20 @@
 	const biblioModal = document.getElementById('bep-biblio-modal');
 	const sharePopover = document.getElementById('bep-share-popover');
 	let currentShareUrl = '';
+	let currentSharePostId = '';
+
+	const trackShare = (postId) => {
+		if (!postId) return;
+		postAjax('bep_track_event', { post_id: postId, event: 'share' })
+			.then((res) => {
+				if (res && res.success && res.data && typeof res.data.count !== 'undefined') {
+					document.querySelectorAll(`[data-bep-share-count="${postId}"]`).forEach((el) => {
+						el.textContent = String(res.data.count);
+					});
+				}
+			})
+			.catch(() => {});
+	};
 
 	const closeSharePopover = () => {
 		if (!sharePopover) return;
@@ -846,6 +865,7 @@
 			const url = shareBtn.dataset.shareUrl || window.location.href;
 			const title = shareBtn.dataset.shareTitle || document.title;
 			currentShareUrl = url;
+			currentSharePostId = shareBtn.dataset.postId || '';
 
 			const encUrl = encodeURIComponent(url);
 			const encTitle = encodeURIComponent(title);
@@ -873,8 +893,16 @@
 			return;
 		}
 
+		const popNetLink = event.target.closest('#bep-share-popover a[data-share-net]');
+		if (popNetLink) {
+			trackShare(currentSharePostId);
+			closeSharePopover();
+			return;
+		}
+
 		const copyPop = event.target.closest('[data-share-net="copy"]');
 		if (copyPop) {
+			trackShare(currentSharePostId);
 			navigator.clipboard?.writeText(currentShareUrl || window.location.href).then(() => {
 				const labelEl = copyPop.querySelector('span') || copyPop;
 				const prev = labelEl.textContent;
@@ -958,6 +986,11 @@
 				}, 2000);
 			});
 			return;
+		}
+
+		const shareTrackEl = event.target.closest('[data-bep-share-track]');
+		if (shareTrackEl && shareTrackEl.dataset.bepShareTrack) {
+			trackShare(shareTrackEl.dataset.bepShareTrack);
 		}
 
 		const copyLink = event.target.closest('.bep-copy-link');

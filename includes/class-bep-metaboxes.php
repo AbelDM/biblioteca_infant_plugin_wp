@@ -102,6 +102,7 @@ final class BEP_Metaboxes {
 		$downloads  = absint( get_post_meta( $post->ID, '_bep_downloads', true ) );
 		$views      = absint( get_post_meta( $post->ID, '_bep_views', true ) );
 		$buy_clicks = absint( get_post_meta( $post->ID, '_bep_buy_clicks', true ) );
+		$shares     = absint( get_post_meta( $post->ID, '_bep_shares', true ) );
 
 		$settings       = BEP_Plugin::get_settings();
 		$has_wc         = class_exists( 'WooCommerce' );
@@ -541,6 +542,13 @@ final class BEP_Metaboxes {
 								<span><?php esc_html_e( 'Clics en compra', 'biblioteca-infant' ); ?></span>
 							</div>
 						</div>
+						<div class="bep-stat-card">
+							<span class="dashicons dashicons-share"></span>
+							<div>
+								<strong><?php echo esc_html( number_format_i18n( $shares ) ); ?></strong>
+								<span><?php esc_html_e( 'Veces compartido', 'biblioteca-infant' ); ?></span>
+							</div>
+						</div>
 					</div>
 					<p class="description" style="margin-top:12px;">
 						<?php esc_html_e( 'Estos contadores son de solo lectura y se actualizan automáticamente por AJAX desde el catálogo y la ficha individual.', 'biblioteca-infant' ); ?>
@@ -748,6 +756,9 @@ final class BEP_Metaboxes {
 		}
 		if ( '' === get_post_meta( $post_id, '_bep_buy_clicks', true ) ) {
 			update_post_meta( $post_id, '_bep_buy_clicks', 0 );
+		}
+		if ( '' === get_post_meta( $post_id, '_bep_shares', true ) ) {
+			update_post_meta( $post_id, '_bep_shares', 0 );
 		}
 	}
 }

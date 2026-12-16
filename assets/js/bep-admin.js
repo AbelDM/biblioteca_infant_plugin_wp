@@ -235,5 +235,54 @@
 				},
 			});
 		}
+
+		// 10. Selector múltiple de íconos de medios de pago (Yape, Plin, bancos, etc.) en Personalización.
+		const syncPaymentIconsInput = () => {
+			const ids = [];
+			$('#bep_payment_icons_list .bep-payment-icon-item').each(function () {
+				const id = $(this).data('id');
+				if (id) ids.push(id);
+			});
+			$('#bep_payment_methods_icons').val(ids.join(','));
+		};
+
+		if ($.fn.sortable && $('#bep_payment_icons_list').length) {
+			$('#bep_payment_icons_list').sortable({
+				update: syncPaymentIconsInput,
+			});
+		}
+
+		$('#bep_add_payment_icons_btn').on('click', function (e) {
+			e.preventDefault();
+			if (typeof wp === 'undefined' || !wp.media) return;
+			const frame = wp.media({
+				title: 'Seleccionar íconos / logos de medios de pago',
+				button: { text: 'Usar íconos seleccionados' },
+				library: { type: 'image' },
+				multiple: true,
+			});
+			frame.on('select', function () {
+				const selection = frame.state().get('selection').toJSON();
+				const $list = $('#bep_payment_icons_list');
+				selection.forEach(function (att) {
+					if (!att || !att.id) return;
+					if ($list.find(`.bep-payment-icon-item[data-id="${att.id}"]`).length) return;
+					const thumb = (att.sizes && att.sizes.thumbnail && att.sizes.thumbnail.url) || att.url || '';
+					$list.append(
+						`<div class="bep-payment-icon-item" data-id="${att.id}">` +
+							`<img src="${thumb}" alt="">` +
+							`<button type="button" class="bep-payment-icon-remove" title="Quitar">&times;</button>` +
+						`</div>`
+					);
+				});
+				syncPaymentIconsInput();
+			});
+			frame.open();
+		});
+
+		$('#bep_payment_icons_list').on('click', '.bep-payment-icon-remove', function () {
+			$(this).closest('.bep-payment-icon-item').remove();
+			syncPaymentIconsInput();
+		});
 	});
 })(jQuery);

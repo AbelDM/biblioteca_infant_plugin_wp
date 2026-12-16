@@ -54,6 +54,7 @@ final class BEP_Ajax {
 		$tipo      = isset( $_POST['tipo'] ) ? sanitize_title( wp_unslash( $_POST['tipo'] ) ) : '';
 		$coleccion = isset( $_POST['coleccion'] ) ? sanitize_title( wp_unslash( $_POST['coleccion'] ) ) : '';
 		$linea     = isset( $_POST['linea'] ) ? sanitize_title( wp_unslash( $_POST['linea'] ) ) : '';
+		$autor     = isset( $_POST['autor'] ) ? sanitize_text_field( wp_unslash( $_POST['autor'] ) ) : '';
 		$year      = isset( $_POST['year'] ) ? substr( preg_replace( '/[^0-9]/', '', sanitize_text_field( wp_unslash( $_POST['year'] ) ) ), 0, 4 ) : '';
 		$modalidad = isset( $_POST['modalidad'] ) ? sanitize_key( wp_unslash( $_POST['modalidad'] ) ) : '';
 		$orderby   = isset( $_POST['orderby'] ) ? sanitize_key( wp_unslash( $_POST['orderby'] ) ) : 'recent';
@@ -98,6 +99,13 @@ final class BEP_Ajax {
 		}
 
 		$meta_query = array();
+		if ( '' !== $autor ) {
+			$meta_query[] = array(
+				'key'     => '_bep_author',
+				'value'   => $autor,
+				'compare' => '=',
+			);
+		}
 		if ( '' !== $year ) {
 			$meta_query[] = array(
 				'key'     => '_bep_year',
@@ -518,6 +526,7 @@ final class BEP_Ajax {
 			'view'      => '_bep_views',
 			'download'  => '_bep_downloads',
 			'buy_click' => '_bep_buy_clicks',
+			'share'     => '_bep_shares',
 		);
 
 		if ( $post_id <= 0 || ! isset( $map[ $event ] ) ) {

@@ -73,6 +73,15 @@ final class BEP_Settings {
 			'bep-estadisticas',
 			array( $this, 'render_statistics_page' )
 		);
+
+		add_submenu_page(
+			'edit.php?post_type=bep_publicacion',
+			__( 'Acerca del Plugin — Biblioteca INFANT', 'biblioteca-infant' ),
+			__( 'Acerca del Plugin', 'biblioteca-infant' ),
+			'manage_options',
+			'bep-acerca',
+			array( $this, 'render_about_page' )
+		);
 	}
 
 	/**
@@ -251,12 +260,23 @@ final class BEP_Settings {
 			'pdf_enable_search'         => $bool( 'pdf_enable_search' ),
 			'pdf_enable_zoom'           => $bool( 'pdf_enable_zoom' ),
 			'pdf_enable_fullscreen'     => $bool( 'pdf_enable_fullscreen' ),
-			// Moneda, WhatsApp y aviso solidario.
+			'paid_preview_pages'        => $int_range( 'paid_preview_pages', 0, 20 ),
+			// Moneda, WhatsApp, aviso solidario y medios de pago.
 			'currency_symbol'           => sanitize_text_field( (string) ( $input['currency_symbol'] ?? $d['currency_symbol'] ) ),
 			'currency_position'         => $pick( 'currency_position', $allowed_pos ),
 			'whatsapp_number'           => preg_replace( '/[^0-9]/', '', (string) ( $input['whatsapp_number'] ?? '' ) ),
 			'whatsapp_message'          => sanitize_text_field( (string) ( $input['whatsapp_message'] ?? $d['whatsapp_message'] ) ),
 			'nonprofit_notice_text'     => sanitize_textarea_field( (string) ( $input['nonprofit_notice_text'] ?? $d['nonprofit_notice_text'] ) ),
+			'show_payment_methods'      => $bool( 'show_payment_methods' ),
+			'payment_methods_title'     => sanitize_text_field( (string) ( $input['payment_methods_title'] ?? $d['payment_methods_title'] ) ) ?: $d['payment_methods_title'],
+			'payment_methods_icons'     => implode(
+				',',
+				array_values(
+					array_filter(
+						array_map( 'absint', explode( ',', (string) ( $input['payment_methods_icons'] ?? '' ) ) )
+					)
+				)
+			),
 		);
 	}
 
@@ -687,6 +707,14 @@ final class BEP_Settings {
 												</fieldset>
 											</td>
 										</tr>
+										<tr>
+											<th><label for="bep_paid_preview_pages"><?php esc_html_e( 'Hojas de muestra (publicaciones de pago)', 'biblioteca-infant' ); ?></label></th>
+											<td>
+												<input type="number" id="bep_paid_preview_pages" name="bep_settings[paid_preview_pages]" min="0" max="20" value="<?php echo esc_attr( (string) $s['paid_preview_pages'] ); ?>" class="small-text">
+												<span><?php esc_html_e( 'páginas', 'biblioteca-infant' ); ?></span>
+												<p class="description"><?php esc_html_e( 'Cantidad de páginas que se muestran como vista previa gratuita cuando una publicación está a la venta (ej. 2 o 3). Usa 0 para desactivar la muestra.', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
 									</table>
 								</div>
 							</div>
@@ -822,6 +850,42 @@ final class BEP_Settings {
 											<th><label for="bep_nonprofit_notice_text"><?php esc_html_e( 'Mensaje solidario (publicaciones de pago)', 'biblioteca-infant' ); ?></label></th>
 											<td><textarea id="bep_nonprofit_notice_text" name="bep_settings[nonprofit_notice_text]" rows="4" class="large-text"><?php echo esc_textarea( $s['nonprofit_notice_text'] ); ?></textarea></td>
 										</tr>
+										<tr>
+											<th><?php esc_html_e( 'Opciones de pago (debajo del mensaje solidario)', 'biblioteca-infant' ); ?></th>
+											<td>
+												<label style="display:block;margin-bottom:10px;">
+													<input type="checkbox" id="bep_show_payment_methods" name="bep_settings[show_payment_methods]" value="1" <?php checked( $s['show_payment_methods'], 1 ); ?>>
+													<strong><?php esc_html_e( 'Mostrar íconos de carteras / apps de pago en publicaciones a la venta', 'biblioteca-infant' ); ?></strong>
+												</label>
+												<div style="margin-bottom:10px;">
+													<label for="bep_payment_methods_title" style="display:block;font-weight:600;margin-bottom:4px;"><?php esc_html_e( 'Etiqueta / título opcional', 'biblioteca-infant' ); ?></label>
+													<input type="text" id="bep_payment_methods_title" name="bep_settings[payment_methods_title]" value="<?php echo esc_attr( $s['payment_methods_title'] ); ?>" class="regular-text" placeholder="Medios de pago disponibles:">
+												</div>
+												<?php
+												$pm_ids = array_values(
+													array_filter(
+														array_map( 'absint', explode( ',', (string) $s['payment_methods_icons'] ) )
+													)
+												);
+												?>
+												<input type="hidden" id="bep_payment_methods_icons" name="bep_settings[payment_methods_icons]" value="<?php echo esc_attr( implode( ',', $pm_ids ) ); ?>">
+												<div id="bep_payment_icons_list" class="bep-payment-icons-admin-list">
+													<?php foreach ( $pm_ids as $pm_id ) : ?>
+														<?php $pm_url = wp_get_attachment_image_url( $pm_id, 'thumbnail' ); ?>
+														<?php if ( $pm_url ) : ?>
+															<div class="bep-payment-icon-item" data-id="<?php echo esc_attr( (string) $pm_id ); ?>">
+																<img src="<?php echo esc_url( $pm_url ); ?>" alt="">
+																<button type="button" class="bep-payment-icon-remove" title="<?php esc_attr_e( 'Quitar', 'biblioteca-infant' ); ?>">&times;</button>
+															</div>
+														<?php endif; ?>
+													<?php endforeach; ?>
+												</div>
+												<button type="button" class="button button-secondary" id="bep_add_payment_icons_btn" style="margin-top:8px;">
+													+ <?php esc_html_e( 'Subir / seleccionar íconos de pago', 'biblioteca-infant' ); ?>
+												</button>
+												<p class="description"><?php esc_html_e( 'Sube logos de Yape, Plin, BCP, Visa, PayPal, etc. (PNG/SVG recomendados). Desactivado por defecto.', 'biblioteca-infant' ); ?></p>
+											</td>
+										</tr>
 									</table>
 								</div>
 							</div>
@@ -857,6 +921,7 @@ final class BEP_Settings {
 		$total_downloads    = 0;
 		$total_views        = 0;
 		$total_buy_clicks   = 0;
+		$total_shares       = 0;
 		$rows               = array();
 
 		foreach ( $posts as $p ) {
@@ -864,6 +929,7 @@ final class BEP_Settings {
 			$total_downloads  += (int) $data['downloads'];
 			$total_views      += (int) $data['views'];
 			$total_buy_clicks += (int) $data['buy_clicks'];
+			$total_shares     += (int) $data['shares'];
 			$rows[]            = $data;
 		}
 
@@ -916,6 +982,10 @@ final class BEP_Settings {
 					<span class="bep-kpi-label"><?php esc_html_e( 'Vistas / Lecturas totales', 'biblioteca-infant' ); ?></span>
 					<strong class="bep-kpi-value"><?php echo esc_html( number_format_i18n( $total_views ) ); ?></strong>
 				</div>
+				<div class="bep-kpi-card">
+					<span class="bep-kpi-label"><?php esc_html_e( 'Veces compartido', 'biblioteca-infant' ); ?></span>
+					<strong class="bep-kpi-value"><?php echo esc_html( number_format_i18n( $total_shares ) ); ?></strong>
+				</div>
 			</div>
 
 			<div class="bep-settings-card" style="margin-top:20px;">
@@ -934,6 +1004,7 @@ final class BEP_Settings {
 								<th><?php esc_html_e( 'Descargas', 'biblioteca-infant' ); ?></th>
 								<th><?php esc_html_e( 'Clics compra', 'biblioteca-infant' ); ?></th>
 								<th><?php esc_html_e( 'Vistas', 'biblioteca-infant' ); ?></th>
+								<th><?php esc_html_e( 'Compartidos', 'biblioteca-infant' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -959,6 +1030,7 @@ final class BEP_Settings {
 									<td><strong><?php echo esc_html( number_format_i18n( $row['downloads'] ) ); ?></strong></td>
 									<td><strong><?php echo esc_html( number_format_i18n( $row['buy_clicks'] ) ); ?></strong></td>
 									<td><?php echo esc_html( number_format_i18n( $row['views'] ) ); ?></td>
+									<td><?php echo esc_html( number_format_i18n( $row['shares'] ) ); ?></td>
 								</tr>
 							<?php endforeach; ?>
 						</tbody>
@@ -1027,6 +1099,7 @@ final class BEP_Settings {
 				'Descargas',
 				'Clics en Compra',
 				'Vistas',
+				'Compartidos',
 			)
 		);
 
@@ -1057,12 +1130,80 @@ final class BEP_Settings {
 					(int) $data['downloads'],
 					(int) $data['buy_clicks'],
 					(int) $data['views'],
+					(int) $data['shares'],
 				)
 			);
 		}
 
 		fclose( $output );
 		exit;
+	}
+
+	/**
+	 * Renderiza la página interna de Autoría e Información del Plugin (solo administradores).
+	 */
+	public function render_about_page(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$icon_url = BEP_PLUGIN_URL . 'assets/images/plugin-icon.svg';
+		?>
+		<div class="wrap bep-admin-page">
+			<div class="bep-about-hero">
+				<img src="<?php echo esc_url( $icon_url ); ?>" alt="Biblioteca INFANT" class="bep-about-logo">
+				<div>
+					<h1><?php esc_html_e( 'Biblioteca INFANT', 'biblioteca-infant' ); ?> <span class="bep-about-version">v<?php echo esc_html( BEP_VERSION ); ?></span></h1>
+					<p class="bep-about-tagline"><?php esc_html_e( 'Catálogo editorial digital y repositorio institucional autónomo para WordPress.', 'biblioteca-infant' ); ?></p>
+				</div>
+			</div>
+
+			<div class="bep-about-grid">
+				<div class="bep-settings-card bep-about-card">
+					<h2><span class="dashicons dashicons-admin-users"></span> <?php esc_html_e( 'Autoría y Soporte Técnico', 'biblioteca-infant' ); ?></h2>
+					<table class="form-table bep-about-table">
+						<tr>
+							<th><?php esc_html_e( 'Autor / Desarrollador', 'biblioteca-infant' ); ?></th>
+							<td><strong>Abel Daza</strong></td>
+						</tr>
+						<tr>
+							<th><?php esc_html_e( 'Contacto directo (WhatsApp)', 'biblioteca-infant' ); ?></th>
+							<td>
+								<a href="https://wa.me/51994447715" target="_blank" rel="noopener noreferrer" class="button button-primary">
+									+51 994 447 715 — <?php esc_html_e( 'Contactar por WhatsApp', 'biblioteca-infant' ); ?>
+								</a>
+							</td>
+						</tr>
+						<tr>
+							<th><?php esc_html_e( 'Licencia', 'biblioteca-infant' ); ?></th>
+							<td>GPL v2 or later — <?php esc_html_e( 'Desarrollado a medida para INFANT', 'biblioteca-infant' ); ?></td>
+						</tr>
+						<tr>
+							<th><?php esc_html_e( 'Versión instalada', 'biblioteca-infant' ); ?></th>
+							<td><code><?php echo esc_html( BEP_VERSION ); ?></code> (PHP <?php echo esc_html( PHP_VERSION ); ?> / WP <?php echo esc_html( get_bloginfo( 'version' ) ); ?>)</td>
+						</tr>
+						<tr>
+							<th><?php esc_html_e( 'Actualizaciones automáticas', 'biblioteca-infant' ); ?></th>
+							<td><?php esc_html_e( 'Conectado al servidor de actualizaciones privadas de Abel Daza (comprobación cada 6 horas).', 'biblioteca-infant' ); ?></td>
+						</tr>
+					</table>
+				</div>
+
+				<div class="bep-settings-card bep-about-card">
+					<h2><span class="dashicons dashicons-shield-alt"></span> <?php esc_html_e( 'Seguridad y Arquitectura', 'biblioteca-infant' ); ?></h2>
+					<ul class="bep-about-list">
+						<li><strong><?php esc_html_e( '100% Autónomo:', 'biblioteca-infant' ); ?></strong> <?php esc_html_e( 'Sin dependencias de CDNs externos. PDF.js e íconos Lucide SVG están embebidos localmente.', 'biblioteca-infant' ); ?></li>
+						<li><strong><?php esc_html_e( 'Protección anti-descarga del plugin:', 'biblioteca-infant' ); ?></strong> <?php esc_html_e( 'Reglas .htaccess + archivos index.php silenciosos impiden listar carpetas o descargar archivos fuente, ZIPs o documentación.', 'biblioteca-infant' ); ?></li>
+						<li><strong><?php esc_html_e( 'Ocultamiento de versión pública:', 'biblioteca-infant' ); ?></strong> <?php esc_html_e( 'Los assets del frontend omiten el parámetro ?ver= para evitar detección automática por escáneres.', 'biblioteca-infant' ); ?></li>
+						<li><strong><?php esc_html_e( 'Descargas seguras:', 'biblioteca-infant' ); ?></strong> <?php esc_html_e( 'Contraseñas cifradas con hash criptográfico, límite anti fuerza bruta y validación estricta de rutas locales y URLs externas.', 'biblioteca-infant' ); ?></li>
+						<li><strong><?php esc_html_e( 'Uso del shortcode:', 'biblioteca-infant' ); ?></strong> <code>[biblioteca_infant]</code> <?php esc_html_e( '(atributos opcionales: tipo, coleccion, modalidad, columnas, limite).', 'biblioteca-infant' ); ?></li>
+					</ul>
+					<p class="description" style="margin-top:12px;">
+						<em><?php esc_html_e( 'Nota: Esta sección de autoría es estrictamente interna y solo es visible para administradores dentro de wp-admin.', 'biblioteca-infant' ); ?></em>
+					</p>
+				</div>
+			</div>
+		</div>
+		<?php
 	}
 
 	/**

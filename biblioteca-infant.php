@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
- * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra de 3 páginas para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.12.0
+ * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
+ * Version:           2.13.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.12.0' );
+define( 'BEP_VERSION', '2.13.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -92,6 +92,23 @@ final class BEP_Plugin {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_filter( 'single_template', array( $this, 'load_single_template' ) );
 		add_filter( 'plugin_action_links_' . BEP_PLUGIN_BASENAME, array( $this, 'add_plugin_action_links' ) );
+		add_action( 'admin_head-plugins.php', array( $this, 'render_plugin_list_icon_css' ) );
+	}
+
+	/**
+	 * Muestra el ícono oficial del plugin junto a su nombre en la lista de plugins de WordPress.
+	 */
+	public function render_plugin_list_icon_css(): void {
+		$icon_url = esc_url( BEP_PLUGIN_URL . 'assets/images/plugin-icon.svg' );
+		echo '<style>'
+			. 'tr[data-plugin="' . esc_attr( BEP_PLUGIN_BASENAME ) . '"] .plugin-title strong {'
+			. 'display:inline-flex;align-items:center;gap:8px;'
+			. '}'
+			. 'tr[data-plugin="' . esc_attr( BEP_PLUGIN_BASENAME ) . '"] .plugin-title strong::before {'
+			. 'content:"";display:inline-block;width:24px;height:24px;flex-shrink:0;'
+			. 'background:url("' . $icon_url . '") center/contain no-repeat;border-radius:6px;'
+			. '}'
+			. '</style>';
 	}
 
 	/**
@@ -126,7 +143,7 @@ final class BEP_Plugin {
 			'bep-frontend',
 			BEP_PLUGIN_URL . 'assets/css/bep-frontend.css',
 			array(),
-			BEP_VERSION
+			null
 		);
 
 		// Inyecta las variables CSS SIEMPRE después de bep-frontend.css (evita que el orden del shortcode sobrescriba ajustes).
@@ -136,7 +153,7 @@ final class BEP_Plugin {
 			'bep-pdfjs',
 			BEP_PLUGIN_URL . 'assets/vendor/pdfjs/pdf.min.js',
 			array(),
-			'3.11.174',
+			null,
 			true
 		);
 
@@ -144,7 +161,7 @@ final class BEP_Plugin {
 			'bep-frontend',
 			BEP_PLUGIN_URL . 'assets/js/bep-frontend.js',
 			array( 'bep-pdfjs' ),
-			BEP_VERSION,
+			null,
 			true
 		);
 
@@ -195,7 +212,7 @@ final class BEP_Plugin {
 		}
 
 		$is_bep_post = ( 'bep_publicacion' === $screen->post_type );
-		$is_bep_page = str_contains( $hook, 'bep-personalizacion' ) || str_contains( $hook, 'bep-estadisticas' );
+		$is_bep_page = str_contains( $hook, 'bep-personalizacion' ) || str_contains( $hook, 'bep-estadisticas' ) || str_contains( $hook, 'bep-acerca' );
 
 		if ( ! $is_bep_post && ! $is_bep_page ) {
 			return;
@@ -214,6 +231,7 @@ final class BEP_Plugin {
 		}
 
 		if ( str_contains( $hook, 'bep-personalizacion' ) ) {
+			wp_enqueue_media();
 			wp_enqueue_style( 'wp-color-picker' );
 			wp_enqueue_script( 'wp-color-picker' );
 		}
@@ -503,8 +521,8 @@ final class BEP_Plugin {
 			'modal_title_size'                => 26,
 			'card_subtitle_size'              => 14,
 			'single_title_size'               => 40,
-			'title_weight'                    => '600',
-			'single_title_weight'             => '700',
+			'title_weight'                    => '400',
+			'single_title_weight'             => '400',
 			'title_align'                     => 'left',
 			'title_lines'                     => 0,
 			// Portadas PNG y efectos.
@@ -548,12 +566,16 @@ final class BEP_Plugin {
 			'pdf_enable_search'        => 1,
 			'pdf_enable_zoom'          => 1,
 			'pdf_enable_fullscreen'    => 1,
-			// Moneda, WhatsApp y aviso solidario.
+			'paid_preview_pages'       => 3,
+			// Moneda, WhatsApp, aviso solidario y medios de pago.
 			'currency_symbol'          => 'S/',
 			'currency_position'        => 'before',
 			'whatsapp_number'          => '',
 			'whatsapp_message'         => 'Hola, estoy interesado en adquirir la publicación de INFANT: {titulo}',
 			'nonprofit_notice_text'    => 'La venta de nuestras publicaciones tiene como único fin recaudar fondos para sostener nuestras acciones a favor de la niñez y adolescencia. Somos una organización sin fines de lucro; cada ejemplar adquirido impulsa directamente nuestros programas.',
+			'show_payment_methods'     => 0,
+			'payment_methods_title'    => 'Medios de pago disponibles:',
+			'payment_methods_icons'    => '',
 		);
 	}
 
@@ -833,6 +855,7 @@ final class BEP_Plugin {
 		$downloads  = absint( get_post_meta( $post_id, '_bep_downloads', true ) );
 		$views      = absint( get_post_meta( $post_id, '_bep_views', true ) );
 		$buy_clicks = absint( get_post_meta( $post_id, '_bep_buy_clicks', true ) );
+		$shares     = absint( get_post_meta( $post_id, '_bep_shares', true ) );
 
 		$published_ts = (int) get_post_time( 'U', true, $post_id );
 		$is_new       = ( time() - $published_ts ) <= ( 30 * DAY_IN_SECONDS );
@@ -875,6 +898,8 @@ final class BEP_Plugin {
 			$external_embed = 'https://drive.google.com/file/d/' . $gd_match[1] . '/preview';
 		}
 
+		$preview_limit = max( 0, min( 20, absint( $settings['paid_preview_pages'] ?? 3 ) ) );
+
 		if ( 'free' === $modality && ! $password_protected ) {
 			$dl_nonce = wp_create_nonce( 'bep_download_' . $post_id );
 			if ( $file_id > 0 || $is_external_file ) {
@@ -913,9 +938,9 @@ final class BEP_Plugin {
 				);
 			}
 		} elseif ( 'paid' === $modality ) {
-			// Muestra gratuita de hasta 3 páginas para publicaciones marcadas para comprar.
+			// Muestra gratuita configurable (por defecto 3 páginas) para publicaciones marcadas para comprar.
 			$is_preview_only = true;
-			if ( $file_id > 0 && 'pdf' === strtolower( $file_ext ) ) {
+			if ( $preview_limit > 0 && $file_id > 0 && 'pdf' === strtolower( $file_ext ) ) {
 				$preview_nonce = wp_create_nonce( 'bep_download_' . $post_id );
 				$pdf_view_url  = add_query_arg(
 					array(
@@ -928,8 +953,10 @@ final class BEP_Plugin {
 					admin_url( 'admin-ajax.php' )
 				);
 			}
-			if ( count( $gallery_images ) > 3 ) {
-				$gallery_images = array_slice( $gallery_images, 0, 3 );
+			if ( 0 === $preview_limit ) {
+				$gallery_images = array();
+			} elseif ( count( $gallery_images ) > $preview_limit ) {
+				$gallery_images = array_slice( $gallery_images, 0, $preview_limit );
 			}
 		}
 
@@ -988,10 +1015,11 @@ final class BEP_Plugin {
 			'pdf_view_url'        => $pdf_view_url,
 			'audio_url'           => $audio_url,
 			'is_preview_only'     => $is_preview_only,
-			'preview_max_pages'   => $is_preview_only ? 3 : 0,
+			'preview_max_pages'   => $is_preview_only ? $preview_limit : 0,
 			'downloads'           => $downloads,
 			'views'               => $views,
 			'buy_clicks'          => $buy_clicks,
+			'shares'              => $shares,
 			'is_new'              => $is_new,
 			'tipos'               => is_wp_error( $tipos ) ? array() : $tipos,
 			'colecciones'         => is_wp_error( $colecciones ) ? array() : $colecciones,
