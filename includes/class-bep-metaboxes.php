@@ -360,11 +360,6 @@ final class BEP_Metaboxes {
 						</div>
 
 						<div class="bep-field-group">
-							<label class="bep-label" for="bep_physical_weight"><?php esc_html_e( 'Peso', 'biblioteca-infant' ); ?></label>
-							<input type="text" id="bep_physical_weight" name="bep_physical_weight" class="widefat" value="<?php echo esc_attr( $physical_weight ); ?>" placeholder="<?php esc_attr_e( 'Ej. 320 g (físico) o 4.2 MB', 'biblioteca-infant' ); ?>">
-						</div>
-
-						<div class="bep-field-group">
 							<label class="bep-label" for="bep_edition"><?php esc_html_e( 'Ejemplares', 'biblioteca-infant' ); ?></label>
 							<input type="text" id="bep_edition" name="bep_edition" class="widefat" value="<?php echo esc_attr( $edition ); ?>" placeholder="<?php esc_attr_e( 'Ej. 1000 ejemplares', 'biblioteca-infant' ); ?>">
 						</div>

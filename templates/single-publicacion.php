@@ -44,10 +44,8 @@ while ( have_posts() ) :
 		$single_h > 0 ? $single_h . 'px' : 'auto'
 	);
 
-	// Peso vinculado automáticamente al tamaño del PDF si existe PDF, si no usa el valor manual.
-	$resolved_weight = ( $data['is_pdf'] && '' !== $data['file_size'] )
-		? $data['file_size']
-		: $data['physical_weight'];
+	// Peso automático desde el archivo local y/o enlace externo ("Sin datos" si no existe ninguno).
+	$resolved_weight = (string) ( $data['resolved_weight'] ?? __( 'Sin datos', 'biblioteca-infant' ) );
 
 	// Ficha bibliográfica completa respetando el orden configurable desde el administrador.
 	$tipos_str   = implode( ', ', wp_list_pluck( $data['tipos'], 'name' ) );
@@ -97,7 +95,11 @@ while ( have_posts() ) :
 	foreach ( $saved_order as $field_key ) {
 		$val = (string) ( $biblio_pool[ $field_key ] ?? '' );
 		if ( '' !== trim( $val ) ) {
-			$biblio_items[ $biblio_labels[ $field_key ] ] = $val;
+			$biblio_items[] = array(
+				'key'   => $field_key,
+				'label' => $biblio_labels[ $field_key ],
+				'value' => $val,
+			);
 		}
 	}
 
@@ -107,10 +109,36 @@ while ( have_posts() ) :
 			$c_label = trim( (string) ( $custom_row['label'] ?? '' ) );
 			$c_val   = trim( (string) ( $custom_row['value'] ?? '' ) );
 			if ( '' !== $c_label && '' !== $c_val ) {
-				$biblio_items[ $c_label ] = $c_val;
+				$biblio_items[] = array(
+					'key'   => 'custom',
+					'label' => $c_label,
+					'value' => $c_val,
+				);
 			}
 		}
 	}
+
+	// Campos de personas/equipos donde comas cortas se muestran como lista vertical (evita romper textos largos con comas).
+	$biblio_name_fields = array(
+		'author',
+		'coauthor',
+		'design',
+		'illustration',
+		'photographs',
+		'text_review',
+		'executive_direction',
+		'edition_care',
+		'elaboration',
+		'presentations',
+		'life_stories',
+		'transcription',
+		'research_coordinator',
+		'research_team',
+		'collaborators_team',
+		'project_coordination',
+		'with_support',
+		'with_sponsorship',
+	);
 
 	// Consulta de publicaciones relacionadas.
 	$related_tax_query = array( 'relation' => 'OR' );
@@ -259,6 +287,7 @@ while ( have_posts() ) :
 									title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
 									aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
 									<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<span class="bep-share-label"><?php esc_html_e( 'Compartir', 'biblioteca-infant' ); ?></span>
 									<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
 								</button>
 							</div>
@@ -341,6 +370,7 @@ while ( have_posts() ) :
 									title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
 									aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
 									<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									<span class="bep-share-label"><?php esc_html_e( 'Compartir', 'biblioteca-infant' ); ?></span>
 									<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
 								</button>
 							</div>
@@ -382,7 +412,7 @@ while ( have_posts() ) :
 
 							<?php if ( ! empty( $settings['show_nonprofit_notice'] ) && '' !== trim( (string) $settings['nonprofit_notice_text'] ) ) : ?>
 								<div class="bep-nonprofit-notice">
-									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
+									<?php echo BEP_Plugin::render_icon( (string) ( $settings['nonprofit_notice_icon'] ?? 'heart-handshake' ), 'bep-nonprofit-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 									<p><?php echo esc_html( (string) $settings['nonprofit_notice_text'] ); ?></p>
 								</div>
 							<?php endif; ?>
@@ -461,6 +491,7 @@ while ( have_posts() ) :
 										title="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>"
 										aria-label="<?php esc_attr_e( 'Compartir publicación', 'biblioteca-infant' ); ?>">
 										<?php echo BEP_Plugin::render_icon( 'share-2', 'bep-share-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+										<span class="bep-share-label"><?php esc_html_e( 'Compartir', 'biblioteca-infant' ); ?></span>
 										<span class="bep-share-count" data-bep-share-count="<?php echo esc_attr( (string) $post_id ); ?>"><?php echo esc_html( number_format_i18n( $data['shares'] ) ); ?></span>
 									</button>
 								</div>
@@ -484,12 +515,48 @@ while ( have_posts() ) :
 							<div class="bep-modal-backdrop" data-bep-biblio-close></div>
 							<div class="bep-modal-dialog <?php echo $is_two_cols ? 'bep-modal-dialog--biblio-wide' : 'bep-modal-dialog--biblio'; ?>">
 								<button type="button" class="bep-modal-close" data-bep-biblio-close aria-label="<?php esc_attr_e( 'Cerrar ficha bibliográfica', 'biblioteca-infant' ); ?>">&times;</button>
-								<div class="bep-modal-body">
-									<h2 id="bep-biblio-modal-title" class="bep-biblio-modal-heading"><?php echo esc_html( $biblio_btn_text ); ?></h2>
+								<div class="bep-modal-body bep-biblio-modal-body">
+									<div class="bep-biblio-modal-header">
+										<h2 id="bep-biblio-modal-title" class="bep-biblio-modal-heading"><?php echo esc_html( $biblio_btn_text ); ?></h2>
+										<div class="bep-biblio-export-actions"
+											data-biblio-title="<?php echo esc_attr( $data['title'] ); ?>"
+											data-biblio-subtitle="<?php echo esc_attr( $data['subtitle'] ); ?>"
+											data-biblio-json="<?php echo esc_attr( wp_json_encode( $biblio_items ) ); ?>">
+											<button type="button" class="bep-btn bep-btn--outline bep-btn--sm" data-bep-export-biblio="excel">
+												<?php echo BEP_Plugin::render_icon( 'file-down' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+												<?php esc_html_e( 'Excel', 'biblioteca-infant' ); ?>
+											</button>
+											<button type="button" class="bep-btn bep-btn--outline bep-btn--sm" data-bep-export-biblio="pdf">
+												<?php echo BEP_Plugin::render_icon( 'file-text' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+												<?php esc_html_e( 'PDF', 'biblioteca-infant' ); ?>
+											</button>
+										</div>
+									</div>
 									<ul class="bep-biblio-list <?php echo $is_two_cols ? 'bep-biblio-list--two-cols' : ''; ?>">
-										<?php foreach ( $biblio_items as $label => $value ) : ?>
+										<?php foreach ( $biblio_items as $item ) : ?>
 											<?php
-											$parts = array_values( array_filter( array_map( 'trim', explode( ',', (string) $value ) ), static fn( string $v ): bool => '' !== $v ) );
+											$f_key = (string) $item['key'];
+											$label = (string) $item['label'];
+											$value = (string) $item['value'];
+											$parts = array();
+
+											// Si usa punto y coma (;) o salto de línea, siempre se muestra como lista.
+											if ( str_contains( $value, ';' ) || str_contains( $value, "\n" ) ) {
+												$parts = array_values( array_filter( array_map( 'trim', preg_split( '/[;\r\n]+/', $value ) ?: array() ), static fn( string $v ): bool => '' !== $v ) );
+											} elseif ( in_array( $f_key, $biblio_name_fields, true ) && str_contains( $value, ',' ) ) {
+												// En campos de nombres/equipos, solo convierte a lista si cada elemento es corto (<=60 caracteres y sin punto final de oración).
+												$candidate = array_values( array_filter( array_map( 'trim', explode( ',', $value ) ), static fn( string $v ): bool => '' !== $v ) );
+												$all_short = count( $candidate ) > 1;
+												foreach ( $candidate as $cand ) {
+													if ( mb_strlen( $cand ) > 60 || str_ends_with( $cand, '.' ) ) {
+														$all_short = false;
+														break;
+													}
+												}
+												if ( $all_short ) {
+													$parts = $candidate;
+												}
+											}
 											?>
 											<li class="bep-biblio-list-item">
 												<span class="bep-biblio-key"><?php echo esc_html( $label ); ?></span>

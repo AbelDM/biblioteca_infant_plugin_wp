@@ -319,6 +319,9 @@ final class BEP_Settings {
 			'nonprofit_notice_bg'         => sanitize_hex_color( $input['nonprofit_notice_bg'] ?? '' ) ?: $d['nonprofit_notice_bg'],
 			'nonprofit_notice_text_color' => sanitize_hex_color( $input['nonprofit_notice_text_color'] ?? '' ) ?: $d['nonprofit_notice_text_color'],
 			'nonprofit_notice_border'     => sanitize_hex_color( $input['nonprofit_notice_border'] ?? '' ) ?: $d['nonprofit_notice_border'],
+			'nonprofit_notice_icon'       => $pick( 'nonprofit_notice_icon', $allowed_icons ),
+			'nonprofit_notice_icon_size'  => $int_range( 'nonprofit_notice_icon_size', 14, 44 ),
+			'nonprofit_notice_icon_color' => sanitize_hex_color( $input['nonprofit_notice_icon_color'] ?? '' ) ?: $d['nonprofit_notice_icon_color'],
 			'show_payment_methods'        => $bool( 'show_payment_methods' ),
 			'payment_methods_title'       => sanitize_text_field( (string) ( $input['payment_methods_title'] ?? $d['payment_methods_title'] ) ) ?: $d['payment_methods_title'],
 			'payment_methods_icon_height' => $int_range( 'payment_methods_icon_height', 16, 90 ),
@@ -1090,6 +1093,22 @@ final class BEP_Settings {
 													<input type="text" name="bep_settings[nonprofit_notice_bg]" value="<?php echo esc_attr( $s['nonprofit_notice_bg'] ); ?>" class="bep-color-picker" data-default-color="#fffdf7">
 													<input type="text" name="bep_settings[nonprofit_notice_text_color]" value="<?php echo esc_attr( $s['nonprofit_notice_text_color'] ); ?>" class="bep-color-picker" data-default-color="#78350f">
 													<input type="text" name="bep_settings[nonprofit_notice_border]" value="<?php echo esc_attr( $s['nonprofit_notice_border'] ); ?>" class="bep-color-picker" data-default-color="#e5c98a">
+												</div>
+												<div style="margin-top:10px;">
+													<span class="description" style="display:block;margin-bottom:4px;"><?php esc_html_e( 'Ícono del mensaje solidario (tamaño / color / selección):', 'biblioteca-infant' ); ?></span>
+													<input type="number" name="bep_settings[nonprofit_notice_icon_size]" min="14" max="44" value="<?php echo esc_attr( (string) $s['nonprofit_notice_icon_size'] ); ?>" class="small-text"> px &nbsp;
+													<input type="text" name="bep_settings[nonprofit_notice_icon_color]" value="<?php echo esc_attr( $s['nonprofit_notice_icon_color'] ); ?>" class="bep-color-picker" data-default-color="#c89b3c">
+													<?php $np_icon_lib = BEP_Plugin::get_icon_library(); ?>
+													<div class="bep-icon-picker-grid" style="margin-top:6px;">
+														<?php foreach ( $np_icon_lib as $slug => $meta ) : ?>
+															<label class="bep-icon-tile" title="<?php echo esc_attr( $meta['label'] ); ?>">
+																<input type="radio" name="bep_settings[nonprofit_notice_icon]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( $s['nonprofit_notice_icon'], $slug ); ?>>
+																<span class="bep-icon-tile-box">
+																	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><?php echo $meta['svg']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></svg>
+																</span>
+															</label>
+														<?php endforeach; ?>
+													</div>
 												</div>
 											</td>
 										</tr>

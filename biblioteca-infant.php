@@ -3,7 +3,7 @@
  * Plugin Name:       Biblioteca INFANT
  * Plugin URI:        https://github.com/AbelDM/biblioteca_infant_plugin_wp
  * Description:       Catálogo editorial digital y repositorio autónomo de publicaciones de INFANT (libros, folletos, trípticos, revistas, historietas, manuales, informes y audiolibros) con lector PDF.js local, muestra configurable para publicaciones de pago, reproductor de audio integrado, ficha bibliográfica completa, personalización total y seguridad endurecida.
- * Version:           2.19.0
+ * Version:           2.20.0
  * Requires at least: 6.2
  * Requires PHP:      8.2
  * Author:            Abel Daza
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BEP_VERSION', '2.19.0' );
+define( 'BEP_VERSION', '2.20.0' );
 define( 'BEP_PLUGIN_FILE', __FILE__ );
 define( 'BEP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BEP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -358,10 +358,12 @@ final class BEP_Plugin {
 		$s_buy_text         = sanitize_hex_color( $s['single_buy_btn_text'] ) ?: $s_btn_pri_text;
 		$s_buy_h_bg         = sanitize_hex_color( $s['single_buy_btn_hover_bg'] ) ?: $s_btn_pri_h_bg;
 		$s_buy_h_text       = sanitize_hex_color( $s['single_buy_btn_hover_text'] ) ?: $s_btn_pri_h_text;
-		$btn_icon_color     = sanitize_hex_color( $s['btn_icon_color'] ) ?: 'currentColor';
-		$nonprofit_bg       = sanitize_hex_color( $s['nonprofit_notice_bg'] ) ?: '#fffdf7';
-		$nonprofit_text     = sanitize_hex_color( $s['nonprofit_notice_text_color'] ) ?: '#78350f';
-		$nonprofit_border   = sanitize_hex_color( $s['nonprofit_notice_border'] ) ?: '#e5c98a';
+		$btn_icon_color       = sanitize_hex_color( $s['btn_icon_color'] ) ?: 'currentColor';
+		$nonprofit_bg         = sanitize_hex_color( $s['nonprofit_notice_bg'] ) ?: '#fffdf7';
+		$nonprofit_text       = sanitize_hex_color( $s['nonprofit_notice_text_color'] ) ?: '#78350f';
+		$nonprofit_border     = sanitize_hex_color( $s['nonprofit_notice_border'] ) ?: '#e5c98a';
+		$nonprofit_icon_size  = max( 14, min( 44, absint( $s['nonprofit_notice_icon_size'] ?? 20 ) ) );
+		$nonprofit_icon_color = sanitize_hex_color( $s['nonprofit_notice_icon_color'] ?? '' ) ?: '#c89b3c';
 
 		$vars = array(
 			'--bep-primary'                  => $primary_hex,
@@ -461,6 +463,8 @@ final class BEP_Plugin {
 			'--bep-nonprofit-bg'             => $nonprofit_bg,
 			'--bep-nonprofit-text'           => $nonprofit_text,
 			'--bep-nonprofit-border'         => $nonprofit_border,
+			'--bep-nonprofit-icon-size'      => $nonprofit_icon_size . 'px',
+			'--bep-nonprofit-icon-color'     => $nonprofit_icon_color,
 		);
 
 		$declarations = array();
@@ -669,6 +673,9 @@ final class BEP_Plugin {
 			'nonprofit_notice_bg'         => '#fffdf7',
 			'nonprofit_notice_text_color' => '#78350f',
 			'nonprofit_notice_border'     => '#e5c98a',
+			'nonprofit_notice_icon'       => 'heart-handshake',
+			'nonprofit_notice_icon_size'  => 20,
+			'nonprofit_notice_icon_color' => '#c89b3c',
 			'show_payment_methods'        => 0,
 			'payment_methods_title'       => 'Medios de pago disponibles:',
 			'payment_methods_icons'       => '',
@@ -959,8 +966,30 @@ final class BEP_Plugin {
 		}
 		$is_external_file  = ( 0 === $file_id && '' !== $external_file_url );
 
-		if ( $is_external_file && '' === $file_size && '' !== $external_size ) {
-			$file_size = $external_size;
+		$local_file_size = $local_file_valid ? trim( $file_size ) : '';
+		if ( $local_file_valid && '' === $local_file_size && ! empty( $local_check['path'] ) ) {
+			$raw_b = @filesize( $local_check['path'] );
+			if ( false !== $raw_b ) {
+				$local_file_size = (string) size_format( $raw_b, 1 );
+				$file_size       = $local_file_size;
+			}
+		}
+		$ext_size_clean = trim( $external_size );
+
+		if ( '' !== $local_file_size && '' !== $ext_size_clean && 'free' === $modality ) {
+			$resolved_weight = ( $local_file_size === $ext_size_clean )
+				? $local_file_size
+				: sprintf( '%s (Enlace externo: %s)', $local_file_size, $ext_size_clean );
+		} elseif ( '' !== $local_file_size ) {
+			$resolved_weight = $local_file_size;
+		} elseif ( '' !== $ext_size_clean ) {
+			$resolved_weight = $ext_size_clean;
+		} else {
+			$resolved_weight = __( 'Sin datos', 'biblioteca-infant' );
+		}
+
+		if ( $is_external_file && '' === $file_size && '' !== $ext_size_clean ) {
+			$file_size = $ext_size_clean;
 		}
 
 		$file_size_bytes = 0;
@@ -1204,6 +1233,7 @@ final class BEP_Plugin {
 			'stock'               => $stock_qty,
 			'is_out_of_stock'     => $is_out_of_stock,
 			'file_size'           => $file_size,
+			'resolved_weight'     => $resolved_weight,
 			'file_ext'            => strtoupper( $file_ext ),
 			'is_pdf'              => 'pdf' === strtolower( $file_ext ),
 			'audio_id'            => $audio_id,

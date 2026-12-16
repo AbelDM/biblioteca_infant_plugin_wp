@@ -1042,15 +1042,35 @@
 	color: var(--bep-single-buy-btn-hover-tx, var(--bep-single-btn-primary-h-tx)) !important;
 }
 
-/* Tamaño personalizable para todos los íconos en Vista Individual */
+/* Tamaño personalizable para todos los íconos en Vista Individual (excepto aviso solidario que tiene su propio tamaño) */
 .bep-single-wrapper .bep-btn svg,
 .bep-single-wrapper .bep-btn-icon,
 .bep-single-wrapper .bep-biblio-trigger-btn svg,
 .bep-single-wrapper .bep-single-stat-pill svg,
-.bep-single-wrapper .bep-share-icon-btn--lg svg,
-.bep-single-wrapper .bep-nonprofit-notice svg {
+.bep-single-wrapper .bep-share-icon-btn--lg svg {
 	width: var(--bep-single-icon-size, 16px) !important;
 	height: var(--bep-single-icon-size, 16px) !important;
+}
+
+.bep-nonprofit-notice .bep-nonprofit-icon {
+	width: var(--bep-nonprofit-icon-size, 20px) !important;
+	height: var(--bep-nonprofit-icon-size, 20px) !important;
+	color: var(--bep-nonprofit-icon-color, #c89b3c) !important;
+	flex-shrink: 0;
+	margin-top: 2px;
+}
+
+/* Botón ADQUIRIR más grande que Ver publicación completa dentro del pop-up de Vista Rápida */
+.bep-modal a.bep-btn--buy-modal,
+.bep-modal span.bep-btn--buy-modal {
+	padding: 14px 28px !important;
+	font-size: 16.5px !important;
+	line-height: 1.2 !important;
+}
+
+.bep-modal a.bep-btn--view-full-modal {
+	padding: 8px 14px !important;
+	font-size: 12.5px !important;
 }
 
 .bep-btn--sm {
@@ -2084,10 +2104,11 @@
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
-	gap: 16px;
-	padding: 9px 4px;
+	gap: 12px;
+	padding: 6px 4px;
 	border-bottom: 1px solid color-mix(in srgb, var(--bep-border) 75%, transparent);
-	font-size: 14px;
+	font-size: 13px;
+	line-height: 1.35;
 }
 
 .bep-biblio-list-item:last-child {
@@ -2233,6 +2254,39 @@
 
 .bep-single-wrapper a.bep-btn--back-cta:hover {
 	transform: translateY(-2px);
+}
+
+.bep-biblio-modal-body {
+	padding: 20px 26px !important;
+}
+
+.bep-biblio-modal-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 16px;
+	padding-bottom: 10px;
+	margin-bottom: 12px;
+	border-bottom: 2px solid color-mix(in srgb, var(--bep-primary) 16%, transparent);
+	padding-right: 34px;
+}
+
+.bep-biblio-modal-header .bep-biblio-modal-heading {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.bep-biblio-export-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.bep-share-label {
+	font-size: 13.5px;
+	font-weight: 400;
 }
 
 .bep-biblio-modal-heading {

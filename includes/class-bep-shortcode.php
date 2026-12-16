@@ -384,24 +384,13 @@ final class BEP_Shortcode {
 
 				<div class="bep-card-footer">
 					<?php if ( 'paid' === $data['modality'] ) : ?>
-						<div class="bep-price-stock-wrap">
-							<div class="bep-price-block">
-								<?php if ( $data['discount_percent'] > 0 ) : ?>
-									<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
-								<?php endif; ?>
-								<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
-								<?php if ( $data['discount_percent'] > 0 ) : ?>
-									<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>%</span>
-								<?php endif; ?>
-							</div>
-							<?php if ( ! empty( $data['has_stock_control'] ) ) : ?>
-								<?php if ( ! empty( $data['is_out_of_stock'] ) ) : ?>
-									<span class="bep-stock-badge bep-stock-badge--out"><?php esc_html_e( 'Agotado', 'biblioteca-infant' ); ?></span>
-								<?php else : ?>
-									<span class="bep-stock-badge bep-stock-badge--in">
-										<?php echo esc_html( sprintf( __( 'Stock: %d', 'biblioteca-infant' ), (int) $data['stock'] ) ); ?>
-									</span>
-								<?php endif; ?>
+						<div class="bep-price-block">
+							<?php if ( $data['discount_percent'] > 0 ) : ?>
+								<span class="bep-price-old"><?php echo esc_html( $data['price_regular_fmt'] ); ?></span>
+							<?php endif; ?>
+							<span class="bep-price-current"><?php echo esc_html( $data['effective_price_fmt'] ?: __( 'Consultar', 'biblioteca-infant' ) ); ?></span>
+							<?php if ( $data['discount_percent'] > 0 ) : ?>
+								<span class="bep-price-save">-<?php echo esc_html( (string) $data['discount_percent'] ); ?>%</span>
 							<?php endif; ?>
 						</div>
 						<div class="bep-card-actions">

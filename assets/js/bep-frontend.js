@@ -763,9 +763,9 @@
 					: `<span class="bep-stock-badge bep-stock-badge--in">Stock disponible: ${escapeHtml(String(d.stock))}</span>`
 				: '';
 			const buyBtn = d.is_out_of_stock
-				? `<span class="bep-btn bep-btn--disabled bep-btn--lg" aria-disabled="true">Agotado</span>`
+				? `<span class="bep-btn bep-btn--disabled bep-btn--buy-modal" aria-disabled="true">Agotado</span>`
 				: d.buy_url
-					? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--primary bep-btn--buy bep-btn--lg bep-track-buy" data-post-id="${d.id}">${buyIcon}${escapeHtml(d.buy_text || 'ADQUIRIR')}</a>`
+					? `<a href="${escapeHtml(d.buy_url)}" target="_blank" rel="noopener noreferrer" class="bep-btn bep-btn--primary bep-btn--buy bep-btn--buy-modal bep-track-buy" data-post-id="${d.id}">${buyIcon}${escapeHtml(d.buy_text || 'ADQUIRIR')}</a>`
 					: '';
 			actionBlock = `
 				<div class="bep-price-stock-row" style="margin:14px 0;">
@@ -778,7 +778,7 @@
 				</div>
 				<div class="bep-action-row">
 					${buyBtn}
-					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline bep-btn--sm">${viewIcon}Ver publicación completa</a>
+					<a href="${escapeHtml(d.permalink)}" class="bep-btn bep-btn--outline bep-btn--view-full-modal">${viewIcon}Ver publicación completa</a>
 				</div>
 			`;
 		} else if (d.password_protected && focusPassword) {
@@ -825,8 +825,7 @@
 					.join('')}</dl>`
 			: '';
 
-		// Año en primer orden, seguido de Tipo, Líneas de Acción, Versión y Páginas.
-		const yearFirst = d.year ? `<span class="bep-badge bep-badge--year">${escapeHtml(d.year)}</span>` : '';
+		// Etiquetas en Vista Rápida (sin repetir el año porque ya se muestra en el resumen bibliográfico).
 		const tiposHtml = (d.tipos || []).map((t) => `<span class="bep-pill-type">${escapeHtml(t)}</span>`).join('');
 		const lineasHtml = (d.lineas_accion || []).map((l) => `<span class="bep-pill-linea">${escapeHtml(l.name || l)}</span>`).join('');
 		const extraMeta = [
@@ -841,7 +840,6 @@
 				</div>
 				<div class="bep-modal-info">
 					<div class="bep-modal-tags-row">
-						${yearFirst}
 						${tiposHtml}
 						${lineasHtml}
 						${extraMeta}
@@ -993,6 +991,48 @@
 			biblioModal.classList.add('is-open');
 			biblioModal.setAttribute('aria-hidden', 'false');
 			document.body.style.overflow = 'hidden';
+			return;
+		}
+
+		const exportBiblioBtn = event.target.closest('[data-bep-export-biblio]');
+		if (exportBiblioBtn) {
+			event.preventDefault();
+			const wrap = exportBiblioBtn.closest('.bep-biblio-export-actions');
+			if (!wrap) return;
+			const format = exportBiblioBtn.dataset.bepExportBiblio;
+			const pubTitle = wrap.dataset.biblioTitle || 'Publicacion';
+			const pubSubtitle = wrap.dataset.biblioSubtitle || '';
+			let items = [];
+			try {
+				items = JSON.parse(wrap.dataset.biblioJson || '[]');
+			} catch {
+				items = [];
+			}
+			const safeSlug = pubTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'ficha';
+			const rowsHtml = items
+				.map((it) => `<tr><th style="text-align:left;padding:7px 10px;border:1px solid #cbd5e1;background:#f8fafc;width:36%;">${escapeHtml(it.label)}</th><td style="padding:7px 10px;border:1px solid #cbd5e1;">${escapeHtml(it.value)}</td></tr>`)
+				.join('');
+
+			if (format === 'excel') {
+				const xlsHtml = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h3>${escapeHtml(pubTitle)}</h3>${pubSubtitle ? `<p>${escapeHtml(pubSubtitle)}</p>` : ''}<table border="1"><thead><tr><th style="background:#4559b3;color:#ffffff;">Campo</th><th style="background:#4559b3;color:#ffffff;">Detalle</th></tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+				const blob = new Blob([xlsHtml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+				const url = URL.createObjectURL(blob);
+				const a = document.createElement('a');
+				a.href = url;
+				a.download = `ficha-bibliografica-${safeSlug}.xls`;
+				document.body.appendChild(a);
+				a.click();
+				a.remove();
+				setTimeout(() => URL.revokeObjectURL(url), 1000);
+			} else if (format === 'pdf') {
+				const win = window.open('', '_blank', 'width=860,height=720');
+				if (win) {
+					win.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Ficha Bibliográfica — ${escapeHtml(pubTitle)}</title><style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1e293b;padding:32px;line-height:1.45;}h1{font-size:20px;margin:0 0 4px;color:#1e3a5f;}p.sub{margin:0 0 18px;color:#475569;font-size:14px;}h2{font-size:15px;margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em;color:#4559b3;border-bottom:2px solid #4559b3;padding-bottom:6px;}table{width:100%;border-collapse:collapse;font-size:13px;}@media print{body{padding:10px;}}</style></head><body><h1>${escapeHtml(pubTitle)}</h1>${pubSubtitle ? `<p class="sub">${escapeHtml(pubSubtitle)}</p>` : ''}<h2>Ficha Bibliográfica</h2><table><tbody>${rowsHtml}</tbody></table></body></html>`);
+					win.document.close();
+					win.focus();
+					setTimeout(() => win.print(), 250);
+				}
+			}
 			return;
 		}
 
